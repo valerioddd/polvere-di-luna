@@ -44,7 +44,20 @@ input{-webkit-user-select:text;user-select:text}
 #topL{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(env(safe-area-inset-left,0px) + 14px);min-width:190px}
 #money{font:800 36px/1 "Baloo 2","Arial Rounded MT Bold",sans-serif;font-variant-numeric:tabular-nums}
 #rate{font-size:13px;color:var(--ink-2);margin-top:2px;font-weight:700}
-#gain{position:absolute;left:14px;top:100%;margin-top:10px;font:800 22px "Baloo 2",sans-serif;color:var(--clean);opacity:0;transition:opacity .3s;text-shadow:0 2px 0 var(--shadow)}
+#streak{font:800 14px "Baloo 2",sans-serif;color:var(--warn);margin-top:2px}
+#streak[hidden]{display:none}
+#ordBox{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:120px;width:270px;padding:8px 12px;font-size:12px;font-weight:700}
+#ordBox[hidden]{display:none}
+#ordBox .ordH{font:800 13px "Baloo 2",sans-serif;margin-bottom:2px}
+#ordBox .ord{margin-top:6px;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline}
+#ordBox .ord span{line-height:1.25}
+#ordBox .ord b{font-size:11px;color:var(--ink-2);white-space:nowrap}
+#ordBox .ord .bar{grid-column:1/-1;height:7px;margin-top:3px;border-width:1.5px}
+#ordBox .ord.wait{color:var(--ink-2);display:block}
+#ordBox .ord.boost{color:var(--clean);display:block}
+body.touch #ordBox{display:none}
+@media (max-height:620px){#ordBox{display:none}}
+#gain{position:absolute;left:100%;top:6px;margin-left:12px;white-space:nowrap;font:800 22px "Baloo 2",sans-serif;color:var(--clean);opacity:0;transition:opacity .3s;text-shadow:0 2px 0 var(--shadow)}
 #gain.on{opacity:1}
 #topR{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #mini{width:150px;height:150px;border-radius:50%;border:3px solid var(--shadow);box-shadow:0 4px 0 var(--shadow);background:#14112b;display:block;image-rendering:pixelated}
@@ -231,8 +244,10 @@ body.touch .btn.small{min-height:38px}
   <div id="topL" class="chip">
     <div id="money">$0</div>
     <div id="rate">Ricavi: —</div>
+    <div id="streak" hidden></div>
     <div id="gain"></div>
   </div>
+  <div id="ordBox" class="chip" hidden></div>
   <div id="topR">
     <canvas id="mini" width="64" height="64"></canvas>
     <div class="chip small" id="regionTag"></div>
@@ -266,6 +281,7 @@ body.touch .btn.small{min-height:38px}
 <div id="station" class="panel" hidden role="dialog" aria-label="Stazione">
   <div class="phead"><h2>Stazione Tranquillità</h2><span class="num grow" id="stMoney" style="text-align:right"></span><button class="x" data-close aria-label="Chiudi">✕</button></div>
   <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-tab="ordini">📡 Ordini</button>
     <button class="tab" role="tab" data-tab="attrezzi">Attrezzi e veicoli</button>
     <button class="tab" role="tab" data-tab="matrice">Potenziamenti</button>
     <button class="tab" role="tab" data-tab="costruzioni">Robot, droni e mezzi</button>
@@ -321,10 +337,11 @@ body.touch .btn.small{min-height:38px}
       <dt><kbd>M</kbd> o <kbd>△</kbd></dt><dd>Mappa e teletrasporto</dd>
       <dt><kbd>H</kbd> o <kbd>Options</kbd></dt><dd>Questo menu</dd>
     </dl>
-    <p class="note">Il carico si scarica da solo nell’anello del deposito, vicino a un ricevitore o accanto a un’autocisterna. Ogni esagono pulito al 99% paga un bonus; le regioni intere ne pagano uno più grande.</p>
+    <p class="note">Il carico si scarica da solo nell’anello del deposito, vicino a un ricevitore o accanto a un’autocisterna. Ogni esagono pulito al 99% paga un bonus; le regioni intere ne pagano uno più grande. 🔥 <b>Serie:</b> se completi esagoni uno dopo l’altro (entro 60 secondi) il bonus cresce del 10% a ogni esagono, fino al doppio.</p>
     <p class="note"><b>Polveri speciali.</b> Gli Altopiani di Tycho hanno polvere magnetica 🧲, l’Oceano delle Tempeste regolite appiccicosa 🍯 e il Bacino del Polo Sud polvere ghiacciata ❄️ (e si scivola). Senza l’accessorio giusto si puliscono lentissime, anche per droni e T.E.R.E.S.A. Gli accessori si sbloccano uno dopo l’altro alla stazione.</p>
     <p class="note"><b>Veicoli.</b> Tre livelli, ognuno con due mezzi allo stesso prezzo: ⚡ veloce e stretto (monopattino, moto, aeroscivolante) passa agile su pendii e crateri ma slitta sulla polvere appiccicosa; ↔️ largo e lento (rullo, trattore, mietitrebbia) pulisce strisce enormi e non teme la polvere appiccicosa, ma rallenta su pendii e bordi dei crateri. I livelli 2 e 3 si sbloccano a 50 e 200 esagoni completati.</p>
     <p class="note"><b>Droni.</b> Il robot aspirapolvere (da terra) è lento ma pulisce a fondo e ha un serbatoio grande; il drone spazzino vola veloce su un raggio ampio ma pulisce più leggero. Il drone corriere ti svuota il contenitore e porta il carico a destinazione; il drone di rifinitura finisce da solo gli esagoni vicini quasi completati.</p>
+    <p class="note"><b>Ordini da Houston 📡.</b> Nella prima scheda della stazione trovi tre ordini (consegne, esagoni in una regione, serie, sfide a tempo, produzione dell’impianto…). Avanzano da soli mentre giochi e pagano bene; alcuni danno anche vendite ×1,5 per 3 minuti. Un ordine che non ti piace si può cambiare ogni 90 secondi.</p>
     <p class="note"><b>Tempeste di meteoriti ☄️.</b> Ogni tanto una tempesta sporca di nuovo qualche esagono già pulito: ripuliscilo entro il tempo indicato per un premio.</p>
     <p class="note"><b>Museo 🏛️.</b> Dodici pezzi di sonde storiche sono sepolti sotto la polvere. Il rilevatore li segnala quando sei vicino: pulisci finché affiorano, raccoglili e finiscono al Museo della stazione.</p>
     <div class="tp"><button class="btn ghost" id="stormBtn">Tempeste: attive</button><button class="btn ghost" id="resetBtn">Ricomincia questa partita</button><button class="btn" id="helpClose">Torna a pulire</button></div>
@@ -397,7 +414,7 @@ const baseDir=(tx,tz)=>nrm([tx,RAD,tz]);
 function randDir(r){let x,y,z,l;do{x=r()*2-1;y=r()*2-1;z=r()*2-1;l=x*x+y*y+z*z;}while(l>1||l<.01);l=Math.sqrt(l);return[x/l,y/l,z/l];}
 
 // ================= costanti =================
-const N=256, NC=6*N*N, AW=3*N, KG_UNIT=.04, PRICE=3, UMAX=3, CYCLE=480, GEO_F=10, Q=Math.PI/4;
+const N=256, NC=6*N*N, AW=3*N, KG_UNIT=.04, PRICE=4, UMAX=3, CYCLE=480, GEO_F=10, Q=Math.PI/4;
 const FACES=[{n:[1,0,0],u:[0,0,-1],v:[0,1,0]},{n:[-1,0,0],u:[0,0,1],v:[0,1,0]},{n:[0,1,0],u:[1,0,0],v:[0,0,-1]},{n:[0,-1,0],u:[1,0,0],v:[0,0,1]},{n:[0,0,1],u:[1,0,0],v:[0,1,0]},{n:[0,0,-1],u:[-1,0,0],v:[0,1,0]}];
 const REG=[
   {name:'Mare della Tranquillità',mult:1.0,thick:1.0},
@@ -452,8 +469,8 @@ const UNITS={
   dronecargo:{name:'Drone corriere',price:900,grow:2.5,max:2,drone:1,desc:'Ti segue in volo. Quando il tuo contenitore è pieno al 70% lo svuota al volo e porta il carico al ricevitore, all’autocisterna o al deposito più vicini.'},
   dronerif:{name:'Drone di rifinitura',price:3500,grow:2.2,max:2,drone:1,desc:'Ti segue e ripulisce da solo gli esagoni vicini quasi finiti (oltre l’85%): niente più caccia agli ultimi granelli.'},
   garage:{name:'Garage',price:200,once:1,desc:'Serve per comprare e guidare i veicoli e le autocisterne.'},
-  teresa:{name:'T.E.R.E.S.A.',price:20000,grow:1.8,max:3,desc:'Tecnologia di Rimozione Estesa Senza Assistenza. Pulisce un esagono alla volta e spara capsule al ricevitore o all’autocisterna più vicini (entro 90 m). Fino a 3, ognuna su un esagono diverso.'},
-  camion:{name:'Autocisterna',price:12000,grow:2.0,max:3,need:'garage',cap:5000,desc:'Camion con cisterna da 5 tonnellate. Segue le T.E.R.E.S.A. (o te) e raccoglie le loro capsule; puoi scaricarci anche tu. Quando è piena torna da sola al deposito.'}
+  teresa:{name:'T.E.R.E.S.A.',price:8000,grow:1.55,max:5,desc:'Tecnologia di Rimozione Estesa Senza Assistenza. Pulisce un esagono alla volta e spara capsule al ricevitore o all’autocisterna più vicini (entro 90 m). Fino a 5, ognuna su un esagono diverso.'},
+  camion:{name:'Autocisterna',price:6000,grow:1.7,max:3,need:'garage',cap:5000,desc:'Camion con cisterna da 5 tonnellate. Segue le T.E.R.E.S.A. (o te) e raccoglie le loro capsule; puoi scaricarci anche tu. Quando è piena torna da sola al deposito.'}
 };
 const UNIT_ORDER=['ricevitore','robot','dronesp','dronecargo','dronerif','garage','teresa','camion'];
 const TIERS=[{n:'Polvere',m:1},{n:'Sabbia lunare',m:3},{n:'Pietra lunare',m:7},{n:'Cristallo',m:16},{n:'Diamante',m:40}];
@@ -466,8 +483,8 @@ const PLANT=[
   {id:'silo',name:'Silo',max:15,cost:n=>150*Math.pow(1.6,n),info:n=>fmtKg(siloCapL(n)),desc:'Scorta di polvere per le macchine. Quello che non ci sta viene venduto grezzo.'},
   {id:'compressore',name:'Compressore',max:12,cost:n=>500*Math.pow(1.8,n),rate:n=>.4*Math.pow(n,1.15),kw:n=>8*n,tier:1,desc:'Polvere in sabbia lunare (vale 3 volte la polvere).'},
   {id:'pressa',name:'Pressa',max:12,cost:n=>1500*Math.pow(1.9,n),rate:n=>.25*Math.pow(n,1.15),kw:n=>15*n,tier:2,req:'compressore',desc:'Sabbia in pietra lunare (vale 7 volte).'},
-  {id:'forno',name:'Forno a cristalli',max:12,cost:n=>8000*Math.pow(2,n),rate:n=>.15*Math.pow(n,1.15),kw:n=>30*n,tier:3,req:'pressa',desc:'Pietra in cristallo (vale 16 volte).'},
-  {id:'incudine',name:'Incudine dei diamanti',max:12,cost:n=>40000*Math.pow(2.1,n),rate:n=>.08*Math.pow(n,1.15),kw:n=>60*n,tier:4,req:'forno',desc:'Cristallo in diamante (vale 40 volte).'}
+  {id:'forno',name:'Forno a cristalli',max:12,cost:n=>5000*Math.pow(1.9,n),rate:n=>.15*Math.pow(n,1.15),kw:n=>30*n,tier:3,req:'pressa',desc:'Pietra in cristallo (vale 16 volte).'},
+  {id:'incudine',name:'Incudine dei diamanti',max:12,cost:n=>20000*Math.pow(2,n),rate:n=>.08*Math.pow(n,1.15),kw:n=>60*n,tier:4,req:'forno',desc:'Cristallo in diamante (vale 40 volte).'}
 ];
 const PL=Object.fromEntries(PLANT.map(p=>[p.id,p]));
 const MACH=['compressore','pressa','forno','incudine'];
@@ -475,7 +492,7 @@ const MACH=['compressore','pressa','forno','incudine'];
 // ================= stato e account =================
 const ACC_KEY='pdl2-accounts', SAVE_PRE='pdl2-save:', AUTO_KEY='pdl2-autostart';
 let account='';
-function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
+function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,orders:null,ordCool:[0,0,0],ordReroll:0,boost:null,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
 let S=newState();
 const L=id=>S.mat[id]||0;
 const U=id=>S.u[id]||0;
@@ -501,7 +518,7 @@ const FLAG_PERKS=[
 ];
 const capacity=()=>tool().cap*(1+.15*L('compatt'))*(perk(4)?1.25:1);
 const radius=()=>tool().r*(1+.08*L('teste'))*(perk(8)?1.15:1);
-const sellMult=()=>(1+.06*L('contratti'))*(perk(0)?1.1:1)*(1+.03*((S.debris&&S.debris.length)||0));
+const sellMult=()=>(1+.06*L('contratti'))*(perk(0)?1.1:1)*(1+.03*((S.debris&&S.debris.length)||0))*(S.boost&&S.boost.t>0?S.boost.m:1);
 const truckCap=()=>UNITS.camion.cap*(perk(3)?2:1);
 const dockRad=R=>DOCKT[R.type].rad+(perk(7)?4:0);
 const bountyMult=()=>1+.25*L('taglie');
@@ -648,14 +665,86 @@ const hexV=h=>[hexDir[h*3],hexDir[h*3+1],hexDir[h*3+2]];
 function completeHex(h){
   hexDone[h]=1;hexDoneCount++;
   const n=gatherNear(hexV(h),10); for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]===h)tex[i*2+1]=alphaOf(i);} dirtyTex=true;
-  if(S.storm&&stormSet.has(h)){toast('Esagono della tempesta ripulito.');} else {const bonus=hexInitVal[h]*PRICE*.25*bountyMult()*(perk(9)?2:1); earn(bonus); toast('Esagono completato: +'+fmtM(bonus));} sfx('hex'); vib(25);
-  for(let r=0;r<7;r++){if(!S.regDone.includes(r)&&regInit[r]>0&&regRemain[r]<=regInit[r]*.01){S.regDone.push(r);const rb=regInitVal[r]*PRICE*.5*bountyMult();earn(rb);toast(REG[r].name+' completato! Bonus regionale +'+fmtM(rb),true);sfx('region');vib([40,60,40,60,80]);}}
+  orderEvent('hex',1,{reg:regionAt(hexV(h)),near:dist(hexV(h),P.p)<22,style:tool().veh?tool().style:null});
+  if(S.storm&&stormSet.has(h)){toast('Esagono della tempesta ripulito.');} else {const sm=streakHit(h),bonus=hexInitVal[h]*PRICE*.5*bountyMult()*(perk(9)?2:1)*sm; earn(bonus); toast('Esagono completato: +'+fmtM(bonus)+(sm>1?'  🔥 Serie ×'+nf1.format(sm):''));} sfx('hex'); vib(25);
+  for(let r=0;r<7;r++){if(!S.regDone.includes(r)&&regInit[r]>0&&regRemain[r]<=regInit[r]*.01){S.regDone.push(r);const rb=regInitVal[r]*PRICE*1.0*bountyMult();earn(rb);toast(REG[r].name+' completato! Bonus regionale +'+fmtM(rb),true);sfx('region');vib([40,60,40,60,80]);}}
+}
+
+// ================= serie di esagoni =================
+// completare esagoni vicino a te uno dopo l'altro (entro 60 s) aumenta il bonus: +10% per esagono, fino a ×2
+const STREAK_T=60;let streakN=0,streakT=0;
+function streakHit(h){if(dist(hexV(h),P.p)>22)return 1;streakN=streakT>0?Math.min(11,streakN+1):1;streakT=STREAK_T;orderEvent('streak',streakN);return 1+.1*(streakN-1);}
+function updateStreak(dt){if(streakT>0){streakT-=dt;if(streakT<=0){streakT=0;if(streakN>=3)toast('🔥 Serie finita: '+streakN+' esagoni di fila.');streakN=0;}}}
+
+// ================= ordini da Houston =================
+// tre ordini alla volta, avanzano da soli mentre giochi; premio in denaro e a volte un bonus temporaneo sulle vendite
+const rnd=n=>Math.floor(Math.random()*n),pickOne=a=>a[rnd(a.length)];
+const niceNum=x=>{if(x<10)return Math.max(1,Math.round(x*2)/2);const e=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.round(x/e)*e;};
+const ORD_ICON={kg:'📦',hexreg:'🗺️',hexstyle:'🚗',tier:'🏭',storm:'☄️',debris:'🏛️',streak:'🔥',rush:'⏱️',capsule:'🚀'};
+function regionsOpen(){const out=[];for(let r=0;r<7;r++){if(SPEC[r]){const a=ATTACH.find(x=>x.reg===r);if(!att(a.id))continue;}let n=0;for(let h=0;h<NH;h++)if(!hexDone[h]&&hexInit[h]>=.5&&regionAt(hexV(h))===r){n++;if(n>=8)break;}if(n>=8)out.push(r);}return out;}
+function ownStyles(){const st=new Set();S.owned.forEach(id=>{const t=TOOL[id];if(t&&t.veh)st.add(t.style);});return [...st];}
+const ORD_T=[
+  {id:'kg',w:3,ok:()=>true,make:()=>{const g=niceNum(clamp(capacity()*4,1.5,30000));return{goal:g,txt:'Consegna '+fmtKg(g)+' di polvere al deposito',k:1.2};}},
+  {id:'hexreg',w:3,ok:()=>regionsOpen().length>0,make:()=>{const r=pickOne(regionsOpen()),g=3+rnd(4);return{goal:g,reg:r,txt:'Completa '+g+' esagoni in '+REG[r].name,k:1+REG[r].mult*.25};}},
+  {id:'hexstyle',w:2,ok:()=>ownStyles().length>0,make:()=>{const st=pickOne(ownStyles()),g=3+rnd(3);return{goal:g,style:st,txt:'Completa '+g+' esagoni guidando un mezzo '+(st==='fast'?'veloce ⚡':'largo ↔️'),k:1.5};}},
+  {id:'tier',w:2,ok:()=>LV('compressore')>0,make:()=>{const n=MACH.filter(id=>LV(id)).length,tier=1+rnd(n),g=niceNum(Math.max(5,PL[MACH[tier-1]].rate(LV(MACH[tier-1]))*150));return{goal:g,tier,txt:'Produci '+fmtKg(g)+' di '+TIERS[tier].n.toLowerCase(),k:1.3+tier*.3};}},
+  {id:'storm',w:1,ok:()=>stormEligible()&&!S.storm,make:()=>({goal:1,txt:'Respingi una tempesta di meteoriti',k:2.2})},
+  {id:'debris',w:1,ok:()=>S.debris.length<DEBRIS.length,make:()=>({goal:1,txt:'Trova e raccogli un detrito storico',k:2.2})},
+  {id:'streak',w:2,ok:()=>S.earned>40,make:()=>{const g=3+rnd(3);return{goal:g,txt:'Fai una serie di '+g+' esagoni di fila',k:1.6};}},
+  {id:'rush',w:2,ok:()=>S.earned>40,make:()=>{const g=3+rnd(3),tl=90+g*60;return{goal:g,tl,txt:'Completa '+g+' esagoni entro '+fmtTime(tl),k:2};}},
+  {id:'capsule',w:1,ok:()=>L('lancio')>0&&(recvRT.length>0||truckRT.length>0),make:()=>({goal:3,txt:'Spedisci 3 capsule con il Lanciacapsule',k:1.2})}
+];
+function genOrder(skip){
+  const pool=ORD_T.filter(t=>t.ok()&&!skip.includes(t.id));const tot=pool.reduce((a,t)=>a+t.w,0);let x=Math.random()*tot,T=pool[0];
+  for(const t of pool){x-=t.w;if(x<=0){T=t;break;}}
+  const o=Object.assign({type:T.id,prog:0,tl:null},T.make());
+  o.reward=niceNum(Math.max(150,.05*S.earned)*o.k);o.boost=Math.random()<.3;return o;
+}
+function ordTypes(ex){return (S.orders||[]).filter((o,i)=>o&&i!==ex).map(o=>o.type);}
+function initOrders(){if(!Array.isArray(S.orders)||S.orders.length!==3){S.orders=[null,null,null];S.ordCool=[0,0,0];}for(let i=0;i<3;i++)if(!S.orders[i]&&!(S.ordCool[i]>0))S.orders[i]=genOrder(ordTypes(i));}
+function orderEvent(kind,amt,info){
+  if(!started||!Array.isArray(S.orders))return;
+  S.orders.forEach((o,i)=>{if(!o)return;let hit=false;
+    if(kind==='kg'&&o.type==='kg'){o.prog+=amt;hit=true;}
+    else if(kind==='tier'&&o.type==='tier'&&info===o.tier){o.prog+=amt;hit=true;}
+    else if(kind==='hex'){if(o.type==='hexreg'&&info.reg===o.reg){o.prog++;hit=true;}else if(o.type==='hexstyle'&&info.near&&info.style===o.style){o.prog++;hit=true;}else if(o.type==='rush'){o.prog++;hit=true;}}
+    else if(kind==='streak'&&o.type==='streak'){if(amt>o.prog){o.prog=amt;hit=true;}}
+    else if(kind===o.type&&(kind==='storm'||kind==='debris'||kind==='capsule')){o.prog+=amt;hit=true;}
+    if(hit&&o.prog>=o.goal-1e-6)completeOrder(i);});
+}
+function completeOrder(i){
+  const o=S.orders[i];S.orders[i]=null;S.ordCool[i]=25;earn(o.reward);
+  let msg='📡 Houston: ordine completato! '+o.txt+'. +'+fmtM(o.reward);
+  if(o.boost){S.boost={m:1.5,t:(S.boost&&S.boost.t>0?S.boost.t:0)+180};msg+=' e vendite ×1,5 per 3 minuti';}
+  toast(msg,true);sfx('region');vib([30,40,30]);save();
+}
+function orderValid(o){if(o.type==='hexreg'){let n=0;for(let h=0;h<NH;h++)if(!hexDone[h]&&hexInit[h]>=.5&&regionAt(hexV(h))===o.reg)n++;return n>=o.goal-o.prog;}
+  if(o.type==='debris')return S.debris.length<DEBRIS.length;if(o.type==='storm')return !S.noStorm;return true;}
+let ordT=0;
+function updateOrders(dt,ui){
+  if(!Array.isArray(S.orders))initOrders();
+  if(S.ordReroll>0)S.ordReroll-=dt;
+  if(S.boost&&S.boost.t>0&&!ui){S.boost.t-=dt;if(S.boost.t<=0){S.boost=null;toast('📈 Il bonus sulle vendite è finito.');}}
+  for(let i=0;i<3;i++){const o=S.orders[i];
+    if(!o){S.ordCool[i]-=dt;if(S.ordCool[i]<=0){S.orders[i]=genOrder(ordTypes(i));toast('📡 Nuovo ordine da Houston: '+S.orders[i].txt+'.');}continue;}
+    if(o.tl!==null&&!ui){o.tl-=dt;if(o.tl<=0){S.orders[i]=null;S.ordCool[i]=25;toast('⏱️ Ordine scaduto: '+o.txt+'.');}}}
+  ordT-=dt;if(ordT<=0){ordT=3;S.orders.forEach((o,i)=>{if(o&&!orderValid(o))S.orders[i]=genOrder(ordTypes(i));});}
+}
+const ordProg=o=>(o.type==='kg'||o.type==='tier')?fmtKg(Math.min(o.prog,o.goal))+' / '+fmtKg(o.goal):Math.floor(Math.min(o.prog,o.goal))+' / '+o.goal;
+function updateOrdersHUD(){
+  const b=$('#ordBox');if(!Array.isArray(S.orders)){b.hidden=true;return;}b.hidden=false;
+  const r=$('#topL').getBoundingClientRect();b.style.top=Math.round(r.bottom+12)+'px';
+  let h='<div class="ordH">📡 Ordini da Houston</div>';
+  S.orders.forEach((o,i)=>{if(!o){h+='<div class="ord wait">In arrivo fra '+Math.max(0,Math.ceil(S.ordCool[i]))+' s…</div>';return;}
+    const pc=Math.min(1,o.prog/o.goal);h+='<div class="ord"><span>'+ORD_ICON[o.type]+' '+esc(o.txt)+'</span><b class="num">'+ordProg(o)+(o.tl!==null?' · ⏱ '+fmtTime(o.tl):'')+'</b><div class="bar"><i style="width:'+Math.round(pc*100)+'%"></i></div></div>';});
+  if(S.boost&&S.boost.t>0)h+='<div class="ord boost">📈 Vendite ×'+nf1.format(S.boost.m)+' · '+fmtTime(S.boost.t)+'</div>';
+  if(b.innerHTML!==h)b.innerHTML=h;
 }
 
 // ================= denaro e impianto =================
 let incomeWin=0,incomeRate=0,gainAcc=0,gainT=0;
 function earn(v,quiet){if(!(v>0))return;S.money+=v;S.earned+=v;incomeWin+=v;if(!quiet){gainAcc+=v;gainT=0;}}
-function toSilo(kg,val){if(kg>0){S.silo.kg+=kg;S.silo.val+=val;}}
+function toSilo(kg,val){if(kg>0){S.silo.kg+=kg;S.silo.val+=val;orderEvent('kg',kg);}}
 let plantInfo={gen:0,need:0,frac:0,out:[0,0,0,0,0]};
 let sunDir=[0,1,0], baseSunI=1, localSunI=1;
 function updatePlant(dt){
@@ -671,7 +760,7 @@ function updatePlant(dt){
     const amt=Math.min(from.kg,PL[id].rate(l)*(perk(5)?1.2:1)*frac*dt),avg=from.val/from.kg;from.kg-=amt;from.val=Math.max(0,from.val-amt*avg);
     const tier=k+1,next=MACH[k+1];
     if(next&&LV(next)){S.buf[tier].kg+=amt;S.buf[tier].val+=amt*avg;} else earn(amt*avg*TIERS[tier].m*pm,true);
-    out[tier]=amt/dt;}
+    out[tier]=amt/dt;if(amt>0)orderEvent('tier',amt,tier);}
   for(let t=1;t<=3;t++){const b=S.buf[t],next=MACH[t];const cap=next&&LV(next)?40:0;if(b.kg>cap){const ex=b.kg-cap,avg=b.val/b.kg;earn(ex*avg*TIERS[t].m*pm,true);b.kg=cap;b.val=cap*avg;}}
   const sc=siloCapL(LV('silo')); if(S.silo.kg>sc){const ex=S.silo.kg-sc,avg=S.silo.val/S.silo.kg;earn(ex*avg*pm,true);S.silo.kg=sc;S.silo.val=sc*avg;}
   plantInfo={gen,need,frac,out};
@@ -1082,7 +1171,7 @@ function nearestDrop(p,range,forTeresa){
 function updateTeresas(dt){
   const claimed=new Set(teresaRT.map(t=>t.hex).filter(h=>h>=0));
   teresaRT.forEach((T,ti)=>{
-    const cap=160,spd=perk(2)?6.5:5;
+    const cap=300,spd=perk(2)?7.5:6;
     if(T.inv>=cap-1e-3&&T.state!=='home'){const tg=nearestDrop(T.p,90,true);if(tg){launchCap(T.p,2,tg,T.inv,T.val);T.inv=0;T.val=0;}else T.state='home';}
     if(T.state==='home'){T.f=headTo(T.p,POLE);if(dist(T.p,POLE)<5||moveToward(T.p,POLE,spd*dt)){toSilo(T.inv,T.val);T.inv=0;T.val=0;T.state='pick';}}
     if(T.state==='idle'){T.cool-=dt;if(T.cool<=0)T.state='pick';}
@@ -1287,7 +1376,7 @@ function toggleAuto(){S.auto=!S.auto;$('#autoTag').hidden=!S.auto;syncTouch();to
 $('#helpClose').addEventListener('click',closeAll);
 $('#resetBtn').addEventListener('click',()=>{const b=$('#resetBtn');if(b.dataset.armed){try{localStorage.removeItem(SAVE_PRE+account);localStorage.setItem(AUTO_KEY,account);}catch(e){}started=false;location.reload();}else{b.dataset.armed='1';b.textContent='Premi di nuovo per cancellare';}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.tab;$('#shopList').scrollTop=0;renderShop();});
-function switchTab(d){const ts=['attrezzi','matrice','costruzioni','impianto','museo'];tab=ts[(ts.indexOf(tab)+d+ts.length)%ts.length];if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();document.querySelectorAll('.navsel').forEach(x=>x.classList.remove('navsel'));renderShop();$('#shopList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
+function switchTab(d){const ts=['ordini','attrezzi','matrice','costruzioni','impianto','museo'];tab=ts[(ts.indexOf(tab)+d+ts.length)%ts.length];if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();document.querySelectorAll('.navsel').forEach(x=>x.classList.remove('navsel'));renderShop();$('#shopList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
 function itemHTML(title,desc,meta,btns){return `<div class="item"><div><h3>${title}</h3><p>${desc}</p>${meta?`<div class="meta">${meta}</div>`:''}</div><div class="btns">${btns.map(b=>`<button class="btn${b.small?' small':''}${b.ghost?' ghost':''}" data-key="${b.key}" ${b.dis?'aria-disabled="true"':''}>${b.label}</button>`).join('')}</div></div>`;}
 function renderShop(){
   if($('#station').hidden)return;
@@ -1319,6 +1408,16 @@ function renderShop(){
       if(id==='camion'){meta=`In servizio: ${S.trucks.length} di ${d.max}`;if(!U('garage')){label='Serve il garage';dis=true;}else if(S.trucks.length>=d.max){label='Al completo';dis=true;}}
       h+=itemHTML(d.name,d.desc,meta,[{key:'unit:'+id,label,dis}]);});
     h+=`<p class="note">Ricevitori, robot e droni spazzini si piazzano, si ritirano e si smontano dal menu Strutture: ${K('<kbd>B</kbd> o <kbd>L1</kbd>','pulsante 🏗️')}, ovunque tu sia.</p>`;
+  } else if(tab==='ordini'){
+    if(!Array.isArray(S.orders))initOrders();
+    h+=`<p class="note">Il controllo missione di Houston ti manda tre ordini alla volta. Avanzano da soli mentre giochi, anche grazie a robot, droni e T.E.R.E.S.A.; quando ne completi uno ricevi il premio e poco dopo ne arriva un altro. Alcuni danno anche un bonus del 50% sulle vendite per 3 minuti. ${S.ordReroll>0?'Potrai cambiare un ordine fra '+fmtTime(S.ordReroll)+'.':'Puoi cambiare un ordine che non ti piace (una volta ogni 90 secondi).'}</p>`;
+    if(S.boost&&S.boost.t>0)h+=`<p class="note">📈 Bonus attivo: vendite ×${nf1.format(S.boost.m)} ancora per ${fmtTime(S.boost.t)}.</p>`;
+    S.orders.forEach((o,i)=>{
+      if(!o){h+=`<div class="item"><div><h3>📡 Nuovo ordine in arrivo…</h3><p>Houston sta preparando la prossima richiesta: fra ${Math.max(0,Math.ceil(S.ordCool[i]))} s.</p></div></div>`;return;}
+      const pc=Math.min(1,o.prog/o.goal);
+      h+=itemHTML(ORD_ICON[o.type]+' '+esc(o.txt),`<span class="bar" style="display:block;max-width:360px"><i style="width:${Math.round(pc*100)}%"></i></span>`,
+        `Avanzamento ${ordProg(o)}${o.tl!==null?' · ⏱ '+fmtTime(o.tl):''} · Premio ${fmtM(o.reward)}${o.boost?' + vendite ×1,5 per 3 minuti':''}`,
+        [{key:'reroll:'+i,label:'Cambia ordine',small:1,ghost:1,dis:S.ordReroll>0}]);});
   } else if(tab==='museo'){
     const n=S.debris.length;
     h+=`<div class="stats"><div class="stat"><span class="num">${n} di ${DEBRIS.length}</span><span>Reperti esposti</span></div><div class="stat"><span class="num">+${n*3}%</span><span>Vendite, grazie agli sponsor</span></div><div class="stat"><span class="num">${COLLS.filter((_,c)=>colDone(c)).length} di ${COLLS.length}</span><span>Collezioni complete</span></div></div>
@@ -1354,12 +1453,13 @@ $('#shopList').addEventListener('click',e=>{
   if(kind==='tool'){const t=TOOL[id];if(S.owned.includes(id)){S.equip=id;equipVisual();}else{const c=toolCost(t);if(S.money<c||!toolUnlocked(t)||(t.veh&&!U('garage')))return;S.money-=c;S.owned.push(id);S.equip=id;equipVisual();sfx('buy');toast(t.name+' acquistato.');}if(S.inv>capacity())S.inv=capacity();}
   else if(kind==='mat'){const m=MATRIX.find(x=>x.id===id),c=matCost(m);if(S.money<c||L(id)>=m.max)return;S.money-=c;S.mat[id]=L(id)+1;sfx('buy');if(id==='teste')equipVisual();}
   else if(kind==='unit'){const c=unitCost(id);if(S.money<c)return;
-    if(id==='teresa'){if(S.teresas.length>=3)return;S.money-=c;const d=baseDir(3+S.teresas.length*3,9);S.teresas.push(d);makeTeresaRT(d,S.teresas.length-1);toast('T.E.R.E.S.A. '+S.teresas.length+' è operativa.',true);}
+    if(id==='teresa'){if(S.teresas.length>=UNITS.teresa.max)return;S.money-=c;const d=baseDir(-2+S.teresas.length*2.5,9);S.teresas.push(d);makeTeresaRT(d,S.teresas.length-1);toast('T.E.R.E.S.A. '+S.teresas.length+' è operativa.',true);}
     else if(id==='camion'){if(S.trucks.length>=3||!U('garage'))return;S.money-=c;const d=baseDir(-9,6+S.trucks.length*4);S.trucks.push({d,inv:0,val:0});makeTruckRT(S.trucks[S.trucks.length-1],S.trucks.length-1);toast('Autocisterna in servizio.',true);}
     else if(UNITS[id].drone){const n=S.drones[id]||0;if(n>=UNITS[id].max)return;S.money-=c;S.drones[id]=n+1;makeDroneRT(id,n);toast(UNITS[id].name+' in volo: ti seguirà ovunque.',true);}
     else if(UNITS[id].field){S.money-=c;S.pend[id]=(S.pend[id]||0)+1;toast(UNITS[id].name+' pronto: '+K('premi B','tocca 🏗️')+' dove vuoi piazzarlo.');}
     else{S.money-=c;S.u[id]=1;syncBase();}
     sfx('buy');}
+  else if(kind==='reroll'){const i=+id;if(S.ordReroll>0||!S.orders)return;S.orders[i]=genOrder(ordTypes(i));S.ordReroll=90;sfx('buy');}
   else if(kind==='att'){const a=ATTACH.find(x=>x.id===id),c=Math.round(a.price*disc());if(att(id)||!a.req()||S.money<c)return;S.money-=c;S.att=S.att||{};S.att[id]=1;syncSpec();sfx('buy');toast(a.icon+' '+a.name+' montato: '+REG[a.reg].name+' ora si pulisce a piena velocità.',true);}
   else if(kind==='plant'){const pt=PL[id],c=plantCost(id);if(S.money<c||LV(id)>=pt.max||(pt.req&&!LV(pt.req)))return;S.money-=c;S.lv[id]=LV(id)+1;syncBase();sfx('buy');}
   else if(kind==='sell'){earn(S.silo.val*PRICE*sellMult());S.silo.kg=0;S.silo.val=0;}
@@ -1494,7 +1594,7 @@ function playerLaunch(){
   if(S.inv<=1e-5){toast('Il contenitore è vuoto.');return;}
   const range=25+25*L('lancio')+(colDone(1)?50:0),tg=nearestDrop(P.p,range);
   if(!tg){toast('Nessun ricevitore o autocisterna entro '+range+' m.');return;}
-  launchCap(P.p,1.8,tg,S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');
+  launchCap(P.p,1.8,tg,S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');orderEvent('capsule',1);
 }
 
 // ================= droni =================
@@ -1571,6 +1671,7 @@ function updateDebris(dt){
   }
 }
 function collectDebris(D){
+  orderEvent('debris',1);
   S.debris.push(D.k);D.g.visible=false;const it=DEBRIS[D.k],rg=regionAt(D.d),rw=Math.round(80*REG[rg].mult*REG[rg].mult);earn(rw);
   toast('🏛️ Reperto '+S.debris.length+' di '+DEBRIS.length+': '+it.n+' ('+it.y+'). +'+fmtM(rw)+', esposto al Museo.',true);sfx('region');vib(30);
   if(colDone(it.c))toast('Collezione completata: '+COLLS[it.c].n+'! '+COLLS[it.c].perk,true);
@@ -1627,7 +1728,7 @@ function updateStorm(dt,ui){
   else if(st.phase==='fall'){meteorT-=dt;while(meteorT<=0){meteorT+=.08;const [e1,e2]=perp(st.c),a=Math.random()*6.283,r=Math.sqrt(Math.random())*7.5;meteors.push({d:offsetDir(st.c,e1,e2,Math.cos(a)*r,Math.sin(a)*r),t:0,dur:.6+Math.random()*.5,h0:45+Math.random()*30});}
     if(st.t<=0)finishFall(st);}
   else{let done=true;for(const h of st.hexes)if(!hexDone[h]){done=false;break;}
-    if(done){earn(st.reward);toast('☄️ Tempesta respinta! Premio +'+fmtM(st.reward),true);sfx('region');vib([40,60,40,60,80]);endStorm();}
+    if(done){orderEvent('storm',1);earn(st.reward);toast('☄️ Tempesta respinta! Premio +'+fmtM(st.reward),true);sfx('region');vib([40,60,40,60,80]);endStorm();}
     else if(st.t<=0){toast('☄️ Tempo scaduto: niente premio. La polvere della tempesta resta da pulire.',true);endStorm();}}
   updateMeteors(dt);
 }
@@ -1683,7 +1784,7 @@ function update(dt){
   updateTeresas(dt);updateTrucks(dt,P.p);updateDrones(dt);
   if(hexDoneCount>(S.hexBest||0))S.hexBest=hexDoneCount;
   updateFlying(dt);updateBelts(dt);
-  checkHexes();updateStorm(dt,ui);updateDebris(dt);updatePlant(dt);updateParticles(dt);
+  checkHexes();if(!ui)updateStreak(dt);updateStorm(dt,ui);updateDebris(dt);updateOrders(dt,ui);updatePlant(dt);updateParticles(dt);
   unlT+=dt;if(unlT>1){unlT=0;checkUnlocks();}
   if(audio){const tg=P.cleaning&&activity>0?Math.min(.06,.02+activity*.02):0;audio.brush.gain.value+=(tg-audio.brush.gain.value)*Math.min(1,dt*10);}
   texT+=dt;if(dirtyTex&&texT>.05){dustTex.needsUpdate=true;dirtyTex=false;texT=0;}
@@ -1698,6 +1799,7 @@ let lastGain=0,miniT=0;
 function updateHUD(){
   $('#money').textContent=fmtM(S.money);
   $('#rate').textContent=incomeRate>0?'Ricavi: '+fmtM(incomeRate)+' al minuto':'Ricavi: —';
+  {const se=$('#streak');if(streakN>=2){se.hidden=false;se.textContent='🔥 Serie ×'+nf1.format(1+.1*(streakN-1))+' · '+Math.ceil(streakT)+' s';}else se.hidden=true;}
   const g=$('#gain');if(gainAcc>0&&gainT<1.6){if(lastGain!==gainAcc){g.textContent='+'+fmtM(gainAcc);lastGain=gainAcc;}g.classList.add('on');}else g.classList.remove('on');
   const t=tool(),cap=capacity();
   $('#toolName').textContent=t.name;$('#loadTxt').textContent=fmtKg(S.inv)+' / '+fmtKg(cap);
@@ -1718,7 +1820,7 @@ function updateHUD(){
     if(!p){const sp=SPEC[reg],a=sp&&ATTACH.find(x=>x.reg===reg);if(a&&!att(a.id))p='Polvere '+sp.dust+' '+sp.icon+': senza '+a.name+' si pulisce lentissima. '+(a.req()?'Compralo alla stazione.':'Si sblocca più avanti.')+(reg===6?' E si scivola!':'');}
   }
   const pe=$('#prompt');if(pe.innerHTML!==p)pe.innerHTML=p;
-  updateStormHUD();
+  updateStormHUD();updateOrdersHUD();
   syncTouch();
   hintT+=.12;if(hintT>.6){hintT=0;if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();}
   miniT+=.12;if(miniT>.24){miniT=0;drawMini();}
@@ -1793,6 +1895,7 @@ function startGame(name){
    if(add.size)setTimeout(()=>toast('I mezzi sono stati riorganizzati: ora ogni livello ha un mezzo veloce e uno largo, e li hai entrambi.',true),1500);}
   if(!S.att)S.att={};if(!S.attSeen)S.attSeen=ATTACH.filter(a=>a.req()).map(a=>a.id);if(!S.debris)S.debris=[];
   syncSpec();
+  initOrders();
   stormSet=new Set(S.storm?S.storm.hexes:[]);if(S.storm){placeStormMark();}if(!S.nextStorm||S.nextStorm<S.time)S.nextStorm=S.time+300+Math.random()*240;
   debrisRT.forEach(D=>{D.shown=!S.debris.includes(D.k)&&areaPct(D.d,1.8)>=.8;D.g.visible=D.shown;});
   syncStormBtn();
