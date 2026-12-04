@@ -85,7 +85,7 @@ kbd{font:700 13px "Baloo 2",sans-serif;border:2px solid var(--line);border-botto
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
 .btn:focus-visible{outline:3px solid var(--clean);outline-offset:3px}
-.btn[disabled]{background:var(--well);color:var(--ink-2);box-shadow:0 2px 0 var(--line);border-color:var(--line);cursor:default;transform:none}
+.btn[disabled],.btn[aria-disabled="true"]{background:var(--well);color:var(--ink-2);box-shadow:0 2px 0 var(--line);border-color:var(--line);cursor:default;transform:none}
 .btn.ghost{background:transparent;color:var(--ink)}
 .btn.small{min-width:0;font-size:15px;padding:3px 12px}
 .pfoot{padding:10px 22px 14px;border-top:2px solid var(--line);font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;flex:0 0 auto;font-weight:700}
@@ -206,6 +206,10 @@ body.touch #gain{font-size:18px;left:100%;top:4px;margin:0 0 0 10px;white-space:
   .hero{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3vh)}
 }
 body.touch .pfoot{display:none}
+.item:focus{outline:none}
+.item:focus-visible,body.gpnav .item:focus{outline:3px solid var(--clean);outline-offset:2px;border-radius:12px;background:var(--well)}
+body.gpnav .pbody button:focus,body.gpnav .pbody button.navsel{outline:3px solid var(--clean);outline-offset:3px}
+body.gpnav .item.navsel{outline:3px solid var(--clean);outline-offset:2px;border-radius:12px;background:var(--well)}
 /* tempeste */
 #stormBox{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);text-align:center;font-weight:800;font-size:15px;min-width:230px;max-width:min(380px,46vw);border-color:#ff7a59;box-shadow:0 4px 0 #ff7a59}
 #stormBox[hidden]{display:none}
@@ -269,7 +273,7 @@ body.touch .btn.small{min-height:38px}
     <button class="tab" role="tab" data-tab="museo">Museo</button>
   </div>
   <div class="pbody" id="shopList"></div>
-  <div class="pfoot"><span><kbd>L1</kbd> <kbd>R1</kbd> o <kbd>←</kbd> <kbd>→</kbd> cambiano scheda, rotellina per scorrere</span><span><kbd>Esc</kbd> o <kbd>◯</kbd> chiude</span></div>
+  <div class="pfoot"><span><kbd>L1</kbd> <kbd>R1</kbd> o <kbd>←</kbd> <kbd>→</kbd> cambiano scheda, <kbd>↑</kbd> <kbd>↓</kbd> o levetta per scegliere</span><span><kbd>Esc</kbd> o <kbd>◯</kbd> chiude</span></div>
 </div>
 
 <div id="mapPanel" class="panel" hidden role="dialog" aria-label="Mappa">
@@ -306,7 +310,9 @@ body.touch .btn.small{min-height:38px}
     </dl>
     <dl class="no-touch">
       <dt><kbd>W A S D</kbd> o levetta sinistra</dt><dd>Muoviti (la Luna è rotonda: puoi farci il giro)</dd>
-      <dt>Trascina il mouse o levetta destra</dt><dd>Ruota la visuale, rotellina per lo zoom</dd>
+      <dt>Trascina il mouse o levetta destra</dt><dd>Ruota la visuale</dd>
+      <dt>Rotellina, <kbd>+</kbd> <kbd>−</kbd> o croce ↑ ↓</dt><dd>Zoom avanti e indietro (anche <kbd>L2</kbd> allontana); <kbd>R3</kbd> ripristina la visuale</dd>
+      <dt>Nei menu: croce o levetta sinistra</dt><dd>Scorri tutte le voci, anche quelle che non puoi ancora comprare; levetta destra scorre la pagina, <kbd>✕</kbd> conferma, <kbd>◯</kbd> chiude</dd>
       <dt><kbd>Spazio</kbd> o <kbd>R2</kbd></dt><dd>Pulisci tenendo premuto</dd>
       <dt><kbd>F</kbd> o <kbd>R1</kbd></dt><dd>Pulizia automatica sì/no</dd>
       <dt><kbd>E</kbd> o <kbd>✕</kbd></dt><dd>Apri la stazione (vicino al deposito)</dd>
@@ -1118,11 +1124,14 @@ window.addEventListener('keydown',e=>{
     return;
   }
   keys.add(e.code);if(e.code==='Space')e.preventDefault();
+  if(e.code==='Equal'||e.code==='NumpadAdd'||e.code==='BracketRight')zoom=clamp(zoom*.88,.45,3);
+  if(e.code==='Minus'||e.code==='NumpadSubtract'||e.code==='Slash')zoom=clamp(zoom/.88,.45,3);
   if(e.code==='KeyE')interact();if(e.code==='KeyM')openMap();if(e.code==='KeyB')openPlace();if(e.code==='KeyQ')playerLaunch();if(e.code==='KeyF')toggleAuto();if(e.code==='KeyH')openHelp();
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();drag=null;});
 const cv=$('#c');
+window.addEventListener('pointermove',()=>document.body.classList.remove('gpnav'),{passive:true});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ptrs=new Map();let pinch0=0,zoom0=1;
 cv.addEventListener('pointerdown',e=>{ensureAudio();setTouchMode(e.pointerType==='touch'||(e.pointerType==='pen'&&isTouch));if(openPanel())return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(_){}
@@ -1171,21 +1180,44 @@ tbtn('#tFull',()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElem
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeAll()));
 const K=(desk,tch)=>isTouch?tch:desk;
 const dzn=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82;
-function pollGamepad(){
-  const pads=navigator.getGamepads?navigator.getGamepads():[];gp=null;
-  for(const p of pads){if(p&&p.connected){gp=p;break;}}
+// ripetizione della navigazione nei menu (croce o levetta tenute premute)
+function navRep(st,d,dt,first,next){if(d!==st.d){st.d=d;st.t=first;return d;}if(!d)return 0;st.t-=dt;if(st.t<=0){st.t=next;return d;}return 0;}
+const navYs={d:0,t:0},navXs={d:0,t:0};
+function pickPad(){const pads=navigator.getGamepads?navigator.getGamepads():[];let best=null;
+  for(const p of pads){if(!p||!p.connected||!p.buttons||p.buttons.length<4)continue;
+    if(!best||(p.mapping==='standard')>(best.mapping==='standard')||((p.mapping==='standard')===(best.mapping==='standard')&&p.timestamp>best.timestamp))best=p;}
+  return best;}
+function pollGamepad(dt){
+  gp=pickPad();
   if(!gp){gpPrev=[];return;}
-  const pr=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed)&&!gpPrev[i];
+  const btn=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),pr=i=>btn(i)&&!gpPrev[i];
+  // croce "non standard" (alcuni controller su Mac la espongono come asse 9)
+  let hatX=0,hatY=0;const hat=gp.mapping!=='standard'&&gp.axes.length>9?gp.axes[9]:null;
+  if(hat!==null&&hat>=-1.01&&hat<=1.01){const k=Math.round((hat+1)*3.5);hatY=[ -1,-1,0,1,1,1,0,-1][k]||0;hatX=[0,1,1,1,0,-1,-1,-1][k]||0;}
+  const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+  const dy=btn(13)||ay>.55||hatY>0?1:btn(12)||ay<-.55||hatY<0?-1:0;
+  const dx=btn(15)||ax>.55||hatX>0?1:btn(14)||ax<-.55||hatX<0?-1:0;
+  if(gp.buttons.some(b=>b.pressed)||Math.abs(ax)>.55||Math.abs(ay)>.55)document.body.classList.add('gpnav');
   const open=openPanel();
-  if(!started){const bs=[...document.querySelectorAll('#startBox button')];if(bs.length&&!$('#startBox').hidden){const i=bs.indexOf(document.activeElement);if(pr(13)||pr(15))bs[(i+1)%bs.length].focus();if(pr(12)||pr(14))bs[(i-1+bs.length)%bs.length].focus();if(pr(0)){if(i>=0)bs[i].click();else bs[0].focus();}}}
+  if(!started){const bs=[...document.querySelectorAll('#startBox button')];if(bs.length&&!$('#startBox').hidden){const i=bs.indexOf(document.activeElement);const v=navRep(navYs,dy||dx,dt,.35,.14);
+      if(v>0)bs[(i+1)%bs.length].focus();if(v<0)bs[(i-1+bs.length)%bs.length].focus();if(pr(0)){if(i>=0)bs[i].click();else bs[0].focus();}}}
   else if(!$('#win').hidden){if(pr(0)||pr(1))$('#winClose').click();}
   else if(open){
-    if(pr(1))closeAll();
-    if(pr(0)){const a=document.activeElement;if(a&&a.tagName==='BUTTON'&&a.closest('.panel'))a.click();else moveFocus(0);}
-    if(pr(12))moveFocus(-1);if(pr(13))moveFocus(1);
-    if(open==='station'){if(pr(4)||pr(14))switchTab(-1);if(pr(5)||pr(15))switchTab(1);}else{if(pr(14))moveFocus(-1);if(pr(15))moveFocus(1);}
+    if(pr(1)){closeAll();gpPrev=gp.buttons.map(b=>b.pressed);return;}
+    if(pr(0)){const a=$(panels[open]).querySelector('.navsel')||document.activeElement;if(a&&a.tagName==='BUTTON'&&a.closest('.panel'))a.click();else moveFocus(0);}
+    const v=navRep(navYs,dy,dt,.35,.1);if(v)moveFocus(v);
+    if(open==='station'){const h=navRep(navXs,dx,dt,.45,.3);if(h)switchTab(h);if(pr(4))switchTab(-1);if(pr(5))switchTab(1);}
+    else{const h=navRep(navXs,dx,dt,.35,.12);if(h)moveFocus(h);}
+    const ry=dzn(gp.axes[3]||0);if(ry){const pb=$(panels[open]).querySelector('.pbody');if(pb)pb.scrollTop+=ry*dt*900;}
     if((open==='map'&&pr(3))||(open==='help'&&pr(9))||(open==='place'&&pr(4)))closeAll();
-  } else {if(pr(0))interact();if(pr(2))playerLaunch();if(pr(3))openMap();if(pr(4))openPlace();if(pr(5))toggleAuto();if(pr(9))openHelp();}
+  } else {
+    navYs.d=dy;navXs.d=dx;
+    if(pr(0))interact();if(pr(2))playerLaunch();if(pr(3))openMap();if(pr(4))openPlace();if(pr(5))toggleAuto();if(pr(9))openHelp();
+    // zoom: croce su/giù (o L2/R1 non usati: L2 = zoom indietro), R3 ripristina la visuale
+    if(btn(12)||hatY<0)zoom=clamp(zoom*(1-dt*1.3),.45,3);
+    if(btn(13)||hatY>0||(gp.buttons[6]&&gp.buttons[6].value>.25))zoom=clamp(zoom*(1+dt*1.3),.45,3);
+    if(pr(11)){zoom=1;pitch=.42;toast('Visuale ripristinata');}
+  }
   gpPrev=gp.buttons.map(b=>b.pressed);
 }
 
@@ -1193,8 +1225,16 @@ function pollGamepad(){
 let started=false,tab='attrezzi',hintT=0;
 const panels={station:'#station',map:'#mapPanel',place:'#placePanel',help:'#helpPanel'};
 function openPanel(){for(const k in panels)if(!$(panels[k]).hidden)return k;return null;}
-function closeAll(){for(const k in panels)$(panels[k]).hidden=true;}
-function moveFocus(dir){const k=openPanel();if(!k)return;const p=$(panels[k]);const f=[...p.querySelectorAll('.pbody button:not([disabled])')];if(!f.length)return;let i=f.indexOf(document.activeElement);i=i<0?0:clamp(i+dir,0,f.length-1);f[i].focus();f[i].scrollIntoView({block:'nearest'});}
+function closeAll(){for(const k in panels)$(panels[k]).hidden=true;document.querySelectorAll('.navsel').forEach(x=>x.classList.remove('navsel'));}
+// elementi raggiungibili: tutti i pulsanti (anche quelli non acquistabili) e le voci senza pulsante
+function navList(p){const out=[];p.querySelectorAll('.pbody button, .pbody .item').forEach(el=>{if(el.classList.contains('item')){if(!el.querySelector('button')){el.tabIndex=-1;out.push(el);}}else out.push(el);});return out;}
+function focusEl(el){document.querySelectorAll('.navsel').forEach(x=>x.classList.remove('navsel'));if(!el)return;el.classList.add('navsel');el.focus({preventScroll:true});}
+function moveFocus(dir){const k=openPanel();if(!k)return;const p=$(panels[k]);const f=navList(p);if(!f.length)return;let i=f.indexOf(document.activeElement);let cur=f.indexOf(document.querySelector('.navsel'));if(i<0)i=cur;i=i<0?0:clamp(i+dir,0,f.length-1);
+  focusEl(f[i]);const pb=p.querySelector('.pbody');if(i===0&&pb)pb.scrollTop=0;else if(i===f.length-1&&pb)pb.scrollTop=pb.scrollHeight;else f[i].scrollIntoView({block:'nearest'});}
+// mantiene la selezione quando una lista viene ridisegnata
+function focusSnap(list){const ae=list.querySelector('.navsel')||document.activeElement;if(!ae||!list.contains(ae))return null;const p=list.closest('.panel');return{key:ae.dataset?ae.dataset.key:null,idx:navList(p).indexOf(ae),st:list.scrollTop};}
+function focusRestore(list,fs){if(!fs)return;let el=fs.key?list.querySelector(`[data-key="${fs.key}"]`):null;if(!el){const f=navList(list.closest('.panel'));el=f[Math.min(Math.max(fs.idx,0),f.length-1)];}if(el)focusEl(el);}
+const isOff=b=>b.disabled||b.getAttribute('aria-disabled')==='true';
 function toast(msg,big){const el=document.createElement('div');el.className='chip toast'+(big?' big':'');el.textContent=msg;const box=$('#toasts');box.appendChild(el);while(box.children.length>5)box.removeChild(box.firstChild);setTimeout(()=>el.remove(),big?6500:3800);}
 function atStation(){return dist(P.p,POLE)<9.5;}
 function interact(){if(atStation()){$('#station').hidden=false;renderShop();setTimeout(()=>moveFocus(0),0);}else toast('La stazione è al polo nord, nel Mare della Tranquillità. Usa la mappa '+K('(M)','🗺️')+' per tornare.');}
@@ -1203,12 +1243,12 @@ function openHelp(){$('#helpPanel').hidden=false;renderAccounts();setTimeout(()=
 function toggleAuto(){S.auto=!S.auto;$('#autoTag').hidden=!S.auto;syncTouch();toast(S.auto?'Pulizia automatica attiva':'Pulizia automatica disattivata');}
 $('#helpClose').addEventListener('click',closeAll);
 $('#resetBtn').addEventListener('click',()=>{const b=$('#resetBtn');if(b.dataset.armed){try{localStorage.removeItem(SAVE_PRE+account);localStorage.setItem(AUTO_KEY,account);}catch(e){}started=false;location.reload();}else{b.dataset.armed='1';b.textContent='Premi di nuovo per cancellare';}});
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.tab;renderShop();});
-function switchTab(d){const ts=['attrezzi','matrice','costruzioni','impianto','museo'];tab=ts[(ts.indexOf(tab)+d+ts.length)%ts.length];renderShop();$('#shopList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
-function itemHTML(title,desc,meta,btns){return `<div class="item"><div><h3>${title}</h3><p>${desc}</p>${meta?`<div class="meta">${meta}</div>`:''}</div><div class="btns">${btns.map(b=>`<button class="btn${b.small?' small':''}${b.ghost?' ghost':''}" data-key="${b.key}" ${b.dis?'disabled':''}>${b.label}</button>`).join('')}</div></div>`;}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.tab;$('#shopList').scrollTop=0;renderShop();});
+function switchTab(d){const ts=['attrezzi','matrice','costruzioni','impianto','museo'];tab=ts[(ts.indexOf(tab)+d+ts.length)%ts.length];if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();document.querySelectorAll('.navsel').forEach(x=>x.classList.remove('navsel'));renderShop();$('#shopList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
+function itemHTML(title,desc,meta,btns){return `<div class="item"><div><h3>${title}</h3><p>${desc}</p>${meta?`<div class="meta">${meta}</div>`:''}</div><div class="btns">${btns.map(b=>`<button class="btn${b.small?' small':''}${b.ghost?' ghost':''}" data-key="${b.key}" ${b.dis?'aria-disabled="true"':''}>${b.label}</button>`).join('')}</div></div>`;}
 function renderShop(){
   if($('#station').hidden)return;
-  const ae=document.activeElement,fk=ae&&ae.dataset?ae.dataset.key:null,st=$('#shopList').scrollTop;
+  const fs=focusSnap($('#shopList')),st=$('#shopList').scrollTop;
   document.querySelectorAll('#tabs .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'));
   $('#stMoney').textContent=fmtM(S.money);
   let h='';
@@ -1258,10 +1298,10 @@ function renderShop(){
     h+=itemHTML('Vendi il silo grezzo','Svuota il silo vendendo subito tutta la polvere al prezzo base.',`Valore: ${fmtM(S.silo.val*PRICE*sellMult())}`,[{key:'sell:silo',label:'Vendi',dis:S.silo.kg<=0}]);
   }
   $('#shopList').innerHTML=h;$('#shopList').scrollTop=st;
-  if(fk){const b=$('#shopList').querySelector(`[data-key="${fk}"]`);if(b&&!b.disabled)b.focus({preventScroll:true});}
+  focusRestore($('#shopList'),fs);
 }
 $('#shopList').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-key]');if(!b||b.disabled)return;
+  const b=e.target.closest('button[data-key]');if(!b||isOff(b))return;
   const [kind,id]=b.dataset.key.split(':');
   if(kind==='tool'){const t=TOOL[id];if(S.owned.includes(id)){S.equip=id;equipVisual();}else{const c=toolCost(t);if(S.money<c)return;S.money-=c;S.owned.push(id);S.equip=id;equipVisual();sfx('buy');toast(t.name+' acquistato.');}if(S.inv>capacity())S.inv=capacity();}
   else if(kind==='mat'){const m=MATRIX.find(x=>x.id===id),c=matCost(m);if(S.money<c||L(id)>=m.max)return;S.money-=c;S.mat[id]=L(id)+1;sfx('buy');if(id==='teste')equipVisual();}
@@ -1287,7 +1327,7 @@ function placeCheck(){
 const beltLen=d=>Math.max(0,Math.acos(clamp(dot(d,POLE),-1,1))*RAD-4.6);
 function renderPlace(){
   if($('#placePanel').hidden)return;
-  const ae=document.activeElement,fk=ae&&ae.dataset?ae.dataset.key:null,st=$('#placeList').scrollTop;
+  const fs=focusSnap($('#placeList')),st=$('#placeList').scrollTop;
   $('#plMoney').textContent=fmtM(S.money);
   const len=beltLen(P.p),bc=Math.round(len*.5*100)/100,err=placeCheck();let h='<h4>Piazza qui</h4>';
   const ids=['ricevitore','robot'].filter(id=>(S.pend[id]||0)>0);
@@ -1298,10 +1338,10 @@ function renderPlace(){
   docksRT.forEach((r,i)=>{h+=itemHTML('Robot aspirapolvere '+(i+1),`${REG[regionAt(r.d)].name}, a ${nf0.format(dist(r.d,P.p))} m da te.`,r.done?'Area finita: spostalo.':'Area pulita al '+Math.round(r.pct*100)+'%',[{key:'pick:dock:'+i,label:'Ritira',small:1},{key:'drop:dock:'+i,label:'Smonta (+'+fmtM(UNITS.robot.price/2)+')',small:1,ghost:1}]);});
   recvRT.forEach((r,i)=>{h+=itemHTML('Ricevitore '+(i+1),`${REG[regionAt(r.d)].name}, a ${nf0.format(dist(r.d,P.p))} m da te.`,'',[{key:'pick:recv:'+i,label:'Ritira',small:1},{key:'drop:recv:'+i,label:'Smonta (+'+fmtM(UNITS.ricevitore.price/2)+')',small:1,ghost:1}]);});
   $('#placeList').innerHTML=h;$('#placeList').scrollTop=st;
-  if(fk){const b=$('#placeList').querySelector(`[data-key="${fk}"]`);if(b&&!b.disabled)b.focus({preventScroll:true});}
+  focusRestore($('#placeList'),fs);
 }
 $('#placeList').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-key]');if(!b||b.disabled)return;
+  const b=e.target.closest('button[data-key]');if(!b||isOff(b))return;
   const parts=b.dataset.key.split(':');
   if(parts[0]==='place'){const id=parts[1];if(placeCheck())return;const bc=Math.round(beltLen(P.p)*.5*100)/100;if(S.money<bc)return;S.money-=bc;S.pend[id]--;
     const d=nrm([P.p[0]+P.f[0]*2.2/RAD,P.p[1]+P.f[1]*2.2/RAD,P.p[2]+P.f[2]*2.2/RAD]);
@@ -1532,7 +1572,7 @@ $('#accOthers').addEventListener('click',e=>{const b=e.target.closest('[data-acc
 // ================= ciclo =================
 function updateSun(){const a=S.day/CYCLE*Math.PI*2;sunDir=nrm([Math.cos(a),Math.sin(a)+.3,.35]);baseSunI=smooth(-.06,.25,sunDir[1]);}
 let hudT=0,texT=0,mapT=0,saveT=0,rateT=0,last=performance.now(),orbit=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;pollGamepad();if(started)update(dt);else{orbit+=dt*.06;S.day=(S.day+dt*2)%CYCLE;updateSun();}render(dt);requestAnimationFrame(frame);}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;pollGamepad(dt);if(started)update(dt);else{orbit+=dt*.06;S.day=(S.day+dt*2)%CYCLE;updateSun();}render(dt);requestAnimationFrame(frame);}
 function update(dt){
   const ui=!!openPanel()||!$('#win').hidden;
   S.time+=dt;S.day=(S.day+dt)%CYCLE;updateSun();localSunI=smooth(-.06,.25,dot(sunDir,P.p));
