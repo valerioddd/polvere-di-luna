@@ -268,7 +268,7 @@ body.touch .btn.small{min-height:38px}
   <div class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" data-tab="attrezzi">Attrezzi e veicoli</button>
     <button class="tab" role="tab" data-tab="matrice">Potenziamenti</button>
-    <button class="tab" role="tab" data-tab="costruzioni">Robot e mezzi</button>
+    <button class="tab" role="tab" data-tab="costruzioni">Droni e mezzi</button>
     <button class="tab" role="tab" data-tab="impianto">Impianto</button>
     <button class="tab" role="tab" data-tab="museo">Museo</button>
   </div>
@@ -317,12 +317,14 @@ body.touch .btn.small{min-height:38px}
       <dt><kbd>F</kbd> o <kbd>R1</kbd></dt><dd>Pulizia automatica sì/no</dd>
       <dt><kbd>E</kbd> o <kbd>✕</kbd></dt><dd>Apri la stazione (vicino al deposito)</dd>
       <dt><kbd>Q</kbd> o <kbd>□</kbd></dt><dd>Lancia il carico in capsula (serve il Lanciacapsule)</dd>
-      <dt><kbd>B</kbd> o <kbd>L1</kbd></dt><dd>Strutture: piazza, ritira o smonta ricevitori e robot</dd>
+      <dt><kbd>B</kbd> o <kbd>L1</kbd></dt><dd>Strutture: piazza, ritira o smonta ricevitori e droni spazzini</dd>
       <dt><kbd>M</kbd> o <kbd>△</kbd></dt><dd>Mappa e teletrasporto</dd>
       <dt><kbd>H</kbd> o <kbd>Options</kbd></dt><dd>Questo menu</dd>
     </dl>
     <p class="note">Il carico si scarica da solo nell’anello del deposito, vicino a un ricevitore o accanto a un’autocisterna. Ogni esagono pulito al 99% paga un bonus; le regioni intere ne pagano uno più grande.</p>
-    <p class="note"><b>Polveri speciali.</b> Gli Altopiani di Tycho hanno polvere magnetica 🧲, l’Oceano delle Tempeste regolite appiccicosa 🍯 e il Bacino del Polo Sud polvere ghiacciata ❄️ (e si scivola). Senza l’accessorio giusto si puliscono lentissime, anche per robot e T.E.R.E.S.A. Gli accessori si sbloccano uno dopo l’altro alla stazione.</p>
+    <p class="note"><b>Polveri speciali.</b> Gli Altopiani di Tycho hanno polvere magnetica 🧲, l’Oceano delle Tempeste regolite appiccicosa 🍯 e il Bacino del Polo Sud polvere ghiacciata ❄️ (e si scivola). Senza l’accessorio giusto si puliscono lentissime, anche per droni e T.E.R.E.S.A. Gli accessori si sbloccano uno dopo l’altro alla stazione.</p>
+    <p class="note"><b>Veicoli.</b> Ogni livello ha tre stili allo stesso prezzo: ⚖️ equilibrato, ⚡ veloce e stretto (monopattino, moto, buggy, aeroscivolante), ↔️ largo e lento (rullo, trattore, livellatrice, mietitrebbia). I livelli più alti si sbloccano completando esagoni.</p>
+    <p class="note"><b>Droni.</b> I droni spazzini puliscono dall’alto attorno alla loro piattaforma. Il drone corriere ti svuota il contenitore e porta il carico a destinazione; il drone di rifinitura finisce da solo gli esagoni vicini quasi completati.</p>
     <p class="note"><b>Tempeste di meteoriti ☄️.</b> Ogni tanto una tempesta sporca di nuovo qualche esagono già pulito: ripuliscilo entro il tempo indicato per un premio.</p>
     <p class="note"><b>Museo 🏛️.</b> Dodici pezzi di sonde storiche sono sepolti sotto la polvere. Il rilevatore li segnala quando sei vicino: pulisci finché affiorano, raccoglili e finiscono al Museo della stazione.</p>
     <div class="tp"><button class="btn ghost" id="stormBtn">Tempeste: attive</button><button class="btn ghost" id="resetBtn">Ricomincia questa partita</button><button class="btn" id="helpClose">Torna a pulire</button></div>
@@ -332,7 +334,7 @@ body.touch .btn.small{min-height:38px}
 <div id="start" class="overlay">
   <div class="hero">
     <h1>Polvere<br>di Luna</h1>
-    <p>Una Luna intera da spazzare, un esagono alla volta. Si parte con uno spazzolino; si finisce con robot, autocisterne e una fabbrica di diamanti.</p>
+    <p>Una Luna intera da spazzare, un esagono alla volta. Si parte con uno spazzolino; si finisce con droni, autocisterne e una fabbrica di diamanti.</p>
     <div id="loading">Preparazione della superficie…</div>
     <div id="startBox" hidden>
       <label for="nameIn" class="lbl">Con che nome giochi?</label>
@@ -382,7 +384,7 @@ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function nrm(a){const l=Math.hypot(a[0],a[1],a[2])||1;a[0]/=l;a[1]/=l;a[2]/=l;return a;}
 function cross(a,b,o){o=o||[0,0,0];const x=a[1]*b[2]-a[2]*b[1],y=a[2]*b[0]-a[0]*b[2],z=a[0]*b[1]-a[1]*b[0];o[0]=x;o[1]=y;o[2]=z;return o;}
 function tang(v,up){const d=dot(v,up);v[0]-=up[0]*d;v[1]-=up[1]*d;v[2]-=up[2]*d;return v;}
-const RAD=90;
+const RAD=105; // raggio della Luna in metri (prima 90)
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*RAD;
 const POLE=[0,1,0];
 function rotTan(v,up,ang){const c=Math.cos(ang),s=Math.sin(ang),k=cross(up,v);return [v[0]*c+k[0]*s,v[1]*c+k[1]*s,v[2]*c+k[2]*s];}
@@ -415,12 +417,24 @@ const TOOLS=[
   {id:'scopa',name:'Scopa da casa',price:25,r:.62,rate:3.6,cap:3,spd:1,veh:0,col:0xffc93c,desc:'Il primo grande salto: tripla capienza.'},
   {id:'larga',name:'Scopa larga',price:75,r:.82,rate:3.8,cap:6,spd:1,veh:0,col:0xff7a59,desc:'Passate ampie sui mari pianeggianti.'},
   {id:'xlarga',name:'Scopa extra larga',price:150,r:1.05,rate:4.0,cap:12,spd:1,veh:0,col:0x6cb4ff,desc:'Il massimo che si può spingere a mano.'},
-  {id:'spinta',name:'Spazzatrice a spinta',price:300,r:.85,rate:6,cap:45,spd:.95,veh:1,front:1.5,col:0xffc93c,desc:'Spazzole rotanti e un contenitore serio.'},
-  {id:'sedile',name:'Spazzatrice a sedile',price:1000,r:1.05,rate:7,cap:180,spd:1.6,veh:2,front:1.45,col:0xff7a59,desc:'Ci si siede sopra. Finalmente.'},
-  {id:'lunare',name:'Spazzatrice lunare',price:2500,r:1.45,rate:8,cap:1200,spd:1.8,veh:3,front:1.75,col:0xf4f1ea,desc:'Tre spazzole, tramoggia da 1.200 kg.'},
-  {id:'mega',name:'Mega aspiratore',price:6000,r:2.05,rate:9,cap:3000,spd:1.45,veh:4,front:2.15,col:0x9b8cff,desc:'Bocca da 4 metri, serbatoio da 3 tonnellate.'}
+  {id:'spinta',name:'Spazzatrice a spinta',price:300,r:.85,rate:6,cap:45,spd:.95,veh:1,style:'std',front:1.5,col:0xffc93c,desc:'Spazzole rotanti e un contenitore serio.'},
+  {id:'monopattino',name:'Monopattino spazzino',price:300,r:.5,rate:6.5,cap:36,spd:1.6,veh:1,style:'fast',front:1.05,col:0x35d0ba,desc:'Ci sali in piedi e sfrecci: spazzola stretta, ma copri il doppio della strada.'},
+  {id:'rullo',name:'Carrello a rullo largo',price:300,r:1.4,rate:5.5,cap:60,spd:.6,veh:1,style:'wide',front:1.7,col:0xc8894a,desc:'Un rullo enorme da spingere piano piano: ogni passata è un’autostrada.'},
+  {id:'sedile',name:'Spazzatrice a sedile',price:1000,r:1.05,rate:7,cap:180,spd:1.6,veh:2,style:'std',front:1.45,col:0xff7a59,desc:'Ci si siede sopra. Finalmente.'},
+  {id:'moto',name:'Moto lunare',price:1000,r:.65,rate:7.5,cap:140,spd:2.6,veh:2,style:'fast',front:1.4,col:0xe2553a,desc:'Due ruote tassellate e una spazzola sottile: perfetta per i corridoi tra i crateri.'},
+  {id:'trattore',name:'Trattore lunare',price:1000,r:1.75,rate:6.5,cap:240,spd:.95,veh:2,style:'wide',front:2.05,col:0x6cbf5a,desc:'Lento e testardo, con una barra spazzante larga tre metri e mezzo.'},
+  {id:'lunare',name:'Spazzatrice lunare',price:2500,r:1.45,rate:8,cap:1200,spd:1.8,veh:3,style:'std',front:1.75,col:0xf4f1ea,desc:'Tre spazzole, tramoggia da 1.200 kg.'},
+  {id:'buggy',name:'Buggy da rally',price:2500,r:.9,rate:8.5,cap:950,spd:2.9,veh:3,style:'fast',front:1.65,col:0xffc93c,desc:'Roll-bar, quattro ruote motrici e una spazzola compatta. Vola sui mari pianeggianti.'},
+  {id:'livellatrice',name:'Livellatrice',price:2500,r:2.4,rate:7.5,cap:1500,spd:1.1,veh:3,style:'wide',front:2.2,col:0xf2b134,desc:'Lama da quasi cinque metri: lenta, ma rade al suolo interi esagoni.'},
+  {id:'mega',name:'Mega aspiratore',price:6000,r:2.05,rate:9,cap:3000,spd:1.45,veh:4,style:'std',front:2.15,col:0x9b8cff,desc:'Bocca da 4 metri, serbatoio da 3 tonnellate.'},
+  {id:'hover',name:'Aeroscivolante',price:6000,r:1.3,rate:9.5,cap:2400,spd:2.3,veh:4,style:'fast',front:1.8,col:0x6cb4ff,desc:'Fluttua su un cuscino d’aria: veloce, e non scivola nemmeno sul ghiaccio del Polo Sud.'},
+  {id:'mietitrebbia',name:'Mietitrebbia lunare',price:6000,r:3.1,rate:8.5,cap:3800,spd:.95,veh:4,style:'wide',front:2.75,col:0xe09a00,desc:'Un aspo rotante largo sei metri. Si guida come una nave, pulisce come un esercito.'}
 ];
 const TOOL=Object.fromEntries(TOOLS.map(t=>[t.id,t]));
+// livelli dei veicoli: stesso prezzo e stessa resa, tre stili diversi. Si sbloccano completando esagoni
+const VEH_TIER={1:{need:0,n:'Primi mezzi'},2:{need:40,n:'Mezzi a motore'},3:{need:120,n:'Mezzi da esplorazione'},4:{need:250,n:'Giganti lunari'}};
+const STYLE_TAG={std:'⚖️ Equilibrato',fast:'⚡ Veloce e stretto',wide:'↔️ Largo e lento'};
+const toolUnlocked=t=>!t.veh||(S.hexBest||0)>=VEH_TIER[t.veh].need;
 const MATRIX=[
   {id:'teste',name:'Testine larghe',desc:'+8% di larghezza di pulizia per livello.',base:40,g:2.1,max:8},
   {id:'compatt',name:'Compattatore',desc:'+15% di capienza del contenitore per livello.',base:150,g:2.2,max:8},
@@ -430,15 +444,17 @@ const MATRIX=[
   {id:'lancio',name:'Lanciacapsule',desc:'Con Q spedisci il carico al ricevitore o all’autocisterna più vicini. Gittata 50 m, +25 m per livello.',base:90,g:2.3,max:5},
   {id:'passo',name:'Stivali a molla',desc:'+10% di velocità per livello.',base:60,g:2.0,max:5}
 ];
-const ROBOT={rad:16,spd:2.8,cr:.7,rate:4,cap:8};
+const ROBOT={rad:18,spd:3.4,cr:.8,rate:4,cap:8};
 const UNITS={
   ricevitore:{name:'Ricevitore',price:100,field:1,desc:'Da piazzare sul campo: ci scarichi il carico e un nastro lo porta al deposito. Il nastro costa $0,50 al metro.'},
-  robot:{name:'Robot aspirapolvere',price:350,field:1,desc:'Pulisce da solo nel raggio di 16 m dalla sua base e spedisce la polvere via nastro. Quando ha finito, ritiralo e spostalo.'},
+  robot:{name:'Drone spazzino',price:350,field:1,desc:'Vola sopra la zona nel raggio di 18 m dalla sua piattaforma e pulisce dall’alto con il getto dei rotori; la polvere torna al deposito via nastro. Quando ha finito, ritiralo e spostalo.'},
+  dronecargo:{name:'Drone corriere',price:900,grow:2.5,max:2,drone:1,desc:'Ti segue in volo. Quando il tuo contenitore è pieno al 70% lo svuota al volo e porta il carico al ricevitore, all’autocisterna o al deposito più vicini.'},
+  dronerif:{name:'Drone di rifinitura',price:3500,grow:2.2,max:2,drone:1,desc:'Ti segue e ripulisce da solo gli esagoni vicini quasi finiti (oltre l’85%): niente più caccia agli ultimi granelli.'},
   garage:{name:'Garage',price:200,once:1,desc:'Serve per comprare e guidare i veicoli e le autocisterne.'},
   teresa:{name:'T.E.R.E.S.A.',price:20000,grow:1.8,max:3,desc:'Tecnologia di Rimozione Estesa Senza Assistenza. Pulisce un esagono alla volta e spara capsule al ricevitore o all’autocisterna più vicini (entro 90 m). Fino a 3, ognuna su un esagono diverso.'},
   camion:{name:'Autocisterna',price:12000,grow:2.0,max:3,need:'garage',cap:5000,desc:'Camion con cisterna da 5 tonnellate. Segue le T.E.R.E.S.A. (o te) e raccoglie le loro capsule; puoi scaricarci anche tu. Quando è piena torna da sola al deposito.'}
 };
-const UNIT_ORDER=['ricevitore','robot','garage','teresa','camion'];
+const UNIT_ORDER=['ricevitore','robot','dronecargo','dronerif','garage','teresa','camion'];
 const TIERS=[{n:'Polvere',m:1},{n:'Sabbia lunare',m:3},{n:'Pietra lunare',m:7},{n:'Cristallo',m:16},{n:'Diamante',m:40}];
 const solarKW=n=>n?5*n*(1+.25*(n-1)):0;
 const battKJ=n=>n?6000*Math.pow(n,1.5):0;
@@ -458,27 +474,27 @@ const MACH=['compressore','pressa','forno','incudine'];
 // ================= stato e account =================
 const ACC_KEY='pdl2-accounts', SAVE_PRE='pdl2-save:', AUTO_KEY='pdl2-autostart';
 let account='';
-function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
+function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
 let S=newState();
 const L=id=>S.mat[id]||0;
 const U=id=>S.u[id]||0;
 const LV=id=>S.lv[id]||0;
 const disc=()=>1-.04*L('fornitori');
 const matCost=m=>Math.round(m.base*Math.pow(m.g,L(m.id))*disc());
-const unitCost=id=>{const d=UNITS[id];let p=d.price;if(d.grow){const n=id==='teresa'?S.teresas.length:S.trucks.length;p*=Math.pow(d.grow,n);}return Math.round(p*disc());};
+const unitCost=id=>{const d=UNITS[id];let p=d.price;if(d.grow){const n=id==='teresa'?S.teresas.length:id==='camion'?S.trucks.length:((S.drones&&S.drones[id])||0);p*=Math.pow(d.grow,n);}return Math.round(p*disc());};
 const plantCost=id=>Math.round(PL[id].cost(LV(id))*disc());
 const toolCost=t=>Math.round(t.price*disc());
 const tool=()=>TOOL[S.equip]||TOOLS[0];
 const perk=k=>S.flags.includes(k);
 const FLAG_PERKS=[
   {n:'Contratto Apollo',d:'Tutte le vendite +10%.'},
-  {n:'Motori a molla',d:'Robot aspirapolvere +20% di velocità.'},
+  {n:'Motori a molla',d:'Droni spazzini +20% di velocità.'},
   {n:'Cingoli Lunokhod',d:'Le T.E.R.E.S.A. vanno il 30% più veloci.'},
   {n:'Cisterne gemelle',d:'Le autocisterne contengono il doppio.'},
   {n:'Zaino Surveyor',d:'Contenitore personale +25%.'},
   {n:'Ingranaggi Luna 9',d:'Tutte le macchine dell’impianto +20% di rendimento.'},
   {n:'Celle Clementine',d:'Campo solare +25% di energia.'},
-  {n:'Antenna Ranger',d:'Raggio dei robot aspirapolvere +4 m.'},
+  {n:'Antenna Ranger',d:'Raggio dei droni spazzini +4 m.'},
   {n:'Setole Eagle',d:'Larghezza di pulizia +15%.'},
   {n:'Medaglia Tranquillità',d:'Bonus degli esagoni completati raddoppiati.'}
 ];
@@ -519,7 +535,7 @@ const DEBRIS=[
 ];
 const DEBRIS_REG=[0,1,2,3,1,2,4,6,5,4,5,6];
 const COLLS=[
-  {n:'Pionieri sovietici',perk:'Robot aspirapolvere +30% di velocità di pulizia.'},
+  {n:'Pionieri sovietici',perk:'Droni spazzini +30% di velocità di pulizia.'},
   {n:'Esploratori americani',perk:'Lanciacapsule: gittata +50 m.'},
   {n:'Il ritorno alla Luna',perk:'Accessori per polveri speciali +25% di rendimento.'},
   {n:'Atterraggi difficili',perk:'Premi delle tempeste di meteoriti ×1,5.'}
@@ -879,7 +895,7 @@ function syncBase(){
 }
 
 // ================= astronauta =================
-let legL,legR,armL,armR,toolHead=null,brushes=[],riderY=0;
+let legL,legR,armL,armR,toolHead=null,brushes=[],riderY=0,riderStand=false,riderZ=-.25;
 function capsule(r,len,mat){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14),mat);c.position.y=-len/2;const s=new THREE.Mesh(new THREE.SphereGeometry(r*1.25,14,10),mat);s.position.y=-len;g.add(c,s);return g;}
 function buildPlayer(){
   player=new THREE.Group();scene.add(player);astro=new THREE.Group();player.add(astro);
@@ -905,7 +921,7 @@ function equipVisual(){
   const t=tool(),r=radius();
   if(curToolMesh){toolHolder.remove(curToolMesh);curToolMesh=null;}
   if(curVeh){vehHolder.remove(curVeh);curVeh=null;}
-  brushes=[];toolHead=null;riderY=0;
+  brushes=[];toolHead=null;riderY=0;riderStand=false;riderZ=-.25;
   if(!t.veh){
     const g=new THREE.Group(),headZ=.6+r*.45;const hand=new V3(0,.95,.45),head=new V3(0,.1,headZ);const dir=head.clone().sub(hand),len=dir.length();
     const handle=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,len,8),toon(t.veh?0x8a6a3c:t.col));handle.position.copy(hand).add(head).multiplyScalar(.5);handle.quaternion.setFromUnitVectors(new V3(0,1,0),dir.normalize());
@@ -915,21 +931,42 @@ function equipVisual(){
     hg.add(hm,br);g.add(handle,hg);outline(g,.03);toolHead=hg;curToolMesh=g;toolHolder.add(g);
     armL.rotation.set(-.85,0,.12);armR.rotation.set(-.85,0,-.12);legL.rotation.x=0;legR.rotation.x=0;
   } else {
-    const g=new THREE.Group(),v=t.veh,col=toon(t.col);
-    const dims=[[0,0,0],[1.1,.55,1],[1.4,.7,1.9],[1.9,.9,2.7],[2.3,1.1,3.1]][v];const bz=v===1?.95:.25;
-    const body=new THREE.Mesh(new THREE.BoxGeometry(dims[0],dims[1],dims[2]),col);body.position.set(0,.35+dims[1]/2,bz);g.add(body);
-    const wg=new THREE.CylinderGeometry(.3+v*.05,.3+v*.05,.22,18);wg.rotateZ(Math.PI/2);
-    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{const w=new THREE.Mesh(wg,mats.dark);w.position.set(sx*(dims[0]/2+.08),.3+v*.05,bz+sz*dims[2]*.36);g.add(w);});
-    const st=new THREE.Mesh(new THREE.BoxGeometry(dims[0]+.04,.14,dims[2]+.04),mats.teal);st.position.set(0,.35+dims[1]*.75,bz);g.add(st);
-    const fz=t.front;
-    if(v===3){for(let k=-1;k<=1;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(r*.36,r*.36,.14,20),toon(0x5a4a3e));b.position.set(k*r*.66,.08,fz);g.add(b);brushes.push({m:b,axis:'y'});}}
-    else{const b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,r*2,16),toon(v===4?0x3a3653:0x5a4a3e));b.rotation.z=Math.PI/2;b.position.set(0,.22,fz);g.add(b);brushes.push({m:b,axis:'x'});}
-    if(v===4){const tank=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,2.2,20),mats.white);tank.rotation.x=Math.PI/2;tank.position.set(0,1.9,-.1);g.add(tank);}
-    if(v===1){const bar=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.9,8),mats.metal);bar.rotation.z=Math.PI/2;bar.position.set(0,1.0,.45);g.add(bar);armL.rotation.set(-1.0,0,.2);armR.rotation.set(-1.0,0,-.2);}
-    else{riderY=.35+dims[1];const seat=new THREE.Mesh(new THREE.BoxGeometry(.65,.14,.65),mats.dark);seat.position.set(0,riderY,-.25);g.add(seat);armL.rotation.set(-.9,0,.15);armR.rotation.set(-.9,0,-.15);legL.rotation.x=-1.4;legR.rotation.x=-1.4;}
+    const g=new THREE.Group(),v=t.veh,col=toon(t.col),st=t.style||'std',fz=t.front;
+    const wheel=(rad,w,x,y,z)=>{const wg=new THREE.CylinderGeometry(rad,rad,w,18);wg.rotateZ(Math.PI/2);const m=new THREE.Mesh(wg,mats.dark);m.position.set(x,y,z);g.add(m);return m;};
+    const box=(w,hh,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),m||col);b.position.set(x,y,z);g.add(b);return b;};
+    const post=(x,y,z,len,m)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,len,8),m||mats.metal);c.position.set(x,y,z);g.add(c);return c;};
+    const roller=(y,z,rr,m)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,r*2,16),m||toon(0x5a4a3e));b.rotation.z=Math.PI/2;b.position.set(0,y,z);g.add(b);brushes.push({m:b,axis:'x'});return b;};
+    let pose='seat',seatY=0,seatZ=-.25;
+    if(st==='std'){
+      const dims=[[0,0,0],[1.1,.55,1],[1.4,.7,1.9],[1.9,.9,2.7],[2.3,1.1,3.1]][v];const bz=v===1?.95:.25;
+      box(dims[0],dims[1],dims[2],0,.35+dims[1]/2,bz);
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>wheel(.3+v*.05,.22,sx*(dims[0]/2+.08),.3+v*.05,bz+sz*dims[2]*.36));
+      box(dims[0]+.04,.14,dims[2]+.04,0,.35+dims[1]*.75,bz,mats.teal);
+      if(v===3){for(let k=-1;k<=1;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(r*.36,r*.36,.14,20),toon(0x5a4a3e));b.position.set(k*r*.66,.08,fz);g.add(b);brushes.push({m:b,axis:'y'});}}
+      else roller(.22,fz,.22,v===4?toon(0x3a3653):null);
+      if(v===4){const tank=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,2.2,20),mats.white);tank.rotation.x=Math.PI/2;tank.position.set(0,1.9,-.1);g.add(tank);}
+      if(v===1){const bar=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.9,8),mats.metal);bar.rotation.z=Math.PI/2;bar.position.set(0,1.0,.45);g.add(bar);pose='push';}
+      else{seatY=.35+dims[1];box(.65,.14,.65,0,seatY,-.25,mats.dark);}
+    } else if(st==='fast'){
+      if(v===1){box(.42,.08,1.25,0,.24,.1,mats.dark);wheel(.17,.1,0,.17,.62);wheel(.17,.1,0,.17,-.42);post(0,.78,.62,1.1,col);box(.7,.06,.06,0,1.32,.62,mats.metal);roller(.12,fz,.12);pose='stand';seatY=.3;seatZ=0;}
+      else if(v===2){box(.45,.45,1.5,0,.78,0);box(.4,.12,.6,0,1.06,-.3,mats.dark);wheel(.42,.16,0,.42,.85);wheel(.42,.16,0,.42,-.8);post(0,1.05,.7,.6);box(.9,.06,.06,0,1.35,.7,mats.metal);roller(.15,fz,.15);seatY=1.1;seatZ=-.3;}
+      else if(v===3){box(1.3,.35,2.1,0,.62,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>wheel(.42,.3,sx*.82,.42,sz*.75));[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>post(sx*.6,1.45,sz*.55-.1,1.3));box(1.3,.08,1.2,0,2.1,-.1,mats.metal);box(.6,.14,.6,0,.86,-.25,mats.dark);roller(.2,fz,.2);seatY=.93;}
+      else{const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.3,.45,28),col);disc.position.y=.8;g.add(disc);const glow=new THREE.Mesh(new THREE.TorusGeometry(1.15,.09,8,32),mats.teal);glow.rotation.x=Math.PI/2;glow.position.y=.5;glow.userData.noOl=true;g.add(glow);box(.9,.2,.5,0,1.1,-.3,mats.dark);box(1.2,.5,.08,0,1.35,.55,mats.teal).userData.noOl=true;roller(.32,fz,.2);seatY=1.2;seatZ=-.3;}
+    } else {
+      if(v===1){box(.6,.45,.7,0,.55,.35);post(-.25,.85,.3,1,mats.metal).rotation.x=.5;post(.25,.85,.3,1,mats.metal).rotation.x=.5;const bar=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.9,8),mats.metal);bar.rotation.z=Math.PI/2;bar.position.set(0,1.0,.45);g.add(bar);roller(.26,fz,.26);pose='push';}
+      else if(v===2){box(1.1,.7,1.7,0,1.0,-.15);box(.8,.5,.9,0,1.1,.9);wheel(.62,.35,-.78,.62,-.6);wheel(.62,.35,.78,.62,-.6);wheel(.36,.22,-.6,.36,.9);wheel(.36,.22,.6,.36,.9);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>post(sx*.5,2.3,-.35+sz*.45,1.8));box(1.2,.08,1.1,0,3.22,-.35,mats.white);post(0,.9,fz-.5,1,mats.metal).rotation.x=1.2;roller(.3,fz,.3);seatY=1.38;seatZ=-.35;}
+      else if(v===3){box(1.0,.5,3.4,0,1.0,-.2);box(1.3,1.1,1.1,0,1.6,-1.2,mats.white);[-1.5,-.7,1.3].forEach(z=>{wheel(.48,.32,-.68,.48,z);wheel(.48,.32,.68,.48,z);});const bl=box(r*2,.55,.12,0,.4,fz-.25,mats.metal);bl.rotation.y=.12;roller(.18,fz,.18);seatY=1.3;seatZ=-1.05;}
+      else{box(2.2,1.5,3.2,0,1.75,-.7);box(1.3,1.0,1.1,0,3.0,.25,mats.teal);[[-1,-1.6],[1,-1.6],[-1,.6],[1,.6]].forEach(([sx,z])=>wheel(sx>0&&z>0?.75:.6,.45,sx*1.25,z>0?.75:.6,z));box(r*2+.3,.12,.9,0,.95,fz-.35,mats.dark);
+        const reel=roller(.62,fz,.45,toon(0xffc93c));for(let k=0;k<6;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.1,r*2,.12),mats.white);const a=k/6*Math.PI*2;sp.position.set(Math.cos(a)*.45,0,Math.sin(a)*.45);reel.add(sp);}
+        seatY=2.55;seatZ=.25;}
+    }
+    if(pose==='push'){armL.rotation.set(-1.0,0,.2);armR.rotation.set(-1.0,0,-.2);riderY=0;}
+    else if(pose==='stand'){riderY=seatY;armL.rotation.set(-.95,0,.15);armR.rotation.set(-.95,0,-.15);legL.rotation.x=0;legR.rotation.x=0;}
+    else{riderY=seatY;armL.rotation.set(-.9,0,.15);armR.rotation.set(-.9,0,-.15);legL.rotation.x=-1.4;legR.rotation.x=-1.4;}
+    riderStand=pose==='stand';riderZ=seatZ;
     outline(g,.045);curVeh=g;vehHolder.add(g);
   }
-  astro.position.set(0,riderY?riderY-.4:0,riderY?-.25:0);
+  astro.position.set(0,riderY?(riderStand?riderY:riderY-.4):0,riderY?riderZ:0);
   if(!riderY){legL.rotation.x=0;legR.rotation.x=0;}
 }
 
@@ -960,11 +997,8 @@ function makeDockRT(dk){
   const tower=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,1,12),mats.white);tower.position.set(0,.5,-.7);
   const l=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),mats.teal);l.position.set(0,1.1,-.7);l.userData.noOl=true;
   pad.add(p,tower,l);outline(pad,.04);place(pad,dk.d,headTo(dk.d,POLE));scene.add(pad);
-  const bot=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.5,22,14,0,Math.PI*2,0,Math.PI/2),mats.white);body.scale.set(1,.55,1);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.48,.07,8,24),mats.coral);rim.rotation.x=Math.PI/2;rim.position.y=.04;
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),mats.teal);eye.position.set(0,.18,.38);eye.userData.noOl=true;
-  bot.add(body,rim,eye);outline(bot,.035);scene.add(bot);
-  const rt={d:dk.d,pad,bot,p:dk.d.slice(),t:dk.d.slice(),state:'pick',inv:0,val:0,idle:0,f:headTo(dk.d,POLE),belt:makeBelt(dk.d),done:false,pct:0,pctT:0};
+  const dm=droneMesh(0xf4f1ea,1,'sweep');const bot=dm.g;scene.add(bot);
+  const rt={d:dk.d,pad,bot,rotors:dm.rotors,p:dk.d.slice(),t:dk.d.slice(),state:'pick',inv:0,val:0,idle:0,f:headTo(dk.d,POLE),belt:makeBelt(dk.d),done:false,pct:0,pctT:0};
   docksRT.push(rt);return rt;
 }
 function removeStruct(kind,i){
@@ -1026,9 +1060,10 @@ function updateDock(R,dt){
   }
   if(R.state==='go'||R.state==='back'){const tg=R.state==='back'?R.d:R.t;if(dist(R.p,tg)>.05)R.f=headTo(R.p,tg);
     if(moveToward(R.p,tg,ROBOT.spd*(perk(1)?1.2:1)*dt)){if(R.state==='back'&&R.inv>0){R.belt.items.push({d:0,kg:R.inv,val:R.val});R.inv=0;R.val=0;}R.state='pick';}}
-  if(R.state==='go'){const c=cleanArea(R.p,ROBOT.cr,ROBOT.rate*(colDone(0)?1.3:1),dt,ROBOT.cap-R.inv,R.d,robRad());R.inv+=c.kg;R.val+=c.val;if(R.inv>=ROBOT.cap-1e-4)R.state='back';}
+  if(R.state==='go'){const c=cleanArea(R.p,ROBOT.cr,ROBOT.rate*(colDone(0)?1.3:1),dt,ROBOT.cap-R.inv,R.d,robRad());R.inv+=c.kg;R.val+=c.val;if(c.kg>0&&Math.random()<.25)spawnDust(R.p,1);if(R.inv>=ROBOT.cap-1e-4)R.state='back';}
   R.pctT-=dt;if(R.pctT<=0){R.pctT=3;R.pct=areaPct(R.d,robRad());}
-  place(R.bot,R.p,R.f,.02);
+  R.alt=R.alt===undefined?2.4:R.alt+((R.state==='idle'?.9:R.state==='go'?2.2:3)-R.alt)*Math.min(1,dt*3);
+  place(R.bot,R.p,R.f,R.alt);R.rotors.forEach(r=>r.rotation.y+=dt*(R.state==='idle'?8:40));
 }
 function nearestDrop(p,range,forTeresa){
   let best=null,bd=range;const d0=dist(p,POLE);if(d0<bd){bd=d0;best={type:'base',d:POLE};}
@@ -1253,10 +1288,14 @@ function renderShop(){
   $('#stMoney').textContent=fmtM(S.money);
   let h='';
   if(tab==='attrezzi'){
-    TOOLS.forEach(t=>{const own=S.owned.includes(t.id),c=toolCost(t);const meta=`Larghezza ${nf2.format(t.r*2)} m, contenitore ${fmtKg(t.cap)}${t.spd!==1?', velocità ×'+nf2.format(t.spd):''}`;
-      let label,dis=false;if(S.equip===t.id){label='In uso';dis=true;}else if(own)label='Usa';else if(t.veh&&!U('garage')){label='Serve il garage';dis=true;}else{label='Compra '+fmtM(c);dis=S.money<c;}
-      h+=itemHTML(t.name+(t.veh?' (veicolo)':''),t.desc,meta,[{key:'tool:'+t.id,label,dis}]);});
-    h+=`<h4>Accessori per polveri speciali</h4><p class="note">Tre regioni hanno polvere diversa. Senza l’accessorio giusto si pulisce lentissima, anche per robot e T.E.R.E.S.A. Gli accessori si sbloccano uno dopo l’altro e valgono per tutti i tuoi attrezzi.</p>`;
+    let lastTier=-1;
+    TOOLS.forEach(t=>{const own=S.owned.includes(t.id),c=toolCost(t),lock=!toolUnlocked(t);
+      if(t.veh&&t.veh!==lastTier){lastTier=t.veh;const V=VEH_TIER[t.veh];
+        h+=`<h4>Veicoli, livello ${t.veh}: ${V.n}</h4><p class="note">Tre stili allo stesso prezzo e con la stessa resa: scegli come ti piace pulire, e cambia quando vuoi tra quelli che possiedi.${V.need?` ${(S.hexBest||0)>=V.need?'✅ Sbloccati':'🔒 Si sbloccano a '+V.need+' esagoni completati (record attuale: '+(S.hexBest||0)+')'}.`:' Serve il garage.'}</p>`;}
+      const meta=(t.veh?STYLE_TAG[t.style]+'. ':'')+`Larghezza ${nf2.format(t.r*2)} m, contenitore ${fmtKg(t.cap)}${t.spd!==1?', velocità ×'+nf2.format(t.spd):''}`;
+      let label,dis=false;if(S.equip===t.id){label='In uso';dis=true;}else if(own)label='Usa';else if(lock){label='Bloccato';dis=true;}else if(t.veh&&!U('garage')){label='Serve il garage';dis=true;}else{label='Compra '+fmtM(c);dis=S.money<c;}
+      h+=itemHTML(t.name,t.desc,meta,[{key:'tool:'+t.id,label,dis}]);});
+    h+=`<h4>Accessori per polveri speciali</h4><p class="note">Tre regioni hanno polvere diversa. Senza l’accessorio giusto si pulisce lentissima, anche per droni e T.E.R.E.S.A. Gli accessori si sbloccano uno dopo l’altro e valgono per tutti i tuoi attrezzi.</p>`;
     ATTACH.forEach(a=>{const own=att(a.id),ok=a.req(),c=Math.round(a.price*disc());
       h+=itemHTML(a.icon+' '+a.name,a.desc,own?'Montato: '+REG[a.reg].name+' a piena velocità.':ok?'Disponibile per la polvere '+SPEC[a.reg].dust+' di '+REG[a.reg].name+'.':'🔒 '+a.reqTxt,[{key:'att:'+a.id,label:own?'Montato':ok?'Compra '+fmtM(c):'Bloccato',dis:own||!ok||S.money<c}]);});
   } else if(tab==='matrice'){
@@ -1268,9 +1307,10 @@ function renderShop(){
       if(d.field)meta=`Da piazzare: ${S.pend[id]||0}. Sul campo: ${id==='ricevitore'?S.recv.length:S.docks.length}.`;
       if(id==='garage'&&U('garage')){label='Acquistato';dis=true;}
       if(id==='teresa'){meta=`Operative: ${S.teresas.length} di ${d.max}`;if(S.teresas.length>=d.max){label='Al completo';dis=true;}}
+      if(d.drone){const n=S.drones[id]||0;meta=`In volo: ${n} di ${d.max}`;if(n>=d.max){label='Al completo';dis=true;}}
       if(id==='camion'){meta=`In servizio: ${S.trucks.length} di ${d.max}`;if(!U('garage')){label='Serve il garage';dis=true;}else if(S.trucks.length>=d.max){label='Al completo';dis=true;}}
       h+=itemHTML(d.name,d.desc,meta,[{key:'unit:'+id,label,dis}]);});
-    h+=`<p class="note">Ricevitori e robot si piazzano, si ritirano e si smontano dal menu Strutture: ${K('<kbd>B</kbd> o <kbd>L1</kbd>','pulsante 🏗️')}, ovunque tu sia.</p>`;
+    h+=`<p class="note">Ricevitori e droni spazzini si piazzano, si ritirano e si smontano dal menu Strutture: ${K('<kbd>B</kbd> o <kbd>L1</kbd>','pulsante 🏗️')}, ovunque tu sia.</p>`;
   } else if(tab==='museo'){
     const n=S.debris.length;
     h+=`<div class="stats"><div class="stat"><span class="num">${n} di ${DEBRIS.length}</span><span>Reperti esposti</span></div><div class="stat"><span class="num">+${n*3}%</span><span>Vendite, grazie agli sponsor</span></div><div class="stat"><span class="num">${COLLS.filter((_,c)=>colDone(c)).length} di ${COLLS.length}</span><span>Collezioni complete</span></div></div>
@@ -1303,11 +1343,12 @@ function renderShop(){
 $('#shopList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-key]');if(!b||isOff(b))return;
   const [kind,id]=b.dataset.key.split(':');
-  if(kind==='tool'){const t=TOOL[id];if(S.owned.includes(id)){S.equip=id;equipVisual();}else{const c=toolCost(t);if(S.money<c)return;S.money-=c;S.owned.push(id);S.equip=id;equipVisual();sfx('buy');toast(t.name+' acquistato.');}if(S.inv>capacity())S.inv=capacity();}
+  if(kind==='tool'){const t=TOOL[id];if(S.owned.includes(id)){S.equip=id;equipVisual();}else{const c=toolCost(t);if(S.money<c||!toolUnlocked(t)||(t.veh&&!U('garage')))return;S.money-=c;S.owned.push(id);S.equip=id;equipVisual();sfx('buy');toast(t.name+' acquistato.');}if(S.inv>capacity())S.inv=capacity();}
   else if(kind==='mat'){const m=MATRIX.find(x=>x.id===id),c=matCost(m);if(S.money<c||L(id)>=m.max)return;S.money-=c;S.mat[id]=L(id)+1;sfx('buy');if(id==='teste')equipVisual();}
   else if(kind==='unit'){const c=unitCost(id);if(S.money<c)return;
     if(id==='teresa'){if(S.teresas.length>=3)return;S.money-=c;const d=baseDir(3+S.teresas.length*3,9);S.teresas.push(d);makeTeresaRT(d,S.teresas.length-1);toast('T.E.R.E.S.A. '+S.teresas.length+' è operativa.',true);}
     else if(id==='camion'){if(S.trucks.length>=3||!U('garage'))return;S.money-=c;const d=baseDir(-9,6+S.trucks.length*4);S.trucks.push({d,inv:0,val:0});makeTruckRT(S.trucks[S.trucks.length-1],S.trucks.length-1);toast('Autocisterna in servizio.',true);}
+    else if(UNITS[id].drone){const n=S.drones[id]||0;if(n>=UNITS[id].max)return;S.money-=c;S.drones[id]=n+1;makeDroneRT(id,n);toast(UNITS[id].name+' in volo: ti seguirà ovunque.',true);}
     else if(UNITS[id].field){S.money-=c;S.pend[id]=(S.pend[id]||0)+1;toast(UNITS[id].name+' pronto: '+K('premi B','tocca 🏗️')+' dove vuoi piazzarlo.');}
     else{S.money-=c;S.u[id]=1;syncBase();}
     sfx('buy');}
@@ -1321,7 +1362,7 @@ function openPlace(){$('#placePanel').hidden=false;renderPlace();setTimeout(()=>
 function placeCheck(){
   if(dist(P.p,POLE)<14)return 'Troppo vicino alla stazione: allontanati di almeno 14 m.';
   for(const r of recvRT)if(dist(r.d,P.p)<6)return 'C’è già un ricevitore qui vicino.';
-  for(const d of docksRT)if(dist(d.d,P.p)<6)return 'C’è già un robot qui vicino.';
+  for(const d of docksRT)if(dist(d.d,P.p)<6)return 'C’è già un drone spazzino qui vicino.';
   return null;
 }
 const beltLen=d=>Math.max(0,Math.acos(clamp(dot(d,POLE),-1,1))*RAD-4.6);
@@ -1331,11 +1372,11 @@ function renderPlace(){
   $('#plMoney').textContent=fmtM(S.money);
   const len=beltLen(P.p),bc=Math.round(len*.5*100)/100,err=placeCheck();let h='<h4>Piazza qui</h4>';
   const ids=['ricevitore','robot'].filter(id=>(S.pend[id]||0)>0);
-  if(!ids.length)h+=`<p class="note">Niente da piazzare. Compra ricevitori e robot alla stazione, scheda Robot e mezzi.</p>`;
+  if(!ids.length)h+=`<p class="note">Niente da piazzare. Compra ricevitori e droni spazzini alla stazione, scheda Droni e mezzi.</p>`;
   else{if(err)h+=`<p class="note">${err}</p>`;ids.forEach(id=>{h+=itemHTML(UNITS[id].name,`Nastro di ${nf0.format(len)} m fino al deposito.`,`Disponibili: ${S.pend[id]}`,[{key:'place:'+id,label:'Piazza ('+fmtM(bc)+')',dis:!!err||S.money<bc}]);});}
   h+='<h4>Le tue strutture</h4>';
   if(!recvRT.length&&!docksRT.length)h+=`<p class="note">Nessuna struttura sul campo.</p>`;
-  docksRT.forEach((r,i)=>{h+=itemHTML('Robot aspirapolvere '+(i+1),`${REG[regionAt(r.d)].name}, a ${nf0.format(dist(r.d,P.p))} m da te.`,r.done?'Area finita: spostalo.':'Area pulita al '+Math.round(r.pct*100)+'%',[{key:'pick:dock:'+i,label:'Ritira',small:1},{key:'drop:dock:'+i,label:'Smonta (+'+fmtM(UNITS.robot.price/2)+')',small:1,ghost:1}]);});
+  docksRT.forEach((r,i)=>{h+=itemHTML('Drone spazzino '+(i+1),`${REG[regionAt(r.d)].name}, a ${nf0.format(dist(r.d,P.p))} m da te.`,r.done?'Area finita: spostalo.':'Area pulita al '+Math.round(r.pct*100)+'%',[{key:'pick:dock:'+i,label:'Ritira',small:1},{key:'drop:dock:'+i,label:'Smonta (+'+fmtM(UNITS.robot.price/2)+')',small:1,ghost:1}]);});
   recvRT.forEach((r,i)=>{h+=itemHTML('Ricevitore '+(i+1),`${REG[regionAt(r.d)].name}, a ${nf0.format(dist(r.d,P.p))} m da te.`,'',[{key:'pick:recv:'+i,label:'Ritira',small:1},{key:'drop:recv:'+i,label:'Smonta (+'+fmtM(UNITS.ricevitore.price/2)+')',small:1,ghost:1}]);});
   $('#placeList').innerHTML=h;$('#placeList').scrollTop=st;
   focusRestore($('#placeList'),fs);
@@ -1386,7 +1427,7 @@ function drawMini(){
   for(let py=0;py<64;py++)for(let px=0;px<64;px++){const x=(px-31.5)/32*span,y=(31.5-py)/32*span;o[0]=up[0]+(rt[0]*x+fw[0]*y)/RAD;o[1]=up[1]+(rt[1]*x+fw[1]*y)/RAD;o[2]=up[2]+(rt[2]*x+fw[2]*y)/RAD;nrm(o);cellColor(cellIdx(o[0],o[1],o[2]),cc);const k=(py*64+px)*4;d[k]=cc[0];d[k+1]=cc[1];d[k+2]=cc[2];d[k+3]=255;}
   ctx.putImageData(miniImg,0,0);
   const mark=(q,col,s)=>{const dx=q[0]-up[0],dy=q[1]-up[1],dz=q[2]-up[2];const x=(dx*rt[0]+dy*rt[1]+dz*rt[2])*RAD,y=(dx*fw[0]+dy*fw[1]+dz*fw[2])*RAD;if(Math.abs(x)>span||Math.abs(y)>span||dot(q,up)<0)return;ctx.fillStyle=col;ctx.fillRect(Math.round(31.5+x/span*32)-s/2,Math.round(31.5-y/span*32)-s/2,s,s);};
-  mark(POLE,'#35d0ba',4);recvRT.forEach(r=>mark(r.d,'#ffc93c',3));docksRT.forEach(r=>mark(r.p,'#6cb4ff',2));teresaRT.forEach(t=>mark(t.p,'#ff7a59',3));truckRT.forEach(t=>mark(t.p,'#fff1d6',3));flagRT.forEach((f,k)=>{if(!perk(k))mark(f.d,'#ff5fa2',4);});debrisRT.forEach(D=>{if(S.debris.includes(D.k))return;if(D.shown)mark(D.d,'#c9a7ff',4);else if(dist(D.d,P.p)<30)mark(D.d,'rgba(201,167,255,.6)',3);});if(S.storm)mark(S.storm.c,'#ff7a59',6);
+  mark(POLE,'#35d0ba',4);recvRT.forEach(r=>mark(r.d,'#ffc93c',3));docksRT.forEach(r=>mark(r.p,'#6cb4ff',2));teresaRT.forEach(t=>mark(t.p,'#ff7a59',3));truckRT.forEach(t=>mark(t.p,'#fff1d6',3));droneRT.forEach(D=>mark(D.p,'#9ff3ff',2));flagRT.forEach((f,k)=>{if(!perk(k))mark(f.d,'#ff5fa2',4);});debrisRT.forEach(D=>{if(S.debris.includes(D.k))return;if(D.shown)mark(D.d,'#c9a7ff',4);else if(dist(D.d,P.p)<30)mark(D.d,'rgba(201,167,255,.6)',3);});if(S.storm)mark(S.storm.c,'#ff7a59',6);
   const a=Math.atan2(dot(P.f,rt),dot(P.f,fw));ctx.save();ctx.translate(32,32);ctx.rotate(a);ctx.fillStyle='#fff';ctx.fillRect(-1,-4,2,6);ctx.fillRect(-2,-2,4,2);ctx.restore();
 }
 
@@ -1403,7 +1444,7 @@ function updatePlayer(dt,ui){
     if(gp){ix+=dzn(gp.axes[0]||0);iy-=dzn(gp.axes[1]||0);yawIn-=dzn(gp.axes[2]||0)*dt*2.6;pitch=clamp(pitch+dzn(gp.axes[3]||0)*dt*1.6,.05,1.35);}}
   if(yawIn){camFwd=rotTan(camFwd,up,yawIn);nrm(camFwd);yawIn=0;}
   const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;}
-  const onIce=regionAt(up)===6&&!att('polare');const rt=cross(camFwd,up),t=tool(),spd=3.6*(1+.1*L('passo'))*t.spd,k=1-Math.exp(-dt*(onIce?1.4:9));
+  const onIce=regionAt(up)===6&&!att('polare')&&S.equip!=='hover';const rt=cross(camFwd,up),t=tool(),spd=3.6*(1+.1*L('passo'))*t.spd,k=1-Math.exp(-dt*(onIce?1.4:9));
   for(let a=0;a<3;a++)P.v[a]+=((rt[a]*ix+camFwd[a]*iy)*spd-P.v[a])*k;
   tang(P.v,up);
   P.p=nrm([up[0]+P.v[0]*dt/RAD,up[1]+P.v[1]*dt/RAD,up[2]+P.v[2]*dt/RAD]);collide();
@@ -1441,6 +1482,52 @@ function playerLaunch(){
   launchCap(P.p,1.8,tg,S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');
 }
 
+// ================= droni =================
+function droneMesh(col,sc,kind){
+  const g=new THREE.Group(),rotors=[];
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.42*sc,18,12),toon(col));body.scale.set(1,.5,1);g.add(body);
+  for(const a of [Math.PI/4,-Math.PI/4]){const arm=new THREE.Mesh(new THREE.BoxGeometry(1.5*sc,.07*sc,.1*sc),mats.dark);arm.rotation.y=a;g.add(arm);}
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([x,z])=>{const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07*sc,.07*sc,.14*sc,8),mats.dark);hub.position.set(x*.53*sc,.07*sc,z*.53*sc);g.add(hub);
+    const rot=new THREE.Mesh(new THREE.BoxGeometry(.62*sc,.02,.08*sc),new THREE.MeshBasicMaterial({color:0xfdf6e9}));rot.position.set(x*.53*sc,.15*sc,z*.53*sc);rot.userData.noOl=true;g.add(rot);rotors.push(rot);});
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.09*sc,10,8),mats.teal);eye.position.set(0,0,.38*sc);eye.userData.noOl=true;g.add(eye);
+  if(kind==='cargo'){const b=new THREE.Mesh(new THREE.BoxGeometry(.55*sc,.4*sc,.55*sc),mats.sun);b.position.y=-.38*sc;g.add(b);}
+  if(kind==='rif'){const n=new THREE.Mesh(new THREE.ConeGeometry(.16*sc,.45*sc,12),mats.coral);n.rotation.x=Math.PI;n.position.y=-.38*sc;g.add(n);}
+  if(kind==='sweep'){const b=new THREE.Mesh(new THREE.CylinderGeometry(.34*sc,.3*sc,.12*sc,16),toon(0x5a4a3e));b.position.y=-.24*sc;g.add(b);}
+  outline(g,.03);return{g,rotors};
+}
+const droneRT=[];const RIF_CAP=6,CARGO_SPD=10;
+function makeDroneRT(id,k){
+  const dm=droneMesh(id==='dronecargo'?0xffc93c:0xff7a59,1.1,id==='dronecargo'?'cargo':'rif');scene.add(dm.g);
+  droneRT.push({kind:id,k,mesh:dm.g,rotors:dm.rotors,p:P.p.slice(),f:P.f.slice(),alt:6,state:'follow',inv:0,val:0,hex:-1,t:null,tg:null,scan:Math.random()});
+}
+function droneFly(D,tg,spd,dt,alt){if(dist(D.p,tg)>.05)D.f=headTo(D.p,tg);const done=moveToward(D.p,tg,spd*dt);D.alt+=(alt-D.alt)*Math.min(1,dt*2.5);return done;}
+function droneSpot(i){const rt=cross(P.f,P.p),side=i%2?1:-1;return offsetDir(P.p,rt,P.f,side*2.6,-2.2-i*.8);}
+function droneDeliver(D){const g=D.tg;if(D.inv>0){if(g&&g.type==='recv'&&recvRT[g.i])recvRT[g.i].belt.items.push({d:0,kg:D.inv,val:D.val});else if(g&&g.type==='truck'&&truckRT[g.i]){truckRT[g.i].inv+=D.inv;truckRT[g.i].val+=D.val;}else toSilo(D.inv,D.val);}D.inv=0;D.val=0;D.tg=null;}
+function droneTgPos(g){return g.type==='truck'&&truckRT[g.i]?truckRT[g.i].p:g.d;}
+function findPolishHex(D){const claimed=new Set(droneRT.filter(o=>o!==D&&o.hex>=0).map(o=>o.hex));let best=-1,bd=1e9;
+  for(let h=0;h<NH;h++){if(hexDone[h]||hexInit[h]<.5||claimed.has(h)||hexRemain[h]>hexInit[h]*.15)continue;const v=hexV(h);if(dist(v,P.p)>45)continue;const d=dist(v,D.p);if(d<bd){bd=d;best=h;}}return best;}
+function updateDrones(dt){
+  droneRT.forEach((D,i)=>{
+    if(D.kind==='dronecargo'){
+      if(D.state==='follow'){droneFly(D,droneSpot(i),CARGO_SPD*1.3,dt,4.5);
+        if(S.inv>=capacity()*.7&&S.inv>1e-5&&!droneRT.some(o=>o!==D&&o.kind==='dronecargo'&&o.state==='pick'))D.state='pick';}
+      else if(D.state==='pick'){droneFly(D,P.p,CARGO_SPD*1.5,dt,2.6);
+        if(S.inv<=1e-5)D.state='follow';
+        else if(dist(D.p,P.p)<1.8){D.inv=S.inv;D.val=S.invVal;S.inv=0;S.invVal=0;sfx('sell');D.tg=nearestDrop(D.p,1e9);D.state=D.tg?'deliver':'follow';if(!D.tg)droneDeliver(D);}}
+      else if(D.state==='deliver'){const tp=droneTgPos(D.tg);if(droneFly(D,tp,CARGO_SPD,dt,6)||dist(D.p,tp)<2){droneDeliver(D);D.state='follow';}}
+    } else {
+      if(D.state==='follow'){droneFly(D,droneSpot(i),9,dt,4);D.scan-=dt;if(D.scan<=0){D.scan=1;const h=findPolishHex(D);if(h>=0){D.hex=h;D.t=pickInHex(h,D.p);D.state=D.t?'go':'follow';}else if(D.inv>RIF_CAP*.25){D.tg=nearestDrop(D.p,1e9);D.state='deliver';}}}
+      else if(D.state==='go'){
+        if(hexDone[D.hex]||!D.t){D.hex=-1;D.state='follow';D.scan=0;}
+        else{const there=droneFly(D,D.t,6,dt,2.2);
+          if(dist(D.p,D.t)<1.2){const c=cleanArea(D.p,.95,6.5,dt,RIF_CAP-D.inv);D.inv+=c.kg;D.val+=c.val;if(c.kg>0&&Math.random()<.3)spawnDust(D.p,1);if(there&&c.kg<1e-6)D.t=pickInHex(D.hex,D.p);}
+          if(D.inv>=RIF_CAP-1e-4){D.tg=nearestDrop(D.p,1e9);D.state='deliver';D.hex=-1;}}}
+      if(D.state==='deliver'){if(!D.tg){droneDeliver(D);D.state='follow';}else{const tp=droneTgPos(D.tg);if(droneFly(D,tp,9,dt,6)||dist(D.p,tp)<2){droneDeliver(D);D.state='follow';}}}
+    }
+    place(D.mesh,D.p,D.f,D.alt);D.rotors.forEach(r=>r.rotation.y+=dt*45);
+  });
+}
+
 // ================= detriti: logica =================
 const debrisRT=[];let debT=0,unlT=0;
 function buildDebris(){
@@ -1463,7 +1550,7 @@ function updateDebris(dt){
   for(const D of debrisRT){
     if(S.debris.includes(D.k)){D.g.visible=false;continue;}
     if(!D.shown&&dist(D.d,P.p)<40&&areaPct(D.d,1.8)>=.8){D.shown=true;toast('📡 È affiorato un detrito: '+DEBRIS[D.k].n+'! Raggiungilo per raccoglierlo.',true);sfx('hex');vib(20);}
-    else if(!D.shown&&(docksRT.length||teresaRT.length)&&Math.random()<.1&&areaPct(D.d,1.8)>=.8){D.shown=true;toast('📡 Un robot ha fatto affiorare un detrito in '+REG[regionAt(D.d)].name+'.',true);}
+    else if(!D.shown&&(docksRT.length||teresaRT.length)&&Math.random()<.1&&areaPct(D.d,1.8)>=.8){D.shown=true;toast('📡 Un drone ha fatto affiorare un detrito in '+REG[regionAt(D.d)].name+'.',true);}
     D.g.visible=D.shown;
     if(D.shown&&dist(D.d,P.p)<2.6)collectDebris(D);
   }
@@ -1578,7 +1665,8 @@ function update(dt){
   S.time+=dt;S.day=(S.day+dt)%CYCLE;updateSun();localSunI=smooth(-.06,.25,dot(sunDir,P.p));
   updatePlayer(dt,ui);
   docksRT.forEach(R=>updateDock(R,dt));
-  updateTeresas(dt);updateTrucks(dt,P.p);
+  updateTeresas(dt);updateTrucks(dt,P.p);updateDrones(dt);
+  if(hexDoneCount>(S.hexBest||0))S.hexBest=hexDoneCount;
   updateFlying(dt);updateBelts(dt);
   checkHexes();updateStorm(dt,ui);updateDebris(dt);updatePlant(dt);updateParticles(dt);
   unlT+=dt;if(unlT>1){unlT=0;checkUnlocks();}
@@ -1636,7 +1724,7 @@ function render(dt){
   brushes.forEach(b=>{if(P.cleaning||moving>.3){if(b.axis==='y')b.m.rotation.y+=dt*14;else b.m.rotation.x+=dt*14;}});
   const bs=t.veh?[0,1.8,2.6,3.4,4][t.veh]:1.2;blob.scale.set(bs,bs,1);
   if(started){
-    const up=P.p,dist0=[6.5,7.5,9,11,13][t.veh]*zoom;
+    const up=P.p,dist0=Math.max([6.5,7.5,9,11,13][t.veh],radius()*4.2)*zoom;
     tV.set(up[0],up[1],up[2]).multiplyScalar(RAD+gh+1.4+(riderY?.5:0));
     cV.copy(tV).addScaledVector(new V3(camFwd[0],camFwd[1],camFwd[2]),-Math.cos(pitch)*dist0).addScaledVector(new V3(up[0],up[1],up[2]),Math.sin(pitch)*dist0);
     const cl=cV.length(),cd=[cV.x/cl,cV.y/cl,cV.z/cl],minR=RAD+groundH(cd)+.7;if(cl<minR)cV.multiplyScalar(minR/cl);
@@ -1692,6 +1780,8 @@ function startGame(name){
   syncBase();
   S.recv.forEach(r=>makeRecvRT(r));S.docks.forEach(d=>makeDockRT(d));rebuildBelts();
   S.teresas.forEach((d,k)=>makeTeresaRT(d,k));S.trucks.forEach((t,k)=>makeTruckRT(t,k));
+  if(!S.drones)S.drones={};['dronecargo','dronerif'].forEach(id=>{for(let k=0;k<(S.drones[id]||0);k++)makeDroneRT(id,k);});
+  if(!S.hexBest)S.hexBest=0;
   S.flags.forEach(k=>{if(flagRT[k])flagRT[k].g.visible=false;});
   equipVisual();updateSun();
   $('#autoTag').hidden=!S.auto;$('#start').hidden=true;$('#hud').hidden=false;started=true;pitch=.42;joyRest();syncTouch();

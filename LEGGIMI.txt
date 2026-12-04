@@ -23,3 +23,8 @@ Novità:
 - Tempeste di meteoriti: sporcano zone già pulite; ripuliscile entro il tempo per un premio.
   Si possono disattivare dal Menu.
 - Museo: 12 pezzi di sonde storiche sepolti; il rilevatore li segnala, raccoglili per il Museo.
+- La Luna è un po' più grande (raggio 105 m invece di 90).
+- Veicoli: ogni livello offre tre stili allo stesso prezzo (equilibrato, veloce e stretto,
+  largo e lento). I livelli 2, 3 e 4 si sbloccano a 40, 120 e 250 esagoni completati.
+- Droni: il drone spazzino sostituisce il robot e pulisce dall'alto; il drone corriere
+  ti svuota il contenitore; il drone di rifinitura finisce gli esagoni quasi completati.
