@@ -30,16 +30,16 @@ Fonti principali: recensioni di PowerWash Simulator su GameSpot, Push Square e n
 
 ### B. Sfide intermedie (sforzo medio)
 
-5. **Tempeste di meteoriti.** Ogni tanto un evento annunciato fa cadere polvere nuova su una zona già pulita. C'è un timer: se ripulisci entro due minuti ottieni un premio moltiplicato. Rompe la monotonia e dà un motivo per tornare nelle zone vecchie.
+5. **Tempeste di meteoriti.** ✅ *Fatto.* Ogni tanto un evento annunciato fa cadere polvere nuova su una zona già pulita. C'è un timer: se ripulisci entro due minuti ottieni un premio moltiplicato. Rompe la monotonia e dà un motivo per tornare nelle zone vecchie.
 6. **La cometa.** Una cometa passa a bassa quota e lascia una scia di "polvere di cometa" preziosa (×10) che svanisce dopo 60 secondi. È una corsa da inseguire con il veicolo migliore.
-7. **Tipi di polvere diversi per regione:**
+7. **Tipi di polvere diversi per regione:** ✅ *Fatto.*
    - *Regolite appiccicosa* (Oceano delle Tempeste): richiede due passate.
    - *Ghiaccio* (Bacino del Polo Sud): il veicolo scivola, ma la polvere vale di più.
    - *Polvere magnetica* (Altopiani di Tycho): si raccoglie solo con un attrezzo dedicato.
 
    Così ogni regione chiede un approccio diverso, invece della stessa polvere con un moltiplicatore più alto.
 8. **Sfide a tempo sugli esagoni.** Esagoni speciali, segnati in oro sulla mappa, da pulire entro un tempo limite. Sono facoltativi, così il gioco resta rilassante.
-9. **Detriti da raccogliere.** Pezzi di vecchie sonde (Luna 9, Surveyor, Lunokhod…) sepolti sotto la polvere. Si espongono in un museo alla stazione, e ogni collezione completata dà un bonus.
+9. **Detriti da raccogliere.** ✅ *Fatto.* Pezzi di vecchie sonde (Luna 9, Surveyor, Lunokhod…) sepolti sotto la polvere. Si espongono in un museo alla stazione, e ogni collezione completata dà un bonus.
 
 ### C. Prolungare il gioco (sforzo alto)
 

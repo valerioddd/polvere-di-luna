@@ -206,6 +206,16 @@ body.touch #gain{font-size:18px;left:100%;top:4px;margin:0 0 0 10px;white-space:
   .hero{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3vh)}
 }
 body.touch .pfoot{display:none}
+/* tempeste */
+#stormBox{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);text-align:center;font-weight:800;font-size:15px;min-width:230px;max-width:min(380px,46vw);border-color:#ff7a59;box-shadow:0 4px 0 #ff7a59}
+#stormBox[hidden]{display:none}
+#stormBox small{display:block;font-size:12px;color:var(--ink-2);font-weight:700}
+#stormBox .bar i{background:#ff7a59}
+body.touch #stormBox{font-size:12px;min-width:0;padding:5px 10px;top:calc(env(safe-area-inset-top,0px) + 8px)}
+body.touch #stormBox small{font-size:10px}
+body.touch.storm #toasts{top:calc(env(safe-area-inset-top,0px) + 84px)}
+@media (max-width:640px){body:not(.touch) #stormBox{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 110px);max-width:90vw}}
+@media (orientation:portrait){body.touch #stormBox{max-width:40vw}body.touch.storm #toasts{top:calc(env(safe-area-inset-top,0px) + 212px)}}
 body.touch .btn{min-height:44px}
 body.touch .btn.small{min-height:38px}
 </style>
@@ -230,6 +240,7 @@ body.touch .btn.small{min-height:38px}
     <div class="bar" id="loadBar"><i id="loadFill"></i></div>
     <div id="autoTag" hidden>Pulizia automatica attiva</div>
   </div>
+  <div id="stormBox" class="chip" hidden></div>
   <div id="prompt" class="chip"></div>
   <div id="toasts"></div>
 </div>
@@ -255,6 +266,7 @@ body.touch .btn.small{min-height:38px}
     <button class="tab" role="tab" data-tab="matrice">Potenziamenti</button>
     <button class="tab" role="tab" data-tab="costruzioni">Robot e mezzi</button>
     <button class="tab" role="tab" data-tab="impianto">Impianto</button>
+    <button class="tab" role="tab" data-tab="museo">Museo</button>
   </div>
   <div class="pbody" id="shopList"></div>
   <div class="pfoot"><span><kbd>L1</kbd> <kbd>R1</kbd> o <kbd>←</kbd> <kbd>→</kbd> cambiano scheda, rotellina per scorrere</span><span><kbd>Esc</kbd> o <kbd>◯</kbd> chiude</span></div>
@@ -304,7 +316,10 @@ body.touch .btn.small{min-height:38px}
       <dt><kbd>H</kbd> o <kbd>Options</kbd></dt><dd>Questo menu</dd>
     </dl>
     <p class="note">Il carico si scarica da solo nell’anello del deposito, vicino a un ricevitore o accanto a un’autocisterna. Ogni esagono pulito al 99% paga un bonus; le regioni intere ne pagano uno più grande.</p>
-    <div class="tp"><button class="btn ghost" id="resetBtn">Ricomincia questa partita</button><button class="btn" id="helpClose">Torna a pulire</button></div>
+    <p class="note"><b>Polveri speciali.</b> Gli Altopiani di Tycho hanno polvere magnetica 🧲, l’Oceano delle Tempeste regolite appiccicosa 🍯 e il Bacino del Polo Sud polvere ghiacciata ❄️ (e si scivola). Senza l’accessorio giusto si puliscono lentissime, anche per robot e T.E.R.E.S.A. Gli accessori si sbloccano uno dopo l’altro alla stazione.</p>
+    <p class="note"><b>Tempeste di meteoriti ☄️.</b> Ogni tanto una tempesta sporca di nuovo qualche esagono già pulito: ripuliscilo entro il tempo indicato per un premio.</p>
+    <p class="note"><b>Museo 🏛️.</b> Dodici pezzi di sonde storiche sono sepolti sotto la polvere. Il rilevatore li segnala quando sei vicino: pulisci finché affiorano, raccoglili e finiscono al Museo della stazione.</p>
+    <div class="tp"><button class="btn ghost" id="stormBtn">Tempeste: attive</button><button class="btn ghost" id="resetBtn">Ricomincia questa partita</button><button class="btn" id="helpClose">Torna a pulire</button></div>
   </div>
 </div>
 
@@ -437,7 +452,7 @@ const MACH=['compressore','pressa','forno','incudine'];
 // ================= stato e account =================
 const ACC_KEY='pdl2-accounts', SAVE_PRE='pdl2-save:', AUTO_KEY='pdl2-autostart';
 let account='';
-function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false};}
+function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
 let S=newState();
 const L=id=>S.mat[id]||0;
 const U=id=>S.u[id]||0;
@@ -463,10 +478,48 @@ const FLAG_PERKS=[
 ];
 const capacity=()=>tool().cap*(1+.15*L('compatt'))*(perk(4)?1.25:1);
 const radius=()=>tool().r*(1+.08*L('teste'))*(perk(8)?1.15:1);
-const sellMult=()=>(1+.06*L('contratti'))*(perk(0)?1.1:1);
+const sellMult=()=>(1+.06*L('contratti'))*(perk(0)?1.1:1)*(1+.03*((S.debris&&S.debris.length)||0));
 const truckCap=()=>UNITS.camion.cap*(perk(3)?2:1);
 const robRad=()=>ROBOT.rad+(perk(7)?4:0);
 const bountyMult=()=>1+.25*L('taglie');
+
+// ================= polveri speciali e accessori =================
+const SPEC={4:{dust:'magnetica',icon:'🧲'},5:{dust:'appiccicosa',icon:'🍯'},6:{dust:'ghiacciata',icon:'❄️'}};
+const ATTACH=[
+  {id:'magnete',name:'Magnete a spazzola',reg:4,price:1500,icon:'🧲',desc:'Elettromagnete che si monta su qualsiasi attrezzo e veicolo: raccoglie la polvere magnetica degli Altopiani di Tycho.',req:()=>Math.max(rPct(1),rPct(2),rPct(3))>=.5,reqTxt:'Si sblocca pulendo al 50% uno dei Mari (Serenità, Crisi o Fecondità).'},
+  {id:'raschietto',name:'Raschietto termico',reg:5,price:6000,icon:'🔥',desc:'Lama riscaldata che stacca la regolite appiccicosa dell’Oceano delle Tempeste.',req:()=>att('magnete')&&rPct(4)>=.4,reqTxt:'Si sblocca con il Magnete e gli Altopiani di Tycho puliti al 40%.'},
+  {id:'polare',name:'Kit polare',reg:6,price:20000,icon:'❄️',desc:'Ramponi e rompighiaccio: niente più scivolate, e la polvere ghiacciata del Polo Sud si rompe senza fatica.',req:()=>att('raschietto')&&rPct(5)>=.4,reqTxt:'Si sblocca con il Raschietto e l’Oceano delle Tempeste pulito al 40%.'}
+];
+const SPEC_SLOW=.18;
+const att=id=>!!(S.att&&S.att[id]);
+const rPct=r=>regInit[r]>0?1-regRemain[r]/regInit[r]:1;
+const specMul=new Float32Array(7).fill(1);
+function syncSpec(){for(const a of ATTACH)specMul[a.reg]=att(a.id)?(colDone(2)?1.25:1):SPEC_SLOW;}
+
+// ================= detriti storici e museo =================
+const DEBRIS=[
+  {n:'Frammento di Luna 2',y:1959,c:0,d:'Sonda sovietica: il primo oggetto costruito dall’uomo a raggiungere la Luna, con un impatto voluto.'},
+  {n:'Petalo di Luna 9',y:1966,c:0,d:'Il primo atterraggio morbido sulla Luna, con le prime foto scattate dalla superficie.'},
+  {n:'Ruota di Lunokhod 1',y:1970,c:0,d:'Il primo rover telecomandato a muoversi su un altro corpo celeste.'},
+  {n:'Telecamera di Ranger 7',y:1964,c:1,d:'Trasmise migliaia di foto ravvicinate prima di schiantarsi, come previsto.'},
+  {n:'Gamba di Surveyor 1',y:1966,c:1,d:'Il primo lander americano: dimostrò che il suolo lunare reggeva un veicolo.'},
+  {n:'Antenna di Lunar Orbiter',y:1966,c:1,d:'Le sonde Lunar Orbiter mapparono la Luna per scegliere dove far atterrare gli Apollo.'},
+  {n:'Pannello di SMART-1',y:2003,c:2,d:'Sonda europea a propulsione ionica, conclusa con un impatto controllato nel 2006.'},
+  {n:'Stadio Centaur di LCROSS',y:2009,c:2,d:'Lanciato contro un cratere polare: la nube sollevata rivelò tracce d’acqua.'},
+  {n:'Ruota di Yutu',y:2013,c:2,d:'Il rover cinese della missione Chang’e 3.'},
+  {n:'Targa di Beresheet',y:2019,c:3,d:'Lander israeliano costruito da un’organizzazione privata: un guasto durante la discesa lo fece schiantare.'},
+  {n:'Frammento di Vikram',y:2019,c:3,d:'Il lander indiano di Chandrayaan-2 perse il contatto poco prima di toccare il suolo.'},
+  {n:'Gamba di Hakuto-R',y:2023,c:3,d:'Il lander privato giapponese: un errore nella stima dell’altitudine causò lo schianto.'}
+];
+const DEBRIS_REG=[0,1,2,3,1,2,4,6,5,4,5,6];
+const COLLS=[
+  {n:'Pionieri sovietici',perk:'Robot aspirapolvere +30% di velocità di pulizia.'},
+  {n:'Esploratori americani',perk:'Lanciacapsule: gittata +50 m.'},
+  {n:'Il ritorno alla Luna',perk:'Accessori per polveri speciali +25% di rendimento.'},
+  {n:'Atterraggi difficili',perk:'Premi delle tempeste di meteoriti ×1,5.'}
+];
+const colDone=c=>DEBRIS.every((x,k)=>x.c!==c||(S.debris||[]).includes(k));
+const fmtTime=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 function accounts(){try{return JSON.parse(localStorage.getItem(ACC_KEY)||'[]')||[];}catch(e){return[];}}
 function setAccounts(a){try{localStorage.setItem(ACC_KEY,JSON.stringify(a));}catch(e){}}
 
@@ -557,11 +610,11 @@ function cleanArea(c,r,rate,dt,maxKg,lim,limR){
   CLR.kg=0;CLR.val=0; if(maxKg<=1e-6)return CLR;
   const R=r+.3; const n=gatherNear(c,R); if(!n)return CLR;
   let pot=0;
-  for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0)continue;if(lim&&Math.hypot(cellDir[i*3]-lim[0],cellDir[i*3+1]-lim[1],cellDir[i*3+2]-lim[2])*RAD>limR){listD[k]=-1;continue;}const q=listD[k]/R;pot+=Math.min(v,rate*dt*(1-q*q*q*q));}
+  for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0)continue;if(lim&&Math.hypot(cellDir[i*3]-lim[0],cellDir[i*3+1]-lim[1],cellDir[i*3+2]-lim[2])*RAD>limR){listD[k]=-1;continue;}const q=listD[k]/R;pot+=Math.min(v,rate*specMul[regionOf[i]]*dt*(1-q*q*q*q));}
   if(pot<=0)return CLR;
   const sc=Math.min(1,maxKg/(pot*KG_UNIT));
   for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0||listD[k]<0)continue;const q=listD[k]/R;
-    let amt=Math.min(v,rate*dt*(1-q*q*q*q))*sc,nv=v-amt;if(nv<.03){amt=v;nv=0;}
+    let amt=Math.min(v,rate*specMul[regionOf[i]]*dt*(1-q*q*q*q))*sc,nv=v-amt;if(nv<.03){amt=v;nv=0;}
     dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);
     const g=regionOf[i],h=hexOf[i],kg=amt*KG_UNIT;CLR.kg+=kg;CLR.val+=kg*REG[g].mult;
     hexRemain[h]-=amt;regRemain[g]-=amt;totalRemain-=amt;touched.add(h);}
@@ -572,7 +625,7 @@ const hexV=h=>[hexDir[h*3],hexDir[h*3+1],hexDir[h*3+2]];
 function completeHex(h){
   hexDone[h]=1;hexDoneCount++;
   const n=gatherNear(hexV(h),10); for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]===h)tex[i*2+1]=alphaOf(i);} dirtyTex=true;
-  const bonus=hexInitVal[h]*PRICE*.25*bountyMult()*(perk(9)?2:1); earn(bonus); toast('Esagono completato: +'+fmtM(bonus)); sfx('hex'); vib(25);
+  if(S.storm&&stormSet.has(h)){toast('Esagono della tempesta ripulito.');} else {const bonus=hexInitVal[h]*PRICE*.25*bountyMult()*(perk(9)?2:1); earn(bonus); toast('Esagono completato: +'+fmtM(bonus));} sfx('hex'); vib(25);
   for(let r=0;r<7;r++){if(!S.regDone.includes(r)&&regInit[r]>0&&regRemain[r]<=regInit[r]*.01){S.regDone.push(r);const rb=regInitVal[r]*PRICE*.5*bountyMult();earn(rb);toast(REG[r].name+' completato! Bonus regionale +'+fmtM(rb),true);sfx('region');vib([40,60,40,60,80]);}}
 }
 
@@ -602,7 +655,7 @@ function updatePlant(dt){
 }
 
 // ================= three.js =================
-let renderer,scene,camera,sunLight,amb,lamp,groundMat,dustTex,earth,stars,sunSprite;
+let renderer,scene,camera,sunLight,amb,lamp,groundMat,dustTex,earth,stars,sunSprite,meteorIM,stormMark;
 let player,astro,toolHolder,vehHolder,curToolMesh=null,curVeh=null,blob,beltIM,postIM,capIM,particles,gradMap;
 const V3=THREE.Vector3, _m=new THREE.Matrix4(), _vx=new V3(), _vy=new V3(), _vz=new V3();
 const mats={}, olCache={};
@@ -686,6 +739,13 @@ void main(){
   else if(dust<1.8){col=vec3(.89,.82,.70);}
   else{col=vec3(.96,.91,.80);}
   if(dust>=.02)col*=(.95+.08*ph);
+  float th=degrees(acos(clamp(d.y,-1.,1.)));
+  if(dust>=.02&&th>=80.){
+    if(th>=130.)col=mix(col,vec3(.80,.93,1.),.62);
+    else{float lon=atan(d.z,d.x);if(lon<0.)lon+=6.2831853;
+      if(lon<3.14159265){col=mix(col,vec3(.56,.60,.76),.6);col+=vec3(.28)*step(.94,h21(tile*NN+cell+7.3));}
+      else col=mix(col,vec3(.74,.53,.31),.55);}
+  }
   if(ed>.5){col*=dust<.02?.78:.9;}
   vec3 N=normalize(vN);float df=dot(N,uSun);
   float lt=.32+.36*smoothstep(-.02,.06,df)+.32*smoothstep(.38,.46,df);
@@ -732,7 +792,12 @@ vec3 col=c*lt;float rim=1.-max(dot(N,V),0.);col=mix(col,vec3(.11,.09,.2),step(.9
   capIM=new THREE.InstancedMesh(new THREE.SphereGeometry(.26,14,10),toon(0xffc93c,{emissive:0x3a2600}),1200);capIM.count=0;capIM.frustumCulled=false;scene.add(capIM);
   const pg=new THREE.BufferGeometry();pp=new Float32Array(PMAX*3);pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
   particles=new THREE.Points(pg,new THREE.PointsMaterial({color:0xf1e6cf,size:.16,transparent:true,opacity:.95,depthWrite:false}));particles.frustumCulled=false;scene.add(particles);
-  buildBase();buildPlayer();buildFlags();
+  meteorIM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.5,0),new THREE.MeshBasicMaterial({color:0xffa04a}),80);meteorIM.count=0;meteorIM.frustumCulled=false;scene.add(meteorIM);
+  stormMark=new THREE.Group();
+  const sring=new THREE.Mesh(new THREE.TorusGeometry(7,.22,8,64),new THREE.MeshBasicMaterial({color:0xff7a59,transparent:true,opacity:.85}));sring.rotation.x=Math.PI/2;sring.position.y=.4;
+  const sbeam=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,70,14,1,true),new THREE.MeshBasicMaterial({color:0xff7a59,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));sbeam.position.y=35;
+  stormMark.add(sring,sbeam);stormMark.userData.ring=sring;stormMark.visible=false;scene.add(stormMark);
+  buildBase();buildPlayer();buildFlags();buildDebris();
 }
 
 // ================= particelle =================
@@ -742,10 +807,10 @@ function updateParticles(dt){for(let i=0;i<PMAX;i++){if(pl[i]<=0)continue;pl[i]-
 
 // ================= base =================
 const colliders=[];
-const SLOT={hab:[0,-12],term:[0,-6.6],garage:[-13,0],solare:[13,-13],batteria:[18,-3],silo:[-10,11],compressore:[2,14],pressa:[9,12],forno:[15,6],incudine:[-4,15]};
+const SLOT={hab:[0,-12],term:[0,-6.6],garage:[-13,0],solare:[13,-13],batteria:[18,-3],silo:[-10,11],compressore:[2,14],pressa:[9,12],forno:[15,6],incudine:[-4,15],museo:[-15,-10]};
 const plantMesh={},plantCol={}; let garageMesh=null;
 // sotto le strutture della base non c'è polvere (non si potrebbe raggiungere)
-const NODUST=Object.entries({hab:4.4,term:.8,garage:3.4,solare:3.2,batteria:2,silo:2,compressore:2,pressa:2,forno:2,incudine:2}).map(([k,r])=>({d:baseDir(SLOT[k][0],SLOT[k][1]),r:r+1}));
+const NODUST=Object.entries({hab:4.4,term:.8,garage:3.4,solare:3.2,batteria:2,silo:2,compressore:2,pressa:2,forno:2,incudine:2,museo:3.2}).map(([k,r])=>({d:baseDir(SLOT[k][0],SLOT[k][1]),r:r+1}));
 // toglie la polvere sotto una struttura piazzata sul campo (senza ricavo)
 function clearUnder(d,r){const n=gatherNear(d,r);for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0)continue;dust[i]=0;tex[i*2]=0;hexRemain[hexOf[i]]-=v;regRemain[regionOf[i]]-=v;totalRemain-=v;touched.add(hexOf[i]);}dirtyTex=true;}
 function addCol(tx,tz,r){const d=baseDir(tx,tz);colliders.push({d,r});if(started)clearUnder(d,r+1.2);}
@@ -769,6 +834,12 @@ function buildBase(){
   const term=new THREE.Group();const col=new THREE.Mesh(new THREE.BoxGeometry(1,1.6,.6),mats.sun);col.position.y=.8;const scr=new THREE.Mesh(new THREE.PlaneGeometry(.75,.5),mats.teal);scr.position.set(0,1.25,.31);
   term.add(col,scr);outline(term,.04);placeBase(term,'term');addCol(0,-6.6,.8);
   const tl=makeLabel('Stazione',1);const td=baseDir(0,-6.6);tl.position.set(td[0]*(RAD+2.6),td[1]*(RAD+2.6),td[2]*(RAD+2.6));scene.add(tl);
+  const mu=new THREE.Group();const mb=new THREE.Mesh(new THREE.BoxGeometry(5,2.4,3.6),mats.white);mb.position.y=1.2;
+  const roof=new THREE.Mesh(new THREE.CylinderGeometry(.01,3.5,1.3,4),mats.lilac);roof.rotation.y=Math.PI/4;roof.position.y=3.05;
+  const md=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.7,.2),mats.dark);md.position.set(0,.85,1.85);
+  mu.add(mb,roof,md);[-1.9,-.65,.65,1.9].forEach(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,2.4,10),mats.white);c.position.set(x,1.2,2.15);mu.add(c);});
+  outline(mu,.05);placeBase(mu,'museo');addCol(-15,-10,3.2);
+  const ml=makeLabel('Museo',1);ml.position.set(0,4.8,0);mu.add(ml);
 
 }
 function syncBase(){
@@ -949,7 +1020,7 @@ function updateDock(R,dt){
   }
   if(R.state==='go'||R.state==='back'){const tg=R.state==='back'?R.d:R.t;if(dist(R.p,tg)>.05)R.f=headTo(R.p,tg);
     if(moveToward(R.p,tg,ROBOT.spd*(perk(1)?1.2:1)*dt)){if(R.state==='back'&&R.inv>0){R.belt.items.push({d:0,kg:R.inv,val:R.val});R.inv=0;R.val=0;}R.state='pick';}}
-  if(R.state==='go'){const c=cleanArea(R.p,ROBOT.cr,ROBOT.rate,dt,ROBOT.cap-R.inv,R.d,robRad());R.inv+=c.kg;R.val+=c.val;if(R.inv>=ROBOT.cap-1e-4)R.state='back';}
+  if(R.state==='go'){const c=cleanArea(R.p,ROBOT.cr,ROBOT.rate*(colDone(0)?1.3:1),dt,ROBOT.cap-R.inv,R.d,robRad());R.inv+=c.kg;R.val+=c.val;if(R.inv>=ROBOT.cap-1e-4)R.state='back';}
   R.pctT-=dt;if(R.pctT<=0){R.pctT=3;R.pct=areaPct(R.d,robRad());}
   place(R.bot,R.p,R.f,.02);
 }
@@ -1032,7 +1103,7 @@ function ensureAudio(){if(audio){if(audio.ctx.state==='suspended'){try{audio.ctx
   const buf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;bp.Q.value=.7;
   const g=ctx.createGain();g.gain.value=0;src.connect(bp);bp.connect(g);g.connect(ctx.destination);src.start();audio={ctx,brush:g};}catch(e){audio=null;}}
-function sfx(kind){if(!audio)return;try{const c=audio.ctx,t=c.currentTime;const notes=kind==='region'?[523,659,784,1047]:kind==='hex'?[784,1047]:kind==='buy'?[440,660]:[880];
+function sfx(kind){if(!audio)return;try{const c=audio.ctx,t=c.currentTime;const notes=kind==='region'?[523,659,784,1047]:kind==='hex'?[784,1047]:kind==='buy'?[440,660]:kind==='warn'?[660,494,660,494]:kind==='meteor'?[147,110]:[880];
   notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.08);g.gain.linearRampToValueAtTime(.08,t+i*.08+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.08+.35);o.connect(g);g.connect(c.destination);o.start(t+i*.08);o.stop(t+i*.08+.4);});}catch(e){}}
 window.addEventListener('keydown',e=>{
   ensureAudio();
@@ -1133,7 +1204,7 @@ function toggleAuto(){S.auto=!S.auto;$('#autoTag').hidden=!S.auto;syncTouch();to
 $('#helpClose').addEventListener('click',closeAll);
 $('#resetBtn').addEventListener('click',()=>{const b=$('#resetBtn');if(b.dataset.armed){try{localStorage.removeItem(SAVE_PRE+account);localStorage.setItem(AUTO_KEY,account);}catch(e){}started=false;location.reload();}else{b.dataset.armed='1';b.textContent='Premi di nuovo per cancellare';}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.tab;renderShop();});
-function switchTab(d){const ts=['attrezzi','matrice','costruzioni','impianto'];tab=ts[(ts.indexOf(tab)+d+ts.length)%ts.length];renderShop();$('#shopList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
+function switchTab(d){const ts=['attrezzi','matrice','costruzioni','impianto','museo'];tab=ts[(ts.indexOf(tab)+d+ts.length)%ts.length];renderShop();$('#shopList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
 function itemHTML(title,desc,meta,btns){return `<div class="item"><div><h3>${title}</h3><p>${desc}</p>${meta?`<div class="meta">${meta}</div>`:''}</div><div class="btns">${btns.map(b=>`<button class="btn${b.small?' small':''}${b.ghost?' ghost':''}" data-key="${b.key}" ${b.dis?'disabled':''}>${b.label}</button>`).join('')}</div></div>`;}
 function renderShop(){
   if($('#station').hidden)return;
@@ -1145,6 +1216,9 @@ function renderShop(){
     TOOLS.forEach(t=>{const own=S.owned.includes(t.id),c=toolCost(t);const meta=`Larghezza ${nf2.format(t.r*2)} m, contenitore ${fmtKg(t.cap)}${t.spd!==1?', velocità ×'+nf2.format(t.spd):''}`;
       let label,dis=false;if(S.equip===t.id){label='In uso';dis=true;}else if(own)label='Usa';else if(t.veh&&!U('garage')){label='Serve il garage';dis=true;}else{label='Compra '+fmtM(c);dis=S.money<c;}
       h+=itemHTML(t.name+(t.veh?' (veicolo)':''),t.desc,meta,[{key:'tool:'+t.id,label,dis}]);});
+    h+=`<h4>Accessori per polveri speciali</h4><p class="note">Tre regioni hanno polvere diversa. Senza l’accessorio giusto si pulisce lentissima, anche per robot e T.E.R.E.S.A. Gli accessori si sbloccano uno dopo l’altro e valgono per tutti i tuoi attrezzi.</p>`;
+    ATTACH.forEach(a=>{const own=att(a.id),ok=a.req(),c=Math.round(a.price*disc());
+      h+=itemHTML(a.icon+' '+a.name,a.desc,own?'Montato: '+REG[a.reg].name+' a piena velocità.':ok?'Disponibile per la polvere '+SPEC[a.reg].dust+' di '+REG[a.reg].name+'.':'🔒 '+a.reqTxt,[{key:'att:'+a.id,label:own?'Montato':ok?'Compra '+fmtM(c):'Bloccato',dis:own||!ok||S.money<c}]);});
   } else if(tab==='matrice'){
     MATRIX.forEach(m=>{const l=L(m.id),c=matCost(m),mx=l>=m.max;h+=itemHTML(m.name,m.desc,`Livello ${l} di ${m.max}`,[{key:'mat:'+m.id,label:mx?'Al massimo':'Migliora '+fmtM(c),dis:mx||S.money<c}]);});
     h+=`<h4>Bandiere di missione (${S.flags.length} di 10)</h4><p class="note">Dieci bandiere sono sepolte sotto la polvere degli esagoni più lontani, segnati in rosa sulla mappa. Pulisci l’esagono al 99% per farla emergere, poi raggiungila: ogni bandiera dà un potenziamento permanente.</p>`;
@@ -1157,6 +1231,13 @@ function renderShop(){
       if(id==='camion'){meta=`In servizio: ${S.trucks.length} di ${d.max}`;if(!U('garage')){label='Serve il garage';dis=true;}else if(S.trucks.length>=d.max){label='Al completo';dis=true;}}
       h+=itemHTML(d.name,d.desc,meta,[{key:'unit:'+id,label,dis}]);});
     h+=`<p class="note">Ricevitori e robot si piazzano, si ritirano e si smontano dal menu Strutture: ${K('<kbd>B</kbd> o <kbd>L1</kbd>','pulsante 🏗️')}, ovunque tu sia.</p>`;
+  } else if(tab==='museo'){
+    const n=S.debris.length;
+    h+=`<div class="stats"><div class="stat"><span class="num">${n} di ${DEBRIS.length}</span><span>Reperti esposti</span></div><div class="stat"><span class="num">+${n*3}%</span><span>Vendite, grazie agli sponsor</span></div><div class="stat"><span class="num">${COLLS.filter((_,c)=>colDone(c)).length} di ${COLLS.length}</span><span>Collezioni complete</span></div></div>
+      <p class="note">Dodici pezzi di sonde storiche sono sepolti sotto la polvere. Il rilevatore 📡 li segnala quando sei a meno di 25 m: pulisci la zona finché il pezzo affiora, poi raggiungilo. Ogni reperto aumenta le vendite del 3%; ogni collezione completa dà un bonus permanente.</p>`;
+    COLLS.forEach((C,c)=>{const items=DEBRIS.map((x,k)=>[x,k]).filter(([x])=>x.c===c),got=items.filter(([,k])=>S.debris.includes(k)).length;
+      h+=`<h4>${C.n} (${got} di ${items.length})</h4><p class="note">${colDone(c)?'✅ Bonus attivo: ':'Bonus a collezione completa: '}${C.perk}</p>`;
+      items.forEach(([x,k])=>{const own=S.debris.includes(k),D=debrisRT[k];h+=`<div class="item"><div><h3>${own?'🏛️ '+x.n+' ('+x.y+')':'❓ Reperto sepolto'}</h3><p>${own?x.d:'Si trova in '+REG[DEBRIS_REG[k]].name+'.'+(D&&D.shown?' È già affiorato: vai a prenderlo!':'')}</p></div><div class="meta">${own?'Esposto':''}</div></div>`;});});
   } else {
     const p=plantInfo,bm=battKJ(LV('batteria'));
     const flow=TIERS.map((t,i)=>`<span class="${i===0||LV(MACH[i-1])?'on':''}">${t.n} ×${t.m}</span>`).join(' → ');
@@ -1190,6 +1271,7 @@ $('#shopList').addEventListener('click',e=>{
     else if(UNITS[id].field){S.money-=c;S.pend[id]=(S.pend[id]||0)+1;toast(UNITS[id].name+' pronto: '+K('premi B','tocca 🏗️')+' dove vuoi piazzarlo.');}
     else{S.money-=c;S.u[id]=1;syncBase();}
     sfx('buy');}
+  else if(kind==='att'){const a=ATTACH.find(x=>x.id===id),c=Math.round(a.price*disc());if(att(id)||!a.req()||S.money<c)return;S.money-=c;S.att=S.att||{};S.att[id]=1;syncSpec();sfx('buy');toast(a.icon+' '+a.name+' montato: '+REG[a.reg].name+' ora si pulisce a piena velocità.',true);}
   else if(kind==='plant'){const pt=PL[id],c=plantCost(id);if(S.money<c||LV(id)>=pt.max||(pt.req&&!LV(pt.req)))return;S.money-=c;S.lv[id]=LV(id)+1;syncBase();sfx('buy');}
   else if(kind==='sell'){earn(S.silo.val*PRICE*sellMult());S.silo.kg=0;S.silo.val=0;}
   renderShop();save();
@@ -1238,6 +1320,7 @@ function teleport(i){const d=i<0?baseDir(2,7):recvRT[i].d;const [e1]=perp(d);P.p
 // ================= mappe =================
 const MW=200,mapC=document.createElement('canvas');mapC.width=2*MW;mapC.height=MW;const mapX=mapC.getContext('2d'),mapImg=mapX.createImageData(2*MW,MW);
 function cellColor(i,out){const v=dust[i];let r,g,b;if(v<.02){r=78;g=80;b=118;}else if(v<.9){r=204;g=186;b=158;}else if(v<1.8){r=226;g=209;b=178;}else{r=244;g=232;b=204;}
+  if(v>=.02){const rg=regionOf[i];if(rg===4){r=r*.4+143*.6;g=g*.4+153*.6;b=b*.4+194*.6;}else if(rg===5){r=r*.45+189*.55;g=g*.45+135*.55;b=b*.45+79*.55;}else if(rg===6){r=r*.38+204*.62;g=g*.38+237*.62;b=b*.38+255*.62;}}
   if(edge[i]&&hexDone[hexOf[i]]&&hexInit[hexOf[i]]>=.5){r=53;g=208;b=186;}out[0]=r;out[1]=g;out[2]=b;}
 const cc=[0,0,0];
 function rebuildMap(){
@@ -1251,7 +1334,7 @@ function mapPos(d){const R=MW/2-2;if(d[1]>=0)return[MW/2+d[0]*R,MW/2+d[2]*R];ret
 function drawBigMap(){
   rebuildMap();const c=$('#bigmap'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(mapC,0,0);
   const dot2=(d,col,r)=>{const [x,y]=mapPos(d);ctx.fillStyle=col;ctx.strokeStyle='#2b2d42';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();};
-  dot2(POLE,'#35d0ba',5);recvRT.forEach(r=>dot2(r.d,'#ffc93c',3.5));docksRT.forEach(r=>dot2(r.p,'#6cb4ff',2.5));teresaRT.forEach(t=>dot2(t.p,'#ff7a59',4));truckRT.forEach(t=>dot2(t.p,'#fff1d6',4));flagRT.forEach((f,k)=>{if(!perk(k))dot2(f.d,hexDone[f.hex]?'#ffffff':'#ff5fa2',3.5);});dot2(P.p,'#ffffff',4.5);
+  dot2(POLE,'#35d0ba',5);recvRT.forEach(r=>dot2(r.d,'#ffc93c',3.5));docksRT.forEach(r=>dot2(r.p,'#6cb4ff',2.5));teresaRT.forEach(t=>dot2(t.p,'#ff7a59',4));truckRT.forEach(t=>dot2(t.p,'#fff1d6',4));flagRT.forEach((f,k)=>{if(!perk(k))dot2(f.d,hexDone[f.hex]?'#ffffff':'#ff5fa2',3.5);});debrisRT.forEach(D=>{if(D.shown&&!S.debris.includes(D.k))dot2(D.d,'#c9a7ff',3.5);});if(S.storm)dot2(S.storm.c,'#ff7a59',6);dot2(P.p,'#ffffff',4.5);
   $('#mapPct').textContent='Luna pulita: '+fmtPct(100*(1-totalRemain/totalInit));
 }
 $('#bigmap').addEventListener('click',e=>{const rc=e.target.getBoundingClientRect();const px=(e.clientX-rc.left)/rc.width*2*MW,py=(e.clientY-rc.top)/rc.height*MW;
@@ -1263,7 +1346,7 @@ function drawMini(){
   for(let py=0;py<64;py++)for(let px=0;px<64;px++){const x=(px-31.5)/32*span,y=(31.5-py)/32*span;o[0]=up[0]+(rt[0]*x+fw[0]*y)/RAD;o[1]=up[1]+(rt[1]*x+fw[1]*y)/RAD;o[2]=up[2]+(rt[2]*x+fw[2]*y)/RAD;nrm(o);cellColor(cellIdx(o[0],o[1],o[2]),cc);const k=(py*64+px)*4;d[k]=cc[0];d[k+1]=cc[1];d[k+2]=cc[2];d[k+3]=255;}
   ctx.putImageData(miniImg,0,0);
   const mark=(q,col,s)=>{const dx=q[0]-up[0],dy=q[1]-up[1],dz=q[2]-up[2];const x=(dx*rt[0]+dy*rt[1]+dz*rt[2])*RAD,y=(dx*fw[0]+dy*fw[1]+dz*fw[2])*RAD;if(Math.abs(x)>span||Math.abs(y)>span||dot(q,up)<0)return;ctx.fillStyle=col;ctx.fillRect(Math.round(31.5+x/span*32)-s/2,Math.round(31.5-y/span*32)-s/2,s,s);};
-  mark(POLE,'#35d0ba',4);recvRT.forEach(r=>mark(r.d,'#ffc93c',3));docksRT.forEach(r=>mark(r.p,'#6cb4ff',2));teresaRT.forEach(t=>mark(t.p,'#ff7a59',3));truckRT.forEach(t=>mark(t.p,'#fff1d6',3));flagRT.forEach((f,k)=>{if(!perk(k))mark(f.d,'#ff5fa2',4);});
+  mark(POLE,'#35d0ba',4);recvRT.forEach(r=>mark(r.d,'#ffc93c',3));docksRT.forEach(r=>mark(r.p,'#6cb4ff',2));teresaRT.forEach(t=>mark(t.p,'#ff7a59',3));truckRT.forEach(t=>mark(t.p,'#fff1d6',3));flagRT.forEach((f,k)=>{if(!perk(k))mark(f.d,'#ff5fa2',4);});debrisRT.forEach(D=>{if(S.debris.includes(D.k))return;if(D.shown)mark(D.d,'#c9a7ff',4);else if(dist(D.d,P.p)<30)mark(D.d,'rgba(201,167,255,.6)',3);});if(S.storm)mark(S.storm.c,'#ff7a59',6);
   const a=Math.atan2(dot(P.f,rt),dot(P.f,fw));ctx.save();ctx.translate(32,32);ctx.rotate(a);ctx.fillStyle='#fff';ctx.fillRect(-1,-4,2,6);ctx.fillRect(-2,-2,4,2);ctx.restore();
 }
 
@@ -1280,7 +1363,7 @@ function updatePlayer(dt,ui){
     if(gp){ix+=dzn(gp.axes[0]||0);iy-=dzn(gp.axes[1]||0);yawIn-=dzn(gp.axes[2]||0)*dt*2.6;pitch=clamp(pitch+dzn(gp.axes[3]||0)*dt*1.6,.05,1.35);}}
   if(yawIn){camFwd=rotTan(camFwd,up,yawIn);nrm(camFwd);yawIn=0;}
   const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;}
-  const rt=cross(camFwd,up),t=tool(),spd=3.6*(1+.1*L('passo'))*t.spd,k=1-Math.exp(-dt*9);
+  const onIce=regionAt(up)===6&&!att('polare');const rt=cross(camFwd,up),t=tool(),spd=3.6*(1+.1*L('passo'))*t.spd,k=1-Math.exp(-dt*(onIce?1.4:9));
   for(let a=0;a<3;a++)P.v[a]+=((rt[a]*ix+camFwd[a]*iy)*spd-P.v[a])*k;
   tang(P.v,up);
   P.p=nrm([up[0]+P.v[0]*dt/RAD,up[1]+P.v[1]*dt/RAD,up[2]+P.v[2]*dt/RAD]);collide();
@@ -1313,10 +1396,117 @@ function updatePlayer(dt,ui){
 function playerLaunch(){
   if(L('lancio')<1){toast('Serve il Lanciacapsule (scheda Potenziamenti).');return;}
   if(S.inv<=1e-5){toast('Il contenitore è vuoto.');return;}
-  const range=25+25*L('lancio'),tg=nearestDrop(P.p,range);
+  const range=25+25*L('lancio')+(colDone(1)?50:0),tg=nearestDrop(P.p,range);
   if(!tg){toast('Nessun ricevitore o autocisterna entro '+range+' m.');return;}
   launchCap(P.p,1.8,tg,S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');
 }
+
+// ================= detriti: logica =================
+const debrisRT=[];let debT=0,unlT=0;
+function buildDebris(){
+  const rr=mulberry32(1957),cols=[0xff7a59,0x6cb4ff,0xffc93c,0x9b8cff];
+  DEBRIS.forEach((it,k)=>{let d=null;
+    for(let t=0;t<40000;t++){const c=randDir(rr);if(regionAt(c)!==DEBRIS_REG[k]||dist(c,POLE)<18)continue;const i=cellIdx(c[0],c[1],c[2]);if(dust0[i]<.4)continue;if(debrisRT.some(o=>dist(o.d,c)<25))continue;d=c;break;}
+    if(!d)d=randDir(rr);
+    const g=new THREE.Group();
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.7),toon(cols[it.c]));body.position.y=.3;body.rotation.set(.3,k*.7,.2);
+    const pan=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.6),mats.panel);pan.position.set(.75,.22,.1);pan.rotation.set(.1,.4,-.45);
+    const rod=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.2,6),mats.metal);rod.position.set(-.35,.75,0);rod.rotation.z=.6;
+    const dish=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8,0,Math.PI*2,0,Math.PI/2.5),mats.white);dish.position.set(-.65,1.2,0);dish.rotation.z=.9;
+    g.add(body,pan,rod,dish);outline(g,.035);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,18,10,1,true),new THREE.MeshBasicMaterial({color:0xc9a7ff,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=9;g.add(beam);
+    place(g,d,headTo(d,POLE));g.visible=false;scene.add(g);debrisRT.push({k,d,g,shown:false});});
+}
+function nearBuried(){let b=null,bd=1e9;for(const D of debrisRT){if(D.shown||S.debris.includes(D.k))continue;const d=dist(D.d,P.p);if(d<bd){bd=d;b=D;}}return b?{D:b,dd:bd}:null;}
+function updateDebris(dt){
+  debT-=dt;if(debT>0)return;debT=.4;
+  for(const D of debrisRT){
+    if(S.debris.includes(D.k)){D.g.visible=false;continue;}
+    if(!D.shown&&dist(D.d,P.p)<40&&areaPct(D.d,1.8)>=.8){D.shown=true;toast('📡 È affiorato un detrito: '+DEBRIS[D.k].n+'! Raggiungilo per raccoglierlo.',true);sfx('hex');vib(20);}
+    else if(!D.shown&&(docksRT.length||teresaRT.length)&&Math.random()<.1&&areaPct(D.d,1.8)>=.8){D.shown=true;toast('📡 Un robot ha fatto affiorare un detrito in '+REG[regionAt(D.d)].name+'.',true);}
+    D.g.visible=D.shown;
+    if(D.shown&&dist(D.d,P.p)<2.6)collectDebris(D);
+  }
+}
+function collectDebris(D){
+  S.debris.push(D.k);D.g.visible=false;const it=DEBRIS[D.k],rg=regionAt(D.d),rw=Math.round(80*REG[rg].mult*REG[rg].mult);earn(rw);
+  toast('🏛️ Reperto '+S.debris.length+' di '+DEBRIS.length+': '+it.n+' ('+it.y+'). +'+fmtM(rw)+', esposto al Museo.',true);sfx('region');vib(30);
+  if(colDone(it.c))toast('Collezione completata: '+COLLS[it.c].n+'! '+COLLS[it.c].perk,true);
+  syncSpec();save();
+}
+function checkUnlocks(){
+  for(const a of ATTACH){if(att(a.id)||S.attSeen.includes(a.id))continue;
+    if(a.req()){S.attSeen.push(a.id);toast(a.icon+' Nuovo accessorio alla stazione: '+a.name+'. Serve per la polvere '+SPEC[a.reg].dust+' di '+REG[a.reg].name+'.',true);sfx('region');}}
+}
+
+// ================= tempeste di meteoriti =================
+let stormSet=new Set();const meteors=[];let meteorT=0,meteorSnd=0;const _mm=new THREE.Object3D();
+function stormEligible(){return !S.noStorm&&hexDoneCount>=6&&capacity()>=6;}
+function placeStormMark(){if(!S.storm)return;place(stormMark,S.storm.c,headTo(S.storm.c,POLE),.1);stormMark.visible=true;}
+function startStorm(){
+  const skip=new Set();flagRT.forEach((f,k)=>{if(!perk(k))skip.add(f.hex);});
+  const cand=[];for(let h=0;h<NH;h++){if(!hexDone[h]||hexInit[h]<.5||skip.has(h))continue;cand.push([h,dist(hexV(h),P.p)]);}
+  if(!cand.length){S.nextStorm=S.time+120;return;}
+  let pool=cand.filter(c=>c[1]<90&&c[1]>12);if(!pool.length)pool=cand.slice().sort((a,b)=>a[1]-b[1]).slice(0,10);
+  if(pool.length>60)pool=pool.sort(()=>Math.random()-.5).slice(0,60);
+  const nb=h=>{const v=hexV(h);let n=0;for(const [x] of cand)if(dist(hexV(x),v)<9.5)n++;return n;};
+  const sc=pool.map(([h])=>[h,nb(h)]),mx=Math.max(...sc.map(x=>x[1])),best=sc.filter(x=>x[1]>=Math.min(mx,4));
+  const c=hexV(best[Math.floor(Math.random()*best.length)][0]);
+  const hs=cand.map(([h])=>[h,dist(hexV(h),c)]).filter(x=>x[1]<9.5).sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]);
+  S.storm={hexes:hs,c,phase:'warn',t:12,seed:(Math.random()*1e6)|0,reg:regionAt(c),limit:0,dep0:0,reward:0};
+  stormSet=new Set(hs);placeStormMark();
+  toast('☄️ Tempesta di meteoriti in arrivo su '+REG[S.storm.reg].name+'! Sporcherà '+hs.length+(hs.length===1?' esagono già pulito.':' esagoni già puliti.'),true);sfx('warn');vib([60,40,60]);
+}
+function stormDeposit(c,r){
+  const st=S.storm;if(!st)return;const n=gatherNear(c,r);
+  for(let k=0;k<n;k++){const i=listI[k];if(!stormSet.has(hexOf[i])||dust0[i]<=0)continue;
+    const nv=Math.max(dust[i],dust0[i]*(.35+.3*hash3(i,7,st.seed)));const add=nv-dust[i];if(add<=1e-6)continue;
+    dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);hexRemain[hexOf[i]]+=add;regRemain[regionOf[i]]+=add;totalRemain+=add;}
+  dirtyTex=true;
+}
+function finishFall(st){
+  stormDeposit(st.c,13);
+  let dep=0;for(const h of st.hexes){if(hexDone[h]&&hexRemain[h]>hexInit[h]*.01+1e-6){hexDone[h]=0;hexDoneCount--;}dep+=Math.max(0,hexRemain[h]);}
+  const n=gatherNear(st.c,13);let cells=0;for(let k=0;k<n;k++){const i=listI[k];if(stormSet.has(hexOf[i])){tex[i*2+1]=alphaOf(i);if(dust[i]>0)cells++;}}dirtyTex=true;
+  const t=tool(),spd=3.6*(1+.1*L('passo'))*t.spd,est=cells*.305/(2*radius()*spd*.3),travel=dist(P.p,st.c)/spd;
+  const kg=dep*KG_UNIT,drop=nearestDrop(st.c,1e9),trips=Math.max(0,Math.ceil(kg/capacity())-1),tripT=drop?trips*2*dist(st.c,drop.d)/spd:0;
+  st.limit=st.t=Math.round(clamp(60+travel*1.4+est*1.6+tripT,90,600)/5)*5;
+  st.dep0=dep;st.phase='clean';
+  st.reward=st.hexes.reduce((s,h)=>s+hexInitVal[h],0)*PRICE*1.2*bountyMult()*(colDone(3)?1.5:1)+50;
+  toast('☄️ Ripulisci la zona entro '+fmtTime(st.t)+' per un premio di '+fmtM(st.reward)+'!',true);
+}
+function endStorm(){S.storm=null;stormSet=new Set();stormMark.visible=false;S.nextStorm=S.time+360+Math.random()*300;}
+function updateStorm(dt,ui){
+  const st=S.storm;
+  if(!st){if(!ui&&S.time>=S.nextStorm){if(stormEligible())startStorm();else S.nextStorm=S.time+60;}updateMeteors(dt);return;}
+  if(ui){updateMeteors(dt);return;}
+  st.t-=dt;
+  if(st.phase==='warn'){if(st.t<=0){st.phase='fall';st.t=5;meteorT=0;}}
+  else if(st.phase==='fall'){meteorT-=dt;while(meteorT<=0){meteorT+=.08;const [e1,e2]=perp(st.c),a=Math.random()*6.283,r=Math.sqrt(Math.random())*7.5;meteors.push({d:offsetDir(st.c,e1,e2,Math.cos(a)*r,Math.sin(a)*r),t:0,dur:.6+Math.random()*.5,h0:45+Math.random()*30});}
+    if(st.t<=0)finishFall(st);}
+  else{let done=true;for(const h of st.hexes)if(!hexDone[h]){done=false;break;}
+    if(done){earn(st.reward);toast('☄️ Tempesta respinta! Premio +'+fmtM(st.reward),true);sfx('region');vib([40,60,40,60,80]);endStorm();}
+    else if(st.t<=0){toast('☄️ Tempo scaduto: niente premio. La polvere della tempesta resta da pulire.',true);endStorm();}}
+  updateMeteors(dt);
+}
+function updateMeteors(dt){
+  meteorSnd-=dt;let n=0;
+  for(let k=meteors.length-1;k>=0;k--){const m=meteors[k];m.t+=dt;if(m.t>=m.dur){spawnDust(m.d,12);stormDeposit(m.d,3.2);if(meteorSnd<=0){sfx('meteor');meteorSnd=.25;}meteors.splice(k,1);}}
+  for(const m of meteors){if(n>=80)break;const f=m.t/m.dur;place(_mm,m.d,null,m.h0*(1-f*f)+.3);_mm.scale.set(1,3.5,1);_mm.updateMatrix();meteorIM.setMatrixAt(n++,_mm.matrix);}
+  meteorIM.count=n;meteorIM.instanceMatrix.needsUpdate=true;
+}
+function updateStormHUD(){
+  const sb=$('#stormBox'),st=S.storm;document.body.classList.toggle('storm',!!st);
+  if(!st){if(!sb.hidden)sb.hidden=true;return;}
+  sb.hidden=false;const dd=nf0.format(dist(P.p,st.c));let h;
+  if(st.phase==='warn')h='☄️ Tempesta in arrivo fra <b class="num">'+Math.ceil(st.t)+' s</b><small>'+REG[st.reg].name+', a '+dd+' m</small>';
+  else if(st.phase==='fall')h='☄️ Pioggia di meteoriti!<small>'+REG[st.reg].name+', a '+dd+' m</small>';
+  else{let rem=0;for(const x of st.hexes)rem+=hexDone[x]?0:Math.max(0,hexRemain[x]);const pc=st.dep0>0?clamp(1-rem/st.dep0,0,1):1;
+    h='☄️ Ripulisci entro <b class="num">'+fmtTime(st.t)+'</b><small>a '+dd+' m, premio '+fmtM(st.reward)+'</small><div class="bar"><i style="width:'+Math.round(pc*100)+'%"></i></div>';}
+  if(sb.innerHTML!==h)sb.innerHTML=h;
+}
+function syncStormBtn(){$('#stormBtn').textContent=S.noStorm?'Tempeste: disattivate':'Tempeste: attive';}
+$('#stormBtn').addEventListener('click',()=>{S.noStorm=!S.noStorm;if(S.noStorm&&S.storm){endStorm();toast('Tempesta annullata.');}syncStormBtn();save();});
 
 // ================= salvataggio =================
 function b64enc(u8){let s='';const CH=0x8000;for(let i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return btoa(s);}
@@ -1350,7 +1540,8 @@ function update(dt){
   docksRT.forEach(R=>updateDock(R,dt));
   updateTeresas(dt);updateTrucks(dt,P.p);
   updateFlying(dt);updateBelts(dt);
-  checkHexes();updatePlant(dt);updateParticles(dt);
+  checkHexes();updateStorm(dt,ui);updateDebris(dt);updatePlant(dt);updateParticles(dt);
+  unlT+=dt;if(unlT>1){unlT=0;checkUnlocks();}
   if(audio){const tg=P.cleaning&&activity>0?Math.min(.06,.02+activity*.02):0;audio.brush.gain.value+=(tg-audio.brush.gain.value)*Math.min(1,dt*10);}
   texT+=dt;if(dirtyTex&&texT>.05){dustTex.needsUpdate=true;dirtyTex=false;texT=0;}
   rateT+=dt;if(rateT>=5){incomeRate=incomeWin/rateT*60;incomeWin=0;rateT=0;}
@@ -1369,7 +1560,7 @@ function updateHUD(){
   $('#toolName').textContent=t.name;$('#loadTxt').textContent=fmtKg(S.inv)+' / '+fmtKg(cap);
   $('#loadFill').style.width=Math.min(100,S.inv/cap*100)+'%';$('#loadBar').classList.toggle('full',S.inv>=cap-1e-4);
   const reg=regionAt(P.p);
-  $('#regionTag').textContent=REG[reg].name+': '+fmtPct(100*(1-regRemain[reg]/regInit[reg]))+' (×'+nf1.format(REG[reg].mult)+')';
+  $('#regionTag').textContent=(SPEC[reg]?SPEC[reg].icon+' ':'')+REG[reg].name+': '+fmtPct(100*(1-regRemain[reg]/regInit[reg]))+' (×'+nf1.format(REG[reg].mult)+')';
   $('#moonTag').textContent='Luna pulita '+fmtPct(100*(1-totalRemain/totalInit))+', esagoni '+hexDoneCount+' di '+hexCountReal;
   $('#powerTag').textContent=(localSunI<.3?'Notte lunare qui':'Giorno lunare qui')+(LV('solare')||LV('compressore')?', base '+nf1.format(plantInfo.gen)+' kW':'');
   let p='';
@@ -1379,8 +1570,11 @@ function updateHUD(){
     else if(S.time<40&&S.earned<1)p=K('Tieni premuto <kbd>Spazio</kbd> o <kbd>R2</kbd> per pulire. <kbd>H</kbd> apre il menu.','Tieni premuto 🧹 per pulire, oppure attiva ♻️ Auto.');
     else if((S.pend.ricevitore||0)+(S.pend.robot||0)>0)p=K('<kbd>B</kbd> o <kbd>L1</kbd> piazza le strutture acquistate','Tocca 🏗️ per piazzare le strutture acquistate');
     if(!p){const hh=hexOf[cellIdx(P.p[0],P.p[1],P.p[2])];const fk=flagRT.findIndex((f,k)=>!perk(k)&&f.hex===hh);if(fk>=0)p=hexDone[hh]?'La bandiera è emersa: raggiungila!':'Sotto questo esagono c’è una bandiera sepolta: puliscilo al 99% per farla emergere ('+fmtPct(100*(1-hexRemain[hh]/hexInit[hh]))+').';}
+    if(!p){const nb=nearBuried();if(nb&&nb.dd<25)p='📡 Rilevatore: detrito sepolto a '+nf0.format(nb.dd)+' m. Pulisci la zona finché affiora.';}
+    if(!p){const sp=SPEC[reg],a=sp&&ATTACH.find(x=>x.reg===reg);if(a&&!att(a.id))p='Polvere '+sp.dust+' '+sp.icon+': senza '+a.name+' si pulisce lentissima. '+(a.req()?'Compralo alla stazione.':'Si sblocca più avanti.')+(reg===6?' E si scivola!':'');}
   }
   const pe=$('#prompt');if(pe.innerHTML!==p)pe.innerHTML=p;
+  updateStormHUD();
   syncTouch();
   hintT+=.12;if(hintT>.6){hintT=0;if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();}
   miniT+=.12;if(miniT>.24){miniT=0;drawMini();}
@@ -1422,7 +1616,7 @@ function render(dt){
   MACH.forEach((id,k)=>{const g=plantMesh[id];if(!g)return;const on=plantInfo.out[k+1]>0;g.userData.light.material.emissive.setHex(on?0x35d0ba:0x000000);
     if(g.userData.piston)g.userData.piston.position.y=2.3*g.userData.s+(on?Math.sin(now*.008)*.3:0);if(g.userData.gem){g.userData.gem.rotation.y+=dt*(on?3:.5);}});
   flagRT.forEach(f=>{if(f.g.visible)f.cloth.rotation.y=Math.sin(now*.002+f.d[0]*9)*.18;});
-  if(started)drawCapsules();
+  if(started){drawCapsules();if(stormMark.visible){const r=stormMark.userData.ring;const k=1+.06*Math.sin(now*.006);r.scale.set(k,k,k);r.material.opacity=S.storm&&S.storm.phase==='clean'?.85:.5+.35*Math.abs(Math.sin(now*.01));}}
   renderer.render(scene,camera);
 }
 
@@ -1449,6 +1643,11 @@ function startGame(name){
   const sv=loadSave(name);
   if(sv){try{S=Object.assign(newState(),sv.s);applyDust(b64dec(sv.g));}catch(e){S=newState();applyDust(null);}}else{S=newState();applyDust(null);}
   if(S.flagsV!==2){S.flags=[];S.flagsV=2;}
+  if(!S.att)S.att={};if(!S.attSeen)S.attSeen=ATTACH.filter(a=>a.req()).map(a=>a.id);if(!S.debris)S.debris=[];
+  syncSpec();
+  stormSet=new Set(S.storm?S.storm.hexes:[]);if(S.storm){placeStormMark();}if(!S.nextStorm||S.nextStorm<S.time)S.nextStorm=S.time+300+Math.random()*240;
+  debrisRT.forEach(D=>{D.shown=!S.debris.includes(D.k)&&areaPct(D.d,1.8)>=.8;D.g.visible=D.shown;});
+  syncStormBtn();
   P.p=nrm(S.p.slice());P.f=perp(P.p)[0];tang(P.f,P.p);nrm(P.f);camFwd=P.f.slice();
   syncBase();
   S.recv.forEach(r=>makeRecvRT(r));S.docks.forEach(d=>makeDockRT(d));rebuildBelts();
