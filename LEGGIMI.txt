@@ -1,0 +1,18 @@
+POLVERE DI LUNA
+
+Mac: doppio clic su "Gioca (Mac).command".
+La prima volta macOS potrebbe bloccarlo: tasto destro sul file > Apri > Apri.
+
+Windows: doppio clic su "Gioca (Windows).bat".
+Se compare "Windows ha protetto il PC": Ulteriori informazioni > Esegui comunque.
+
+In alternativa, su entrambi: doppio clic su "Polvere di Luna.html".
+
+Al primo avvio serve internet per scaricare il motore 3D nella cartella lib.
+Dopo funziona anche offline.
+Browser consigliato: Chrome o Edge. I salvataggi restano nel browser usato.
+
+Smartphone e tablet: i comandi su schermo compaiono da soli al primo tocco.
+Pollice sinistro per muoverti, destro per la visuale (due dita per lo zoom),
+pulsante Pulisci da tenere premuto oppure Auto per la pulizia automatica.
+Meglio in orizzontale. Su iPhone, per lo schermo intero: Condividi > Aggiungi a Home.
