@@ -36,3 +36,14 @@ Novità:
   (entro 60 s) pagano fino al doppio.
 - Ordini da Houston: tre richieste alla volta (prima scheda della stazione e riquadro
   sotto i soldi). Avanzano da soli, pagano bene e a volte danno vendite x1,5 per 3 minuti.
+
+Aggiornamento zone, Museo e base:
+- Zone con confini naturali: Mari centrali, Altopiani di Tycho, Oceano delle Tempeste,
+  Bacino del Polo Sud. Ogni zona si sblocca pulendo la precedente al 55% e producendo
+  materiali con l'impianto, e si pulisce solo con i suoi mezzi (tasto V per cambiare).
+- Niente più scheda Potenziamenti: i 12 potenziamenti arrivano dal Museo, recuperando i
+  reperti nei siti di scavo (puntini viola sulla mappa) con il mezzo richiesto, 10 secondi.
+- Ordini da Houston: un nuovo ordine arriva 5 minuti dopo il precedente.
+- Energia ribilanciata: il campo solare al massimo alimenta tutto l'impianto.
+- Base riorganizzata: piazza con lampioni, vialetti, fondamenta e tubi tra le macchine.
+- Statistiche: Menu > "Esporta statistiche" scarica un file con i dati di tutte le partite.

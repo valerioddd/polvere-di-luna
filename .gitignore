@@ -20,3 +20,6 @@ desktop.ini
 
 # Config locale anteprima (contiene percorsi temporanei)
 .claude/launch.json
+
+# Statistiche esportate dal gioco (dati personali delle partite)
+polvere-di-luna-statistiche-*.json
