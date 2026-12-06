@@ -64,3 +64,6 @@ il mezzo si cambia con le frecce sinistra/destra della croce.
   (Android: pulsante "Installa"; iPhone: Condividi > Aggiungi alla schermata Home) per
   giocare a schermo intero. "Crea partita online" nella schermata iniziale apre subito
   una stanza co-op.
+- Stanze co-op permanenti: nella schermata iniziale "Gioca da solo" o "Nuova stanza". Il codice
+  della stanza non cambia mai; chiunque lo abbia può riaprirla o entrarci, e ognuno ne tiene una
+  copia. Nelle stanze i prezzi sono doppi ma ogni acquisto vale per entrambi.

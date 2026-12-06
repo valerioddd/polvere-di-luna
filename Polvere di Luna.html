@@ -378,11 +378,11 @@ body.touch .btn.small{min-height:38px}
     <div id="loading">Preparazione della superficie…</div>
     <div id="startBox" hidden>
       <label for="nameIn" class="lbl">Con che nome giochi?</label>
-      <div class="nameRow"><input id="nameIn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Il tuo nome"><button class="btn" id="btnPlay">Gioca</button><button class="btn ghost" id="btnHostStart" style="color:#fdf6e9">🤝 Crea partita online</button></div>
+      <div class="nameRow"><input id="nameIn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Il tuo nome"><button class="btn" id="btnPlay">Gioca da solo</button><button class="btn ghost" id="btnHostStart" style="color:#fdf6e9">🤝 Nuova stanza</button></div>
       <div id="installBox" class="note" style="color:#e4dccb;margin-top:10px" hidden></div>
       <div class="err" id="nameErr"></div>
       <div class="accList" id="accList"></div>
-      <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice della stanza di un amico? 🤝</label>
+      <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice di una stanza? 🤝 (il codice non cambia mai)</label>
         <div class="nameRow"><input id="codeIn" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ES. K7QM2X" style="text-transform:uppercase;font:700 20px 'Nunito',sans-serif;padding:8px 14px;border-radius:14px;border:3px solid #2b2d42;background:#fff8ea;color:#2b2d42;width:min(220px,60vw);box-shadow:0 4px 0 #2b2d42"><button class="btn" id="btnJoin">Entra nella stanza</button></div>
         <div class="err" id="joinErr"></div></div>
     </div>
@@ -535,7 +535,7 @@ let S=newState();
 const L=id=>id==='lancio'&&has(4)?5:0; // il Lanciacapsule arriva dal Museo (gittata 150 m)
 const U=id=>S.u[id]||0;
 const LV=id=>S.lv[id]||0;
-const disc=()=>has(10)?.8:1;
+const disc=()=>(has(10)?.8:1)*(S.room?2:1); // nelle stanze a 2 giocatori i prezzi sono doppi
 const matCost=m=>Math.round(m.base*Math.pow(m.g,L(m.id))*disc());
 const unitCost=id=>{const d=UNITS[id];let p=d.price;if(d.grow){const n=id==='teresa'?S.teresas.length:id==='camion'?S.trucks.length:((S.drones&&S.drones[id])||0);p*=Math.pow(d.grow,n);}return Math.round(p*disc());};
 const plantCost=id=>Math.round(PL[id].cost(LV(id))*disc());
@@ -819,18 +819,23 @@ function guestState(ns){
   if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();
 }
 function guestInit(m){
-  if(started)return;NET.wasGuest=true;$('#joinErr').textContent='';
-  startGame('🤝 '+(m.host||'Amico'),{s:JSON.parse(m.s),g:m.g});
+  if(started)return;$('#joinErr').textContent='';
+  startGame(roomAcc(NET.code),{s:JSON.parse(m.s),g:m.g});S.room={code:NET.code};
   S.stats=null;S.inv=0;S.invVal=0;S.auto=false;S.equip='spazzolino';S.hideTools=[];equipVisual();
   P.p=baseDir(3,6);P.v=[0,0,0];P.f=headTo(P.p,POLE);NET.friendName=m.host||'';
-  toast('🤝 Sei nella Luna di '+(m.host||'un amico')+'. Soldi, edifici e macchine sono in comune.',true);renderNet();
+  toast('🤝 Sei nella stanza '+NET.code+' con '+(m.host||'un amico')+'. Soldi, edifici e macchine sono in comune.',true);renderNet();save();
 }
 // ---- ricezione ----
 function netRecv(m){
   if(!m||!m.t)return;NET.lastRx=Date.now();
   if(m.t==='bye'){netLost();return;}
   switch(m.t){
-    case 'hello':NET.friendName=m.n||'Amico';toast('🤝 '+NET.friendName+' è entrato nella tua Luna!',true);sfx('region');renderNet();statLog('coop','ospite entrato');stat('coop.sessioni');break;
+    case 'hello':if(NET.role!=='host')break;NET.friendName=m.n||'Amico';
+      if((m.time||0)>S.time+10){toast('🤝 '+NET.friendName+' ha una versione più avanzata della stanza: la carico…',true);netSend({t:'sendSave'});break;}
+      sendInit(NET.conn);toast('🤝 '+NET.friendName+' è entrato nella stanza!',true);sfx('region');renderNet();statLog('coop','ospite entrato');stat('coop.sessioni');break;
+    case 'sendSave':if(NET.role==='guest'){const sv=loadSave(roomAcc(NET.code));if(sv)netSend({t:'save',s:JSON.stringify(sv.s),g:sv.g});}break;
+    case 'save':if(NET.role==='host'){try{localStorage.setItem(SAVE_PRE+account,JSON.stringify({s:JSON.parse(m.s),g:m.g}));}catch(_){}NET.noSave=true;netSend({t:'reload'});setTimeout(reloadRoom,600);}break;
+    case 'reload':if(NET.role==='guest'){NET.noSave=true;setTimeout(reloadRoom,2500);}break;
     case 'full':$('#joinErr').textContent='La stanza è già piena (massimo 2 giocatori).';break;
     case 'init':guestInit(m);break;
     case 'st':if(NET.role==='guest'&&started)guestState(JSON.parse(m.s));break;
@@ -858,48 +863,65 @@ setInterval(()=>{if(NET.conn&&NET.conn.open&&(++pingN%2===0))netSend({t:'ping'})
   if(!started||!NET.conn||!(NET.role==='host'||NET.role==='guest'))return;if(!NET.conn.open&&NET.role==='host')return;
   if(Date.now()-(NET.lastRx||0)>NET_TIMEOUT){const c=NET.conn;netLost();try{c.close();}catch(_){}}},1000);
 function netLost(){
-  if(NET.role==='host'){if(!NET.conn)return;toast('🤝 '+(NET.friendName||'Il tuo amico')+' ha lasciato la partita.',true);statLog('coop','ospite uscito');const c=NET.conn;NET.conn=null;try{c.close();}catch(_){}if(NET.friend){scene.remove(NET.friend.g);NET.friend=null;}renderNet();}
+  if(NET.role==='host'){if(!NET.conn)return;toast('🤝 '+(NET.friendName||'Il tuo amico')+' ha lasciato la stanza. Puoi continuare: quando rientra giocate di nuovo insieme.',true);statLog('coop','ospite uscito');
+    const c=NET.conn;NET.conn=null;try{c.close();}catch(_){}if(NET.friend){scene.remove(NET.friend.g);NET.friend=null;}renderNet();}
   else if(NET.role==='guest'){if(!started){$('#joinErr').textContent='Connessione persa.';NET.role=null;return;}
-    NET.role='lost';toast('🤝 Connessione con l’host persa. Torno alla schermata iniziale fra poco.',true);setTimeout(()=>{location.href=location.pathname;},5000);}
+    save();NET.role='lost';NET.noSave=true;toast('🤝 Connessione con '+(NET.friendName||'l’amico')+' persa: riapro la stanza…',true);setTimeout(reloadRoom,2500);}
 }
-// ---- creare o entrare in una stanza ----
-async function netHost(){
-  if(NET.role)return;NET.role='opening';renderNet();
-  try{await loadPeer();}catch(e){NET.role=null;renderNet(e.message);return;}
-  const code=genCode(),peer=new Peer('pdl-'+code);NET.peer=peer;
-  peer.on('open',()=>{NET.role='host';NET.code=code;renderNet();toast('🤝 Stanza creata! Codice '+code+': mandalo al tuo amico.',true);statLog('coop','stanza creata');});
+const reloadRoom=()=>{location.href=location.pathname+'?stanza='+NET.code+'&auto=1';};
+// ---- stanze permanenti: il codice non cambia mai; chi arriva per primo apre la stanza, chi arriva dopo entra ----
+const roomAcc=c=>'🤝 '+c;
+const isRoomAcc=n=>typeof n==='string'&&n.startsWith('🤝 ');
+const normCode=c=>String(c||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+function getNick(){const v=($('#nameIn').value||'').trim();if(v&&!isRoomAcc(v))return v;try{return localStorage.getItem('pdl2-nick')||'Astronauta';}catch(e){return 'Astronauta';}}
+function setNick(n){try{localStorage.setItem('pdl2-nick',n);}catch(e){}}
+let roomWait=null;
+async function enterRoom(code,create){
+  code=normCode(code);const err=$('#joinErr');if(code.length!==6){err.textContent='Il codice ha 6 caratteri.';return;}
+  if(started||(NET.role&&NET.role!=='waiting'))return;clearTimeout(roomWait);
+  NET.myName=getNick();setNick(NET.myName);NET.code=code;NET.role='opening';err.textContent='Entro nella stanza '+code+'…';
+  try{await loadPeer();}catch(e){NET.role=null;err.textContent=e.message;return;}
+  const peer=new Peer('pdl-'+code);NET.peer=peer;
+  peer.on('open',()=>{
+    const acc=roomAcc(code),sv=loadSave(acc);
+    if(!sv&&!create){try{peer.destroy();}catch(_){}NET.peer=null;NET.role='waiting';roomEmpty(code);return;}
+    NET.role='host';hostListen(peer);startGame(acc);S.room={code};renderNet();save();err.textContent='';
+    toast('🤝 Sei nella stanza '+code+'. Quando entra il tuo amico giocate insieme; intanto puoi giocare.',true);statLog('coop','stanza aperta');});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){try{peer.destroy();}catch(_){}NET.peer=null;NET.role=null;joinRoom(code);return;}
+    if(NET.role==='opening'){NET.role=null;err.textContent='Errore di rete: '+(e.type||e.message);}else renderNet('Errore di rete: '+(e.type||e.message));});
+  peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});
+}
+function roomEmpty(code){
+  $('#joinErr').innerHTML='Nella stanza '+code+' non c’è nessuno e su questo dispositivo non c’è ancora la sua partita. Aspetto che entri il tuo amico… <button class="btn small" id="btnRoomStart">Inizia tu la stanza</button> <button class="btn small ghost" id="btnRoomCancel">Annulla</button>';
+  roomWait=setTimeout(()=>{if(!started&&NET.role==='waiting')enterRoom(code);},5000);
+}
+function hostListen(peer){
   peer.on('connection',c=>{
     if(NET.conn&&NET.conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),800);});return;}
-    NET.conn=c;netWire(c);
-    c.on('open',()=>{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];c.send({t:'init',s:JSON.stringify(stateForNet()),g:b64enc(q),host:account});NET.lvSig='';});
-  });
-  peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();NET.role=null;netHost();return;}if(NET.role==='opening'){NET.role=null;}renderNet('Errore di rete: '+(e.type||e.message));});
+    NET.conn=c;netWire(c);});
 }
-async function netJoin(code){
-  code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');const err=$('#joinErr');
-  if(code.length!==6){err.textContent='Il codice ha 6 caratteri.';return;}
-  if(NET.role)return;NET.role='joining';err.textContent='Mi collego alla stanza '+code+'…';NET.myName=($('#nameIn').value||'').trim()||'Ospite';
-  try{await loadPeer();}catch(e){NET.role=null;err.textContent=e.message;return;}
-  const peer=new Peer();NET.peer=peer;
-  const to=setTimeout(()=>{if(!started){err.textContent='Nessuna risposta: controlla il codice e che il tuo amico abbia la stanza aperta.';try{peer.destroy();}catch(_){}NET.role=null;}},20000);
-  peer.on('open',()=>{const c=peer.connect('pdl-'+code,{reliable:true});NET.conn=c;NET.code=code;netWire(c);c.on('open',()=>{NET.role='guest';c.send({t:'hello',n:NET.myName});});});
-  peer.on('error',e=>{clearTimeout(to);NET.role=null;err.textContent=e.type==='peer-unavailable'?'Stanza non trovata: controlla il codice.':'Errore di rete: '+(e.type||e.message);});
+function sendInit(c){const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];c.send({t:'init',s:JSON.stringify(stateForNet()),g:b64enc(q),host:NET.myName});NET.lvSig='';}
+function joinRoom(code){
+  const err=$('#joinErr');NET.role='joining';const peer=new Peer();NET.peer=peer;const local=loadSave(roomAcc(code));
+  const to=setTimeout(()=>{if(!started&&NET.role==='joining'){try{peer.destroy();}catch(_){}NET.role=null;enterRoom(code);}},15000);
+  peer.on('open',()=>{const c=peer.connect('pdl-'+code,{reliable:true});NET.conn=c;netWire(c);
+    c.on('open',()=>{clearTimeout(to);NET.role='guest';c.send({t:'hello',n:NET.myName,time:local&&local.s?(local.s.time||0):0});});});
+  peer.on('error',e=>{clearTimeout(to);if(started)return;NET.role=null;if(e.type==='peer-unavailable'){enterRoom(code);return;}err.textContent='Errore di rete: '+(e.type||e.message);});
 }
-function netClose(){netBye();try{if(NET.conn)NET.conn.close();if(NET.peer)NET.peer.destroy();}catch(_){}if(NET.friend){scene.remove(NET.friend.g);}
-  Object.assign(NET,{role:null,peer:null,conn:null,code:null,friend:null,friendName:'',mach:null});renderNet();}
-function copyLink(){const l=roomLink(NET.code);if(navigator.share&&isTouch){navigator.share({title:'Polvere di Luna',text:'Vieni a pulire la Luna con me! Codice '+NET.code,url:l}).catch(()=>{});return;}
+function newRoom(){const n=getNick();if(!($('#nameIn').value||'').trim()&&!localStorage.getItem('pdl2-nick')){$('#nameErr').textContent='Scrivi prima il tuo nome.';return;}enterRoom(genCode(),true);}
+function copyLink(){const code=(S.room&&S.room.code)||NET.code;const l=roomLink(code);if(navigator.share&&isTouch){navigator.share({title:'Polvere di Luna',text:'Vieni a pulire la Luna con me! Codice '+code,url:l}).catch(()=>{});return;}
   (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copiato: '+l)).catch(()=>toast('Link della stanza: '+l,true));}
 function renderNet(msg){
   const b=$('#netBox');if(!b)return;let h='';
-  if(!NET.role)h=`<p class="note">Crea una stanza e manda il codice a un amico: entrerà nella tua Luna e giocherete insieme, con soldi, edifici, macchine e polvere in comune. Serve internet. ${msg?'<br><b>'+esc(msg)+'</b>':''}</p><div class="tp"><button class="btn" id="netHostBtn">🤝 Crea una stanza</button></div>`;
-  else if(NET.role==='opening')h='<p class="note">Preparo la stanza…</p>';
-  else if(NET.role==='host')h=`<p class="note">${NET.conn&&NET.conn.open?'Stai giocando con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':'In attesa del tuo amico. Codice della stanza:'}</p><div class="netCode num">${NET.code}</div><p class="note">Oppure mandagli questo link: ${esc(roomLink(NET.code))}</p><div class="tp"><button class="btn" id="netCopyBtn">📋 Copia o condividi il link</button><button class="btn ghost" id="netCloseBtn">Chiudi la stanza</button></div>`;
-  else if(NET.role==='guest')h=`<p class="note">Stai giocando nella Luna di <b>${esc(NET.friendName||'un amico')}</b> (stanza ${NET.code}). I progressi restano nel suo salvataggio.</p><div class="tp"><button class="btn ghost" id="netLeaveBtn">Esci e torna alle tue partite</button></div>`;
+  if(!S.room)h='<p class="note">Questa è una partita singola. Per giocare con un amico torna alla schermata iniziale e crea una <b>🤝 Nuova stanza</b>: è una partita co-op con un codice che non cambia mai.</p>';
+  else{const c=S.room.code||NET.code,with2=NET.conn&&NET.conn.open;
+    h=`<p class="note">${NET.role==='guest'?'Sei nella stanza con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':with2?'Stai giocando con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':'Sei nella stanza: quando il tuo amico entra con il codice, giocate insieme.'} I prezzi delle stanze sono doppi, ma ogni acquisto vale per entrambi. ${msg?'<br><b>'+esc(msg)+'</b>':''}</p><div class="netCode num">${c}</div><p class="note">Link della stanza: ${esc(roomLink(c))}</p><div class="tp"><button class="btn" id="netCopyBtn">📋 Copia o condividi il link</button><button class="btn ghost" id="netLeaveBtn">Esci dalla stanza</button></div>`;}
   b.innerHTML=h;
-  const tag=$('#netTag');if(tag){tag.hidden=!(NET.role==='host'||NET.role==='guest');tag.textContent=NET.role==='guest'?'🤝 Nella Luna di '+(NET.friendName||'un amico'):NET.conn&&NET.conn.open?'🤝 Co-op con '+(NET.friendName||'un amico'):'🤝 Stanza '+NET.code+': in attesa';}
+  const tag=$('#netTag');if(tag){tag.hidden=!S.room||!started;tag.textContent=NET.conn&&NET.conn.open?'🤝 '+(S.room&&S.room.code)+' con '+(NET.friendName||'un amico'):'🤝 Stanza '+(S.room&&S.room.code)+': in attesa';}
 }
-document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='netHostBtn')netHost();else if(id==='netCopyBtn')copyLink();else if(id==='netCloseBtn')netClose();else if(id==='netLeaveBtn'){netBye();netClose();location.href=location.pathname;}});
+document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='netCopyBtn')copyLink();else if(id==='netLeaveBtn'){save();NET.noSave=true;netBye();location.href=location.pathname;}
+  else if(id==='btnRoomStart'){clearTimeout(roomWait);const c=NET.code;NET.role=null;enterRoom(c,true);}else if(id==='btnRoomCancel'){clearTimeout(roomWait);NET.role=null;$('#joinErr').textContent='';}});
 
 // ================= statistiche di gioco =================
 // tutto resta nel salvataggio locale; dal Menu si può esportare un file JSON da analizzare
@@ -1638,7 +1660,7 @@ function oskKey(k){const inp=osk.inp,code=inp.id==='codeIn';
   if(k==='⌫')inp.value=inp.value.slice(0,-1);else if(k==='␣'){if(!code)inp.value+=' ';}else if(k==='OK'){oskDone();return;}
   else if(inp.value.length<(+inp.maxLength||24)){const low=!code&&inp.value.length>0&&inp.value.slice(-1)!==' ';inp.value+=low?k.toLowerCase():k;}
   oskRender();}
-function oskDone(){const inp=osk.inp;osk=null;oskRender();if(inp.id==='nameIn')playFromInput();else if(inp.id==='codeIn')netJoin(inp.value);}
+function oskDone(){const inp=osk.inp;osk=null;oskRender();if(inp.id==='nameIn')playFromInput();else if(inp.id==='codeIn')enterRoom(inp.value);}
 function pollGamepad(dt){
   gp=pickPad();
   if(!gp){gpPrev=[];return;}
@@ -2117,7 +2139,7 @@ function b64enc(u8){let s='';const CH=0x8000;for(let i=0;i<u8.length;i+=CH)s+=St
 function b64dec(str){const s=atob(str);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 let realT0=Date.now();
 function save(){
-  if(NET.role==='guest'||NET.wasGuest)return; // l'ospite gioca nella Luna dell'host: niente salvataggi locali, nemmeno dopo l'uscita
+  if(NET.noSave)return; // durante il passaggio a una versione più recente della stanza non si sovrascrive nulla
   if(started&&S.stats){const now=Date.now();S.stats.secondiReali+=Math.round((now-realT0)/1000);realT0=now;}
   if(!started||!account)return;
   try{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];
@@ -2247,15 +2269,15 @@ function boot(){
   const accs=accounts();
   $('#accList').innerHTML=accs.map(a=>`<button class="acc" data-acc="${esc(a.name)}"><b>${esc(a.name)}</b>Luna pulita ${fmtPct(a.pct||0)}, ${fmtM(a.money||0)}</button>`).join('');
   $('#nameIn').value=accs.length?'':'Astronauta';
-  if(auto){startGame(auto);return;}
+  if(auto){if(isRoomAcc(auto))enterRoom(auto.slice(2));else startGame(auto);return;}
+  {const q=new URLSearchParams(location.search);if(q.get('stanza')&&q.get('auto')==='1'){history.replaceState(null,'',location.pathname+'?stanza='+q.get('stanza'));enterRoom(q.get('stanza'));return;}}
   setTimeout(()=>{(accs.length?$('#accList .acc'):$('#nameIn')).focus();},0);
 }
-$('#accList').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(b)startGame(b.dataset.acc);});
-function playFromInput(){const n=$('#nameIn').value.trim();if(!n){$('#nameErr').textContent='Scrivi un nome per la partita.';return;}if(n.length>24){$('#nameErr').textContent='Al massimo 24 caratteri.';return;}startGame(n);}
+$('#accList').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;goFull();if(isRoomAcc(b.dataset.acc))enterRoom(b.dataset.acc.slice(2));else startGame(b.dataset.acc);});
+function playFromInput(){const n=$('#nameIn').value.trim();if(isRoomAcc(n)){$('#nameErr').textContent='Questo nome è riservato alle stanze.';return;}if(n)setNick(n);if(!n){$('#nameErr').textContent='Scrivi un nome per la partita.';return;}if(n.length>24){$('#nameErr').textContent='Al massimo 24 caratteri.';return;}startGame(n);}
 $('#btnPlay').addEventListener('click',playFromInput);
-$('#btnJoin').addEventListener('click',()=>{goFull();netJoin($('#codeIn').value);});
-$('#btnHostStart').addEventListener('click',()=>{const n=$('#nameIn').value.trim()||(accounts()[0]&&accounts()[0].name)||'';if(!n){$('#nameErr').textContent='Scrivi prima il tuo nome, poi crea la partita online.';return;}
-  $('#nameIn').value=n;playFromInput();if(started){netHost();openHelp();}});
+$('#btnJoin').addEventListener('click',()=>{goFull();enterRoom($('#codeIn').value);});
+$('#btnHostStart').addEventListener('click',()=>{goFull();newRoom();});
 // installazione come app: su Android un pulsante, su iPhone le istruzioni (così si gioca a schermo intero)
 let installEvt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall();});
@@ -2267,8 +2289,8 @@ function renderInstall(){const b=$('#installBox');if(!b)return;const ios=/iPhone
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='btnInstall'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;renderInstall();});}});
 renderInstall();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin($('#codeIn').value);e.stopPropagation();});
-{const q=new URLSearchParams(location.search).get('stanza');if(q){$('#codeIn').value=q.toUpperCase();}}
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')enterRoom($('#codeIn').value);e.stopPropagation();});
+{const q=new URLSearchParams(location.search);if(q.get('stanza')){$('#codeIn').value=q.get('stanza').toUpperCase();}}
 $('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')playFromInput();e.stopPropagation();});
 function isStandalone(){return !!((window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone);}
 function goFull(){if(!isTouch||isStandalone())return;const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;
