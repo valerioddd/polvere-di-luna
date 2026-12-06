@@ -23,3 +23,6 @@ desktop.ini
 
 # Statistiche esportate dal gioco (dati personali delle partite)
 polvere-di-luna-statistiche-*.json
+
+# Cartella generata dal build di Netlify
+dist/

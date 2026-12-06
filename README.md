@@ -1,0 +1,55 @@
+# Polvere di Luna
+
+Gioco 3D nel browser: pulisci una Luna intera, un esagono alla volta. Si parte con uno spazzolino e si arriva a droni, T.E.R.E.S.A., autocisterne e a un impianto che trasforma la polvere in diamanti. Si gioca da solo o in co-op con un amico.
+
+- **File principale:** `Polvere di Luna.html`. Il gioco sta tutto in questo file, con three.js r128 in `lib/`.
+- **Avvio in locale:** doppio clic su `Gioca (Mac).command` o `Gioca (Windows).bat`, oppure apri direttamente il file HTML.
+- **Comandi:** tastiera, mouse, controller e touch. L'elenco completo è nel Menu del gioco (tasto `H`).
+
+## ⚠️ Regola di sviluppo: dopo ogni modifica si ricontrolla tutto il bilanciamento
+
+Ogni modifica, anche piccola, può cambiare il ritmo del gioco. **Dopo ogni modifica va riesaminato da capo il bilanciamento**, prima del commit:
+
+1. **Denaro.** Quanto si guadagna al minuto in ogni fase (inizio, Mari, Tycho, Oceano, Polo Sud), da vendite, impianto, esagoni, regioni, ordini e tempeste. Confrontalo con il valore totale della Luna.
+2. **Costi e crescita.** Prezzi di attrezzi, mezzi, robot, droni, T.E.R.E.S.A., autocisterne e impianto, e i loro moltiplicatori di crescita. Il prossimo acquisto utile deve essere raggiungibile in pochi minuti, mai in decine.
+3. **Potenziamenti.** I reperti del Museo devono dare un salto che si sente subito. Va controllato anche quando si sbloccano (soglie dei siti di scavo e mezzi richiesti).
+4. **Velocità di progresso.** Tempo per sbloccare ogni zona (percentuale della zona precedente e produzione dell'impianto), comparsa degli ordini di Houston (3%) e dei siti di scavo (5%), durata complessiva della partita.
+5. **Energia.** Il campo solare deve coprire l'impianto, e le batterie la notte lunare.
+6. **Co-op.** In due si pulisce più in fretta: le soglie devono reggere anche così.
+
+Per verificare usa le statistiche (Menu → 📊 Esporta statistiche) e una partita di prova. Nel messaggio di commit scrivi cosa hai controllato.
+
+## Pubblicazione su Netlify (si aggiorna a ogni commit)
+
+Il file `netlify.toml` dice già a Netlify cosa fare:
+- copia il gioco in `dist/`, con il file principale rinominato `index.html`, insieme a `lib/`;
+- fa ricontrollare sempre la pagina ai browser, così ogni nuova versione arriva subito.
+
+**Da fare una volta sola**, perché richiede il tuo account:
+1. Vai su [app.netlify.com](https://app.netlify.com) e registrati con **"Sign up with GitHub"**, usando l'account personale `valerioddd`.
+2. Scegli **Add new site → Import an existing project → GitHub**. Autorizza Netlify: anche solo per questo repository va bene.
+3. Scegli il repository `valerioddd/polvere-di-luna`. Netlify legge da solo `netlify.toml`, quindi non serve cambiare niente. Premi **Deploy**.
+4. Facoltativo: in **Site configuration → Change site name** scegli un indirizzo, per esempio `polvere-di-luna.netlify.app`.
+
+Da quel momento **ogni push sul ramo `main` pubblica in automatico la nuova versione**. Il repository può restare privato: Netlify lo legge grazie all'autorizzazione GitHub. Il sito pubblicato invece è visibile a chiunque abbia il link.
+
+## Co-op online (2 giocatori)
+
+- **Come si gioca in due:**
+  1. Chi ospita apre il Menu → **🤝 Crea una stanza** e manda il codice di 6 lettere, oppure il link `…/?stanza=CODICE`.
+  2. L'amico apre il link, oppure scrive il codice nella schermata iniziale, e preme **Entra nella stanza**.
+  3. Giocate nella stessa Luna: polvere, soldi, edifici, mezzi acquistati, robot, droni, T.E.R.E.S.A., impianto, ordini, tempeste e Museo sono in comune. Vi vedete muovere e pulire. Ognuno ha il proprio contenitore e il proprio mezzo.
+- **Salvataggio:** i progressi restano nel salvataggio di chi ha creato la stanza.
+- **Tecnologia:** i due browser si collegano direttamente fra loro con WebRTC, tramite [PeerJS](https://peerjs.com/). Il servizio gratuito di PeerJS mette in contatto i due giocatori e, sulle reti difficili, fa passare i dati da un server di inoltro. Non c'è nessun server nostro e nessun costo. Serve una pagina in HTTPS (Netlify lo è) e una connessione a internet.
+- **Ruoli:** chi ospita tiene lo stato ufficiale della partita (soldi, acquisti, macchine, impianto, ordini, tempeste). La polvere si sincronizza cella per cella in entrambe le direzioni.
+
+## Statistiche
+
+Il gioco registra nel salvataggio cosa viene comprato, il tempo e i kg puliti per ogni mezzo, i guadagni per fonte, gli ordini, le tempeste, il dispositivo usato e altro. Dal Menu → **📊 Esporta statistiche** si scarica un file JSON con tutte le partite del browser.
+
+I file esportati (`polvere-di-luna-statistiche-*.json`) sono esclusi da Git: contengono dati personali delle partite.
+
+## Regole del repository
+
+- Gli archivi `.zip` non si committano mai (vedi `.gitignore`).
+- `dist/` è generata da Netlify e non va committata.

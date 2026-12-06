@@ -46,8 +46,20 @@ input{-webkit-user-select:text;user-select:text}
 #rate{font-size:13px;color:var(--ink-2);margin-top:2px;font-weight:700}
 #streak{font:800 14px "Baloo 2",sans-serif;color:var(--warn);margin-top:2px}
 #streak[hidden]{display:none}
+#osk{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);z-index:50;background:var(--panel);color:var(--ink);border:3px solid var(--shadow);border-radius:20px;box-shadow:0 6px 0 var(--shadow);padding:12px;width:min(560px,96vw)}
+#osk[hidden]{display:none}
+#osk .oskT{font:800 24px 'Baloo 2',sans-serif;min-height:1.3em;margin-bottom:8px;padding:2px 10px;background:var(--well);border-radius:10px}
+#osk .oskT i{font-style:normal;color:var(--clean)}
+#osk .oskG{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+#osk .oskG span{display:flex;align-items:center;justify-content:center;height:38px;border-radius:9px;background:var(--well);font:800 17px 'Baloo 2',sans-serif}
+#osk .oskG span.w{grid-column:span 2}
+#osk .oskG span.on{background:var(--gold);color:var(--on-gold);outline:3px solid var(--shadow)}
+#osk .oskH{font-size:12px;color:var(--ink-2);margin-top:8px;text-align:center;font-weight:700}
 #ordBox{position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:120px;width:270px;padding:8px 12px;font-size:12px;font-weight:700}
 #ordBox[hidden]{display:none}
+#netTag{border-color:#ff9b80;box-shadow:0 3px 0 #ff9b80}
+#netTag[hidden]{display:none}
+.netCode{font:800 34px/1 'Baloo 2',sans-serif;letter-spacing:4px;margin:6px 0}
 #ordBox .ordH{font:800 13px "Baloo 2",sans-serif;margin-bottom:2px}
 #ordBox .ord{margin-top:6px;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:baseline}
 #ordBox .ord span{line-height:1.25}
@@ -161,6 +173,7 @@ body.touch .no-touch{display:none!important}
 .tb .ic{font-size:22px;line-height:1}
 .tb.down,.tb:active{transform:translateY(3px);box-shadow:0 1px 0 #2b2d42}
 .tb.on{background:#35d0ba;color:#08302a}
+.tb.locked{opacity:.55}
 .tb[hidden]{display:none}
 #tClean{right:calc(env(safe-area-inset-right,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:104px;height:104px;background:#ffc93c;font-size:17px}
 #tClean .ic{font-size:30px}
@@ -253,6 +266,7 @@ body.touch .btn.small{min-height:38px}
     <div class="chip small" id="regionTag"></div>
     <div class="chip small" id="moonTag"></div>
     <div class="chip small" id="powerTag"></div>
+    <div class="chip small" id="netTag" hidden></div>
   </div>
   <div id="loadBox" class="chip">
     <div class="row"><span id="toolName"></span><span id="loadTxt" class="num"></span></div>
@@ -314,12 +328,14 @@ body.touch .btn.small{min-height:38px}
     <h4>Partite</h4>
     <p class="note" id="accInfo"></p>
     <div class="accRow" id="accOthers"></div>
+    <h4>Gioca con un amico 🤝</h4>
+    <div id="netBox"></div>
     <h4>Comandi</h4>
     <dl class="only-touch">
       <dt>Pollice sinistro</dt><dd>Trascina nella metà sinistra dello schermo per muoverti (la levetta compare dove appoggi il dito)</dd>
       <dt>Pollice destro</dt><dd>Trascina nella metà destra per ruotare la visuale; due dita per lo zoom</dd>
       <dt>🧹 Pulisci</dt><dd>Tieni premuto per pulire; mentre lo tieni puoi far scorrere il dito per girare la visuale</dd>
-      <dt>♻️ Auto</dt><dd>Pulizia automatica sì/no: così hai il pollice destro libero per la visuale</dd>
+      <dt>♻️ Auto</dt><dd>Pulizia automatica sì/no (si sblocca al Museo): così hai il pollice destro libero per la visuale</dd>
       <dt>🛰️ Stazione</dt><dd>Compare quando sei vicino alla stazione</dd>
       <dt>🚀 Lancia</dt><dd>Spedisce il carico in capsula (serve il Lanciacapsule)</dd>
       <dt>🗺️ 🏗️ ☰</dt><dd>Mappa e teletrasporto, strutture, menu</dd>
@@ -327,24 +343,25 @@ body.touch .btn.small{min-height:38px}
     <dl class="no-touch">
       <dt><kbd>W A S D</kbd> o levetta sinistra</dt><dd>Muoviti (la Luna è rotonda: puoi farci il giro)</dd>
       <dt>Trascina il mouse o levetta destra</dt><dd>Ruota la visuale</dd>
-      <dt>Rotellina, <kbd>+</kbd> <kbd>−</kbd> o croce ↑ ↓</dt><dd>Zoom avanti e indietro (anche <kbd>L2</kbd> allontana); <kbd>R3</kbd> ripristina la visuale</dd>
+      <dt>Rotellina, <kbd>+</kbd> <kbd>−</kbd> o croce <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Zoom avanti e indietro (anche <kbd>L2</kbd> allontana); <kbd>R3</kbd> ripristina la visuale</dd>
+      <dt>Nome e codice stanza</dt><dd>Con il controller seleziona il campo e premi <kbd>✕</kbd>: compare una tastiera a schermo (<kbd>□</kbd> cancella, <kbd>Start</kbd> conferma)</dd>
       <dt>Nei menu: croce o levetta sinistra</dt><dd>Scorri tutte le voci, anche quelle che non puoi ancora comprare; levetta destra scorre la pagina, <kbd>✕</kbd> conferma, <kbd>◯</kbd> chiude</dd>
       <dt><kbd>Spazio</kbd> o <kbd>R2</kbd></dt><dd>Pulisci tenendo premuto</dd>
-      <dt><kbd>F</kbd> o <kbd>R1</kbd></dt><dd>Pulizia automatica sì/no</dd>
+      <dt><kbd>F</kbd> o <kbd>R1</kbd></dt><dd>Pulizia automatica sì/no (si sblocca con il Sismometro di Apollo 11 per il Museo)</dd>
       <dt><kbd>E</kbd> o <kbd>✕</kbd></dt><dd>Apri la stazione (vicino al deposito)</dd>
       <dt><kbd>Q</kbd> o <kbd>□</kbd></dt><dd>Lancia il carico in capsula (Lanciacapsule dal Museo)</dd>
       <dt><kbd>B</kbd> o <kbd>L1</kbd></dt><dd>Strutture: piazza, ritira o smonta ricevitori, robot e droni spazzini</dd>
       <dt><kbd>M</kbd> o <kbd>△</kbd></dt><dd>Mappa e teletrasporto</dd>
-      <dt><kbd>V</kbd> o <kbd>Select</kbd></dt><dd>Cambia mezzo tra quelli adatti alla zona in cui sei</dd>
+      <dt><kbd>V</kbd>, croce <kbd>←</kbd> <kbd>→</kbd> o <kbd>Select</kbd></dt><dd>Cambia mezzo tra quelli adatti alla zona in cui sei</dd>
       <dt><kbd>H</kbd> o <kbd>Options</kbd></dt><dd>Questo menu</dd>
     </dl>
     <p class="note">Il carico si scarica da solo nell’anello del deposito, vicino a un ricevitore o accanto a un’autocisterna. Ogni esagono pulito al 99% paga un bonus; le regioni intere ne pagano uno più grande. 🔥 <b>Serie:</b> se completi esagoni uno dopo l’altro (entro 60 secondi) il bonus cresce del 10% a ogni esagono, fino al doppio.</p>
     <p class="note"><b>Zone.</b> La Luna è divisa in quattro zone: Mari centrali 🌊, Altopiani di Tycho 🧲 (polvere magnetica), Oceano delle Tempeste 🍯 (appiccicosa) e Bacino del Polo Sud ❄️ (ghiacciata, si scivola). Ogni zona si sblocca pulendo la precedente e producendo materiali con l’impianto, e si pulisce solo con i suoi mezzi: per cambiare mezzo al volo premi <kbd>V</kbd>. Le zone bloccate appaiono grigie, con un bordo rosso.</p>
     <p class="note"><b>Veicoli.</b> Ogni zona ha due mezzi allo stesso prezzo: ⚡ veloce e stretto, oppure ↔️ largo e lento (che rallenta su pendii e bordi dei crateri).</p>
     <p class="note"><b>Droni.</b> Il robot aspirapolvere (da terra) è lento ma pulisce a fondo e ha un serbatoio grande; il drone spazzino vola veloce su un raggio ampio ma pulisce più leggero. Il drone corriere ti svuota il contenitore e porta il carico a destinazione; il drone di rifinitura finisce da solo gli esagoni vicini quasi completati.</p>
-    <p class="note"><b>Ordini da Houston 📡.</b> Nella prima scheda della stazione trovi tre ordini (consegne, esagoni in una regione, serie, sfide a tempo, produzione dell’impianto…). Avanzano da soli mentre giochi e pagano bene; alcuni danno anche vendite ×1,5 per 3 minuti. Un ordine che non ti piace si può cambiare ogni 90 secondi.</p>
+    <p class="note"><b>Ordini da Houston 📡.</b> Quando la Luna è pulita al 3%, Houston comincia a mandarti ordini: nella prima scheda della stazione ne trovi fino a tre (consegne, esagoni in una regione, serie, sfide a tempo, produzione dell’impianto…). Avanzano da soli mentre giochi e pagano bene; alcuni danno anche vendite ×1,5 per 3 minuti. Un ordine che non ti piace si può cambiare ogni 90 secondi.</p>
     <p class="note"><b>Tempeste di meteoriti ☄️.</b> Ogni tanto una tempesta sporca di nuovo qualche esagono già pulito: ripuliscilo entro il tempo indicato per un premio.</p>
-    <p class="note"><b>Museo e potenziamenti 🏛️.</b> I potenziamenti arrivano dal Museo. Dodici reperti di sonde storiche sono sepolti nei siti di scavo ⛏️ (puntini viola sulla mappa): raggiungi il sito con il mezzo richiesto e tieni premuto Pulisci per 10 secondi. Ogni reperto sblocca un potenziamento forte: vendite, velocità, larghezza, contenitore, Lanciacapsule, teletrasporto libero, energia, impianto, macchine, bonus, sconti, premi.</p>
+    <p class="note"><b>Museo e potenziamenti 🏛️.</b> I potenziamenti arrivano dal Museo, compresa la pulizia automatica. Tredici reperti di sonde storiche sono sepolti nei siti di scavo ⛏️ (puntini viola sulla mappa), che compaiono quando la Luna è pulita al 5%: raggiungi il sito con il mezzo richiesto e tieni premuto Pulisci per 10 secondi. Ogni reperto sblocca un potenziamento forte: vendite, velocità, larghezza, contenitore, Lanciacapsule, teletrasporto libero, energia, impianto, macchine, bonus, sconti, premi.</p>
     <div class="tp"><button class="btn ghost" id="stormBtn">Tempeste: attive</button><button class="btn ghost" id="statsBtn">📊 Esporta statistiche</button><button class="btn ghost" id="resetBtn">Ricomincia questa partita</button><button class="btn" id="helpClose">Torna a pulire</button></div>
   </div>
 </div>
@@ -359,6 +376,9 @@ body.touch .btn.small{min-height:38px}
       <div class="nameRow"><input id="nameIn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Il tuo nome"><button class="btn" id="btnPlay">Gioca</button></div>
       <div class="err" id="nameErr"></div>
       <div class="accList" id="accList"></div>
+      <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice della stanza di un amico? 🤝</label>
+        <div class="nameRow"><input id="codeIn" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ES. K7QM2X" style="text-transform:uppercase;font:700 20px 'Nunito',sans-serif;padding:8px 14px;border-radius:14px;border:3px solid #2b2d42;background:#fff8ea;color:#2b2d42;width:min(220px,60vw);box-shadow:0 4px 0 #2b2d42"><button class="btn" id="btnJoin">Entra nella stanza</button></div>
+        <div class="err" id="joinErr"></div></div>
     </div>
     <div class="keys no-touch"><kbd>W A S D</kbd> muoviti, <kbd>Spazio</kbd> pulisci, <kbd>E</kbd> stazione, <kbd>H</kbd> menu. Il controller funziona.</div>
     <div class="keys only-touch">Pollice sinistro per muoverti, destro per la visuale, 🧹 per pulire. Meglio in orizzontale e a schermo intero.</div>
@@ -504,7 +524,7 @@ const MACH=['compressore','pressa','forno','incudine'];
 // ================= stato e account =================
 const ACC_KEY='pdl2-accounts', SAVE_PRE='pdl2-save:', AUTO_KEY='pdl2-autostart';
 let account='';
-function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,zones:[true,false,false,false],prod:{},orders:null,ordCool:[0,0,0],ordReroll:0,boost:null,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
+function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,zones:[true,false,false,false],prod:{},ordersOn:false,digOn:false,orders:null,ordCool:[0,0,0],ordReroll:0,boost:null,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
 let S=newState();
 const L=id=>id==='lancio'&&has(4)?5:0; // il Lanciacapsule arriva dal Museo (gittata 150 m)
 const U=id=>S.u[id]||0;
@@ -570,14 +590,16 @@ const DEBRIS=[
   {n:'Ruota di Yutu',y:2013,c:2,d:'Il rover cinese della missione Chang’e 3.'},
   {n:'Targa di Beresheet',y:2019,c:3,d:'Lander israeliano costruito da un’organizzazione privata: un guasto durante la discesa lo fece schiantare.'},
   {n:'Frammento di Vikram',y:2019,c:3,d:'Il lander indiano di Chandrayaan-2 perse il contatto poco prima di toccare il suolo.'},
-  {n:'Gamba di Hakuto-R',y:2023,c:3,d:'Il lander privato giapponese: un errore nella stima dell’altitudine causò lo schianto.'}
+  {n:'Gamba di Hakuto-R',y:2023,c:3,d:'Il lander privato giapponese: un errore nella stima dell’altitudine causò lo schianto.'},
+  {n:'Sismometro di Apollo 11',y:1969,c:0,d:'Il primo sismometro lasciato sulla Luna dagli astronauti, proprio nel Mare della Tranquillità.'}
 ];
-const DEBRIS_REG=[0,1,2,3,1,2,4,6,5,4,5,6];
+const DEBRIS_REG=[0,1,2,3,1,2,4,6,5,4,5,6,0];
 const DIG_TIME=10;
-const DIG_VEH=['mano','monopattino','rullo','moto','trattore','trattore','buggymag','gatto','hover','livmag','mietitrebbia','slitta'];
+const DIG_VEH=['mano','monopattino','rullo','moto','trattore','trattore','buggymag','gatto','hover','livmag','mietitrebbia','slitta','mano'];
 const UPG=['💰 Vendite ×1,3','👟 Velocità di movimento ×1,3','🧹 Larghezza di pulizia ×1,3','🎒 Contenitore ×1,6','🚀 Lanciacapsule (tasto Q): spedisci il carico fino a 150 m',
   '🗺️ Teletrasporto libero: clicca un punto qualsiasi della mappa','☀️ Energia solare ×2','🏭 Macchine dell’impianto ×1,5','🤖 Robot, droni, T.E.R.E.S.A. e autocisterne ×1,4',
-  '🏆 Bonus di esagoni e regioni ×1,5','🏷️ Sconto del 20% su tutti gli acquisti','📡 Premi di ordini e tempeste ×1,5'];
+  '🏆 Bonus di esagoni e regioni ×1,5','🏷️ Sconto del 20% su tutti gli acquisti','📡 Premi di ordini e tempeste ×1,5','🔁 Pulizia automatica: si attiva e disattiva con F, R1 o ♻️, senza tenere premuto'];
+const AUTO_K=12;
 const digVehName=k=>DIG_VEH[k]==='mano'?'un attrezzo a mano (spazzolino o scopa)':TOOL[DIG_VEH[k]].name;
 const digOk=k=>DIG_VEH[k]==='mano'?!tool().veh:S.equip===DIG_VEH[k];
 const COLLS=[
@@ -684,7 +706,7 @@ function cleanArea(c,r,rate,dt,maxKg,lim,limR){
   const sc=Math.min(1,maxKg/(pot*KG_UNIT));
   for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0||listD[k]<0)continue;const q=listD[k]/R;
     let amt=Math.min(v,rate*specMul[regionOf[i]]*dt*(1-q*q*q*q))*sc,nv=v-amt;if(nv<.03){amt=v;nv=0;}
-    dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);
+    dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);if(NET.role)netMark(i);
     const g=regionOf[i],h=hexOf[i],kg=amt*KG_UNIT;CLR.kg+=kg;CLR.val+=kg*REG[g].mult;
     hexRemain[h]-=amt;regRemain[g]-=amt;totalRemain-=amt;touched.add(h);}
   dirtyTex=true; return CLR;
@@ -699,6 +721,165 @@ function completeHex(h){
   if(S.storm&&stormSet.has(h)){toast('Esagono della tempesta ripulito.');} else {const sm=streakHit(h),bonus=hexInitVal[h]*PRICE*.5*bountyMult()*sm; earn(bonus,false,'esagoni'); toast('Esagono completato: +'+fmtM(bonus)+(sm>1?'  🔥 Serie ×'+nf1.format(sm):''));} sfx('hex'); vib(25);
   for(let r=0;r<7;r++){if(!S.regDone.includes(r)&&regInit[r]>0&&regRemain[r]<=regInit[r]*.01){S.regDone.push(r);const rb=regInitVal[r]*PRICE*1.0*bountyMult();stat('regioni.completate');statLog('regione',REG[r].name);earn(rb,false,'regioni');toast(REG[r].name+' completato! Bonus regionale +'+fmtM(rb),true);sfx('region');vib([40,60,40,60,80]);}}
 }
+
+// ================= co-op online: 2 giocatori nella stessa Luna (PeerJS, WebRTC) =================
+// L'host tiene lo stato ufficiale (soldi, edifici, macchine, impianto, ordini, tempeste) e lo manda all'ospite.
+// La polvere si sincronizza cella per cella in entrambe le direzioni; ognuno ha il suo contenitore e il suo mezzo.
+const NET={role:null,peer:null,conn:null,code:null,friend:null,friendName:'',dirty:[],dirtyF:null,raise:[],cellT:0,poseT:0,stT:0,mT:0,wantEquip:null,mach:null,lvSig:''};
+const PEER_URL='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+function loadPeer(){return new Promise((ok,ko)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src=PEER_URL;sc.onload=()=>ok();sc.onerror=()=>ko(new Error('Non riesco a caricare il modulo di rete: serve una connessione a internet.'));document.head.appendChild(sc);});}
+const genCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c;};
+const roomLink=c=>location.origin+location.pathname+'?stanza='+c;
+function netSend(m){if(NET.conn&&NET.conn.open){try{NET.conn.send(m);}catch(e){}}}
+function netMark(i){if(!NET.dirtyF)NET.dirtyF=new Uint8Array(NC);if(!NET.dirtyF[i]){NET.dirtyF[i]=1;NET.dirty.push(i);}}
+function packCells(list){const n=list.length,idx=new Uint32Array(n),v=new Uint8Array(n);for(let k=0;k<n;k++){const i=list[k];idx[k]=i;v[k]=Math.round(dust[i]/UMAX*255);}return{ib:idx.buffer,vb:v.buffer};}
+const asBuf=x=>x instanceof ArrayBuffer?x:x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength);
+function applyCells(m,raise){
+  const I=new Uint32Array(asBuf(m.ib)),V=new Uint8Array(asBuf(m.vb)),grown=new Set();
+  for(let k=0;k<I.length;k++){const i=I[k];if(!(dust0[i]>0))continue;let nv=V[k]/255*UMAX;if(nv<.03)nv=0;const ov=dust[i];
+    if(raise?nv<=ov:nv>=ov)continue;const d=nv-ov,h=hexOf[i];dust[i]=nv;tex[i*2]=V[k];hexRemain[h]+=d;regRemain[regionOf[i]]+=d;totalRemain+=d;if(d<0)touched.add(h);else grown.add(h);}
+  for(const h of grown)if(hexDone[h]&&hexInit[h]>=.5&&hexRemain[h]>hexInit[h]*.01+1e-6){hexDone[h]=0;hexDoneCount--;const n=gatherNear(hexV(h),12);for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]===h)tex[i*2+1]=alphaOf(i);}}
+  dirtyTex=true;
+}
+function stateForNet(){const o=Object.assign({},S);delete o.stats;return o;}
+function netTick(dt){
+  if(!NET.conn||!NET.conn.open||!started)return;
+  NET.cellT+=dt;if(NET.cellT>.15){NET.cellT=0;
+    if(NET.dirty.length){netSend(Object.assign({t:'cells'},packCells(NET.dirty)));for(const i of NET.dirty)NET.dirtyF[i]=0;NET.dirty.length=0;}
+    if(NET.raise.length){netSend(Object.assign({t:'raise'},packCells(NET.raise)));NET.raise.length=0;}}
+  NET.poseT+=dt;if(NET.poseT>.1){NET.poseT=0;netSend({t:'pose',p:P.p,f:P.f,e:S.equip,c:P.cleaning?1:0,n:NET.role==='host'?account:NET.myName});}
+  if(NET.role==='host'){
+    NET.stT+=dt;if(NET.stT>1){NET.stT=0;netSend({t:'st',s:JSON.stringify(stateForNet())});}
+    NET.mT+=dt;if(NET.mT>.16){NET.mT=0;netSend({t:'m',T:teresaRT.map(T=>[T.p,T.f]),K:truckRT.map(K=>[K.p,K.f]),D:docksRT.map(R=>[R.p,R.f,R.alt||.02]),R:droneRT.map(D=>[D.p,D.f,D.alt])});}}
+}
+// ---- avatar dell'amico ----
+function makeAvatar(name){
+  const g=new THREE.Group(),suit=toon(0xff9b80);
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.38,20,14),suit);body.scale.set(1,1.12,.95);body.position.y=1.0;
+  const legs=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.75,12),suit);legs.position.y=.42;
+  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.36,22,16),mats.white);helmet.position.y=1.62;
+  const visor=new THREE.Mesh(new THREE.SphereGeometry(.37,22,16,Math.PI/2-.7,1.4,.7,1.05),toon(0x6cb4ff,{emissive:0x0a2040}));visor.position.y=1.62;
+  const pack=new THREE.Mesh(new THREE.BoxGeometry(.56,.6,.3),mats.white);pack.position.set(0,1.1,-.38);
+  const astro=new THREE.Group();astro.add(body,legs,helmet,visor,pack);outline(astro,.035);g.add(astro);
+  const veh=new THREE.Group();g.add(veh);const lb=makeLabel(name||'Amico',.7);lb.position.y=2.7;g.add(lb);scene.add(g);
+  return{g,astro,veh,lb,equip:null,p:null,f:[0,0,1],tp:null,tf:null,c:0};
+}
+function avatarEquip(A,id){
+  while(A.veh.children.length)A.veh.remove(A.veh.children[0]);const t=TOOL[id]||TOOLS[0];A.equip=id;A.astro.position.set(0,0,0);
+  if(t.veh){const w=Math.max(1.1,Math.min(2.6,t.r*1.2)),b=new THREE.Mesh(new THREE.BoxGeometry(w,.7,2),toon(t.col));b.position.set(0,.6,.1);
+    const rl=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,t.r*2,12),toon(0x5a4a3e));rl.rotation.z=Math.PI/2;rl.position.set(0,.24,t.front||1.5);A.veh.add(b,rl);A.astro.position.set(0,.55,-.3);}
+  else{const st=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.1,6),toon(t.col));st.position.set(0,.6,.55);st.rotation.x=.9;
+    const hd=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.2,t.r*1.9),.1,.16),toon(t.col));hd.position.set(0,.1,.6+t.r*.45);A.veh.add(st,hd);}
+  outline(A.veh,.03);
+}
+function netPose(m){
+  if(!started)return;if(!NET.friend){NET.friend=makeAvatar(m.n);NET.friendName=m.n||NET.friendName;}
+  const A=NET.friend;A.tp=m.p;A.tf=m.f;A.c=m.c;if(!A.p)A.p=m.p.slice();if(A.equip!==m.e)avatarEquip(A,m.e);
+}
+function netRenderFriend(dt){
+  const A=NET.friend;if(!A||!A.p||!A.tp)return;slerp(A.p,A.tp,Math.min(1,dt*10),A.p);nrm(A.p);
+  A.f=nrm(tang([A.f[0]+(A.tf[0]-A.f[0])*Math.min(1,dt*10),A.f[1]+(A.tf[1]-A.f[1])*Math.min(1,dt*10),A.f[2]+(A.tf[2]-A.f[2])*Math.min(1,dt*10)],A.p));
+  place(A.g,A.p,A.f);if(A.c&&Math.random()<.3){const t=TOOL[A.equip]||TOOLS[0],off=t.veh?(t.front||1.5):.9;spawnDust(nrm([A.p[0]+A.f[0]*off/RAD,A.p[1]+A.f[1]*off/RAD,A.p[2]+A.f[2]*off/RAD]),1);}
+}
+// ---- l'ospite mostra le macchine dell'host ----
+function netGuestMachines(dt){
+  const M=NET.mach;if(!M)return;const k=Math.min(1,dt*8);
+  const mv=(o,tg)=>{if(!tg)return;slerp(o.p,tg[0],k,o.p);nrm(o.p);o.f=tg[1];};
+  teresaRT.forEach((T,i)=>{mv(T,M.T[i]);place(T.mesh,T.p,T.f);});
+  truckRT.forEach((K,i)=>{mv(K,M.K[i]);place(K.mesh,K.p,K.f);});
+  docksRT.forEach((R,i)=>{const tg=M.D[i];mv(R,tg);if(tg)R.alt=tg[2];place(R.bot,R.p,R.f,R.alt||.02);R.rotors.forEach(r=>r.rotation.y+=dt*40);});
+  droneRT.forEach((D,i)=>{const tg=M.R[i];mv(D,tg);if(tg)D.alt=tg[2];place(D.mesh,D.p,D.f,D.alt);D.rotors.forEach(r=>r.rotation.y+=dt*45);});
+}
+// ---- l'ospite riceve lo stato dall'host ----
+function guestRebuildStructs(){
+  recvRT.forEach(r=>{scene.remove(r.mesh);const ci=colliders.indexOf(r.col);if(ci>=0)colliders.splice(ci,1);});recvRT.length=0;
+  docksRT.forEach(r=>{scene.remove(r.pad);scene.remove(r.bot);});docksRT.length=0;
+  S.recv.forEach(r=>makeRecvRT(r));S.docks.forEach(d=>makeDockRT(d));rebuildBelts();
+}
+function guestState(ns){
+  const keep={p:S.p,inv:S.inv,invVal:S.invVal,equip:S.equip,auto:S.auto,stats:null},old=S;S=Object.assign(ns,keep);
+  if(NET.wantEquip&&S.owned.includes(NET.wantEquip)){S.equip=NET.wantEquip;NET.wantEquip=null;}
+  if(!S.owned.includes(S.equip))S.equip='spazzolino';
+  if(old.equip!==S.equip||JSON.stringify(old.debris)!==JSON.stringify(S.debris))equipVisual();
+  if(JSON.stringify([old.recv,old.docks])!==JSON.stringify([S.recv,S.docks]))guestRebuildStructs();
+  if(old.teresas.length!==S.teresas.length){teresaRT.forEach(T=>scene.remove(T.mesh));teresaRT.length=0;S.teresas.forEach((d,k)=>makeTeresaRT(d,k));}
+  if(old.trucks.length!==S.trucks.length){truckRT.forEach(K=>scene.remove(K.mesh));truckRT.length=0;S.trucks.forEach((t,k)=>makeTruckRT(t,k));}
+  if(JSON.stringify(old.drones||{})!==JSON.stringify(S.drones||{})){droneRT.forEach(D=>scene.remove(D.mesh));droneRT.length=0;['dronecargo','dronerif'].forEach(id=>{for(let k=0;k<((S.drones||{})[id]||0);k++)makeDroneRT(id,k);});}
+  const sig=JSON.stringify([S.lv,S.u]);if(sig!==NET.lvSig){NET.lvSig=sig;syncBase();}
+  syncSpec();stormSet=new Set(S.storm?S.storm.hexes:[]);if(S.storm)placeStormMark();else stormMark.visible=false;
+  if(!has(AUTO_K))S.auto=false;$('#autoTag').hidden=!S.auto;
+  if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();
+}
+function guestInit(m){
+  if(started)return;$('#joinErr').textContent='';
+  startGame('🤝 '+(m.host||'Amico'),{s:JSON.parse(m.s),g:m.g});
+  S.stats=null;S.inv=0;S.invVal=0;S.auto=false;S.equip='spazzolino';equipVisual();
+  P.p=baseDir(3,6);P.v=[0,0,0];P.f=headTo(P.p,POLE);NET.friendName=m.host||'';
+  toast('🤝 Sei nella Luna di '+(m.host||'un amico')+'. Soldi, edifici e macchine sono in comune.',true);renderNet();
+}
+// ---- ricezione ----
+function netRecv(m){
+  if(!m||!m.t)return;
+  switch(m.t){
+    case 'hello':NET.friendName=m.n||'Amico';toast('🤝 '+NET.friendName+' è entrato nella tua Luna!',true);sfx('region');renderNet();statLog('coop','ospite entrato');stat('coop.sessioni');break;
+    case 'full':$('#joinErr').textContent='La stanza è già piena (massimo 2 giocatori).';break;
+    case 'init':guestInit(m);break;
+    case 'st':if(NET.role==='guest'&&started)guestState(JSON.parse(m.s));break;
+    case 'cells':if(started)applyCells(m,false);break;
+    case 'raise':if(started)applyCells(m,true);break;
+    case 'pose':netPose(m);break;
+    case 'm':NET.mach=m;break;
+    case 'toast':if(NET.role==='guest')toast(m.m,true);break;
+    case 'buy':if(NET.role==='host'){shopAction(m.key,true);renderShop();}break;
+    case 'place':if(NET.role==='host'){placeAction(m.key,m.p,m.f);renderPlace();}break;
+    case 'deliver':if(NET.role==='host'&&m.kg>0){toSilo(m.kg,m.val);sfx('sell');}break;
+    case 'dig':if(NET.role==='host'){const D=debrisRT[m.k];if(D&&!S.debris.includes(m.k))collectDebris(D);}break;
+  }
+}
+function netWire(c){c.on('data',netRecv);c.on('close',netLost);c.on('error',netLost);}
+function netLost(){
+  if(NET.role==='host'){if(NET.conn){toast('🤝 '+(NET.friendName||'Il tuo amico')+' ha lasciato la partita.',true);}NET.conn=null;if(NET.friend){scene.remove(NET.friend.g);NET.friend=null;}renderNet();}
+  else if(NET.role==='guest'){if(!started){$('#joinErr').textContent='Connessione persa.';NET.role=null;return;}
+    NET.role='lost';toast('🤝 Connessione con l’host persa. Torno alla schermata iniziale fra poco.',true);setTimeout(()=>{location.href=location.pathname;},5000);}
+}
+// ---- creare o entrare in una stanza ----
+async function netHost(){
+  if(NET.role)return;NET.role='opening';renderNet();
+  try{await loadPeer();}catch(e){NET.role=null;renderNet(e.message);return;}
+  const code=genCode(),peer=new Peer('pdl-'+code);NET.peer=peer;
+  peer.on('open',()=>{NET.role='host';NET.code=code;renderNet();toast('🤝 Stanza creata! Codice '+code+': mandalo al tuo amico.',true);statLog('coop','stanza creata');});
+  peer.on('connection',c=>{
+    if(NET.conn&&NET.conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),800);});return;}
+    NET.conn=c;netWire(c);
+    c.on('open',()=>{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];c.send({t:'init',s:JSON.stringify(stateForNet()),g:b64enc(q),host:account});NET.lvSig='';});
+  });
+  peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();NET.role=null;netHost();return;}if(NET.role==='opening'){NET.role=null;}renderNet('Errore di rete: '+(e.type||e.message));});
+}
+async function netJoin(code){
+  code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');const err=$('#joinErr');
+  if(code.length!==6){err.textContent='Il codice ha 6 caratteri.';return;}
+  if(NET.role)return;NET.role='joining';err.textContent='Mi collego alla stanza '+code+'…';NET.myName=($('#nameIn').value||'').trim()||'Ospite';
+  try{await loadPeer();}catch(e){NET.role=null;err.textContent=e.message;return;}
+  const peer=new Peer();NET.peer=peer;
+  const to=setTimeout(()=>{if(!started){err.textContent='Nessuna risposta: controlla il codice e che il tuo amico abbia la stanza aperta.';try{peer.destroy();}catch(_){}NET.role=null;}},20000);
+  peer.on('open',()=>{const c=peer.connect('pdl-'+code,{reliable:true});NET.conn=c;NET.code=code;netWire(c);c.on('open',()=>{NET.role='guest';c.send({t:'hello',n:NET.myName});});});
+  peer.on('error',e=>{clearTimeout(to);NET.role=null;err.textContent=e.type==='peer-unavailable'?'Stanza non trovata: controlla il codice.':'Errore di rete: '+(e.type||e.message);});
+}
+function netClose(){try{if(NET.conn)NET.conn.close();if(NET.peer)NET.peer.destroy();}catch(_){}if(NET.friend){scene.remove(NET.friend.g);}
+  Object.assign(NET,{role:null,peer:null,conn:null,code:null,friend:null,friendName:'',mach:null});renderNet();}
+function copyLink(){const l=roomLink(NET.code);if(navigator.share&&isTouch){navigator.share({title:'Polvere di Luna',text:'Vieni a pulire la Luna con me! Codice '+NET.code,url:l}).catch(()=>{});return;}
+  (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copiato: '+l)).catch(()=>toast('Link della stanza: '+l,true));}
+function renderNet(msg){
+  const b=$('#netBox');if(!b)return;let h='';
+  if(!NET.role)h=`<p class="note">Crea una stanza e manda il codice a un amico: entrerà nella tua Luna e giocherete insieme, con soldi, edifici, macchine e polvere in comune. Serve internet. ${msg?'<br><b>'+esc(msg)+'</b>':''}</p><div class="tp"><button class="btn" id="netHostBtn">🤝 Crea una stanza</button></div>`;
+  else if(NET.role==='opening')h='<p class="note">Preparo la stanza…</p>';
+  else if(NET.role==='host')h=`<p class="note">${NET.conn&&NET.conn.open?'Stai giocando con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':'In attesa del tuo amico. Codice della stanza:'}</p><div class="netCode num">${NET.code}</div><p class="note">Oppure mandagli questo link: ${esc(roomLink(NET.code))}</p><div class="tp"><button class="btn" id="netCopyBtn">📋 Copia o condividi il link</button><button class="btn ghost" id="netCloseBtn">Chiudi la stanza</button></div>`;
+  else if(NET.role==='guest')h=`<p class="note">Stai giocando nella Luna di <b>${esc(NET.friendName||'un amico')}</b> (stanza ${NET.code}). I progressi restano nel suo salvataggio.</p><div class="tp"><button class="btn ghost" id="netLeaveBtn">Esci e torna alle tue partite</button></div>`;
+  b.innerHTML=h;
+  const tag=$('#netTag');if(tag){tag.hidden=!(NET.role==='host'||NET.role==='guest');tag.textContent=NET.role==='guest'?'🤝 Nella Luna di '+(NET.friendName||'un amico'):NET.conn&&NET.conn.open?'🤝 Co-op con '+(NET.friendName||'un amico'):'🤝 Stanza '+NET.code+': in attesa';}
+}
+document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='netHostBtn')netHost();else if(id==='netCopyBtn')copyLink();else if(id==='netCloseBtn')netClose();else if(id==='netLeaveBtn'){netClose();location.href=location.pathname;}});
 
 // ================= statistiche di gioco =================
 // tutto resta nel salvataggio locale; dal Menu si può esportare un file JSON da analizzare
@@ -735,6 +916,8 @@ function updateStreak(dt){if(streakT>0){streakT-=dt;if(streakT<=0){streakT=0;if(
 
 // ================= ordini da Houston =================
 // tre ordini alla volta, avanzano da soli mentre giochi; premio in denaro e a volte un bonus temporaneo sulle vendite
+const ORD_UNLOCK=.03,DIG_UNLOCK=.05; // ordini al 3% di Luna pulita, primi siti di scavo al 5%
+const lunaPct=()=>totalInit>0?1-totalRemain/totalInit:0;
 const ORD_COOL=300; // un nuovo ordine arriva 5 minuti dopo che il precedente è stato completato o è scaduto
 const rnd=n=>Math.floor(Math.random()*n),pickOne=a=>a[rnd(a.length)];
 const niceNum=x=>{if(x<10)return Math.max(1,Math.round(x*2)/2);const e=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.round(x/e)*e;};
@@ -747,7 +930,7 @@ const ORD_T=[
   {id:'hexstyle',w:2,ok:()=>ownStyles().length>0,make:()=>{const st=pickOne(ownStyles()),g=3+rnd(3);return{goal:g,style:st,txt:'Completa '+g+' esagoni guidando un mezzo '+(st==='fast'?'veloce ⚡':'largo ↔️'),k:1.5};}},
   {id:'tier',w:2,ok:()=>LV('compressore')>0,make:()=>{const n=MACH.filter(id=>LV(id)).length,tier=1+rnd(n),g=niceNum(Math.max(5,PL[MACH[tier-1]].rate(LV(MACH[tier-1]))*150));return{goal:g,tier,txt:'Produci '+fmtKg(g)+' di '+TIERS[tier].n.toLowerCase(),k:1.3+tier*.3};}},
   {id:'storm',w:1,ok:()=>stormEligible()&&!S.storm,make:()=>({goal:1,txt:'Respingi una tempesta di meteoriti',k:2.2})},
-  {id:'debris',w:1,ok:()=>debrisRT.some(D=>!S.debris.includes(D.k)&&zoneOpen(ZONE_OF[regionAt(D.d)])),make:()=>({goal:1,txt:'Recupera un reperto per il Museo',k:2.2})},
+  {id:'debris',w:1,ok:()=>debrisRT.some(D=>siteOpen(D)),make:()=>({goal:1,txt:'Recupera un reperto per il Museo',k:2.2})},
   {id:'streak',w:2,ok:()=>S.earned>40,make:()=>{const g=3+rnd(3);return{goal:g,txt:'Fai una serie di '+g+' esagoni di fila',k:1.6};}},
   {id:'rush',w:2,ok:()=>S.earned>40,make:()=>{const g=3+rnd(3),tl=90+g*60;return{goal:g,tl,txt:'Completa '+g+' esagoni entro '+fmtTime(tl),k:2};}},
   {id:'capsule',w:1,ok:()=>L('lancio')>0&&(recvRT.length>0||truckRT.length>0),make:()=>({goal:3,txt:'Spedisci 3 capsule con il Lanciacapsule',k:1.2})}
@@ -761,7 +944,7 @@ function genOrder(skip){
 function ordTypes(ex){return (S.orders||[]).filter((o,i)=>o&&i!==ex).map(o=>o.type);}
 function initOrders(){if(!Array.isArray(S.orders)||S.orders.length!==3){S.orders=[null,null,null];S.ordCool=[0,0,0];}for(let i=0;i<3;i++)if(!S.orders[i]&&!(S.ordCool[i]>0))S.orders[i]=genOrder(ordTypes(i));}
 function orderEvent(kind,amt,info){
-  if(!started||!Array.isArray(S.orders))return;
+  if(!started||NET.role==='guest'||!S.ordersOn||!Array.isArray(S.orders))return;
   S.orders.forEach((o,i)=>{if(!o)return;let hit=false;
     if(kind==='kg'&&o.type==='kg'){o.prog+=amt;hit=true;}
     else if(kind==='tier'&&o.type==='tier'&&info===o.tier){o.prog+=amt;hit=true;}
@@ -780,6 +963,9 @@ function orderValid(o){if(o.type==='hexreg'){let n=0;for(let h=0;h<NH;h++)if(!he
   if(o.type==='debris')return debrisRT.some(D=>D.g.visible)||S.debris.length<DEBRIS.length&&o.prog<o.goal;if(o.type==='storm')return !S.noStorm;return true;}
 let ordT=0;
 function updateOrders(dt,ui){
+  if(!S.ordersOn){if(lunaPct()<ORD_UNLOCK)return;
+    S.ordersOn=true;S.orders=[null,null,null];S.ordCool=[0,150,300];statLog('ordini','sbloccati');
+    toast('📡 Houston ti ha notato! Da ora riceverai ordini con premi: li trovi nella prima scheda della stazione.',true);sfx('region');}
   if(!Array.isArray(S.orders))initOrders();
   if(S.ordReroll>0)S.ordReroll-=dt;
   if(S.boost&&S.boost.t>0&&!ui){S.boost.t-=dt;if(S.boost.t<=0){S.boost=null;toast('📈 Il bonus sulle vendite è finito.');}}
@@ -790,7 +976,7 @@ function updateOrders(dt,ui){
 }
 const ordProg=o=>(o.type==='kg'||o.type==='tier')?fmtKg(Math.min(o.prog,o.goal))+' / '+fmtKg(o.goal):Math.floor(Math.min(o.prog,o.goal))+' / '+o.goal;
 function updateOrdersHUD(){
-  const b=$('#ordBox');if(!Array.isArray(S.orders)){b.hidden=true;return;}b.hidden=false;
+  const b=$('#ordBox');if(!S.ordersOn||!Array.isArray(S.orders)){b.hidden=true;return;}b.hidden=false;
   const r=$('#topL').getBoundingClientRect();b.style.top=Math.round(r.bottom+12)+'px';
   let h='<div class="ordH">📡 Ordini da Houston</div>';
   S.orders.forEach((o,i)=>{if(!o){h+='<div class="ord wait">In arrivo fra '+Math.max(0,Math.ceil(S.ordCool[i]))+' s…</div>';return;}
@@ -801,8 +987,8 @@ function updateOrdersHUD(){
 
 // ================= denaro e impianto =================
 let incomeWin=0,incomeRate=0,gainAcc=0,gainT=0;
-function earn(v,quiet,src){if(!(v>0))return;S.money+=v;S.earned+=v;incomeWin+=v;if(!quiet){gainAcc+=v;gainT=0;}stat('guadagni.'+(src||'altro'),v);}
-function toSilo(kg,val){if(kg>0){S.silo.kg+=kg;S.silo.val+=val;orderEvent('kg',kg);}}
+function earn(v,quiet,src){if(!(v>0)||NET.role==='guest')return;S.money+=v;S.earned+=v;incomeWin+=v;if(!quiet){gainAcc+=v;gainT=0;}stat('guadagni.'+(src||'altro'),v);}
+function toSilo(kg,val){if(kg>0){if(NET.role==='guest'){netSend({t:'deliver',kg,val});return;}S.silo.kg+=kg;S.silo.val+=val;orderEvent('kg',kg);}}
 let plantInfo={gen:0,need:0,frac:0,out:[0,0,0,0,0]};
 let sunDir=[0,1,0], baseSunI=1, localSunI=1;
 function updatePlant(dt){
@@ -986,7 +1172,7 @@ const plantMesh={},plantCol={}; let garageMesh=null;
 // sotto le strutture della base non c'è polvere (non si potrebbe raggiungere)
 const NODUST=Object.entries({hab:5,term:.8,garage:3.8,solare:5.8,batteria:3.6,silo:2.2,compressore:2.3,pressa:2.3,forno:2.3,incudine:2.3,museo:3.6}).map(([k,r])=>({d:baseDir(SLOT[k][0],SLOT[k][1]),r:r+.6})).concat(PATH_TO.flatMap(k=>pathPts(k).map(([x,z])=>({d:baseDir(x,z),r:.85}))));
 // toglie la polvere sotto una struttura piazzata sul campo (senza ricavo)
-function clearUnder(d,r){const n=gatherNear(d,r);for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0)continue;dust[i]=0;tex[i*2]=0;hexRemain[hexOf[i]]-=v;regRemain[regionOf[i]]-=v;totalRemain-=v;touched.add(hexOf[i]);}dirtyTex=true;}
+function clearUnder(d,r){const n=gatherNear(d,r);for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0)continue;dust[i]=0;tex[i*2]=0;if(NET.role)netMark(i);hexRemain[hexOf[i]]-=v;regRemain[regionOf[i]]-=v;totalRemain-=v;touched.add(hexOf[i]);}dirtyTex=true;}
 function addCol(tx,tz,r){const d=baseDir(tx,tz);colliders.push({d,r});if(started)clearUnder(d,r+1.2);}
 function placeBase(obj,key,lift){const [tx,tz]=SLOT[key];const d=baseDir(tx,tz);place(obj,d,headTo(d,POLE),lift);scene.add(obj);return obj;}
 function buildBase(){
@@ -1417,6 +1603,16 @@ function pickPad(){const pads=navigator.getGamepads?navigator.getGamepads():[];l
   for(const p of pads){if(!p||!p.connected||!p.buttons||p.buttons.length<4)continue;
     if(!best||(p.mapping==='standard')>(best.mapping==='standard')||((p.mapping==='standard')===(best.mapping==='standard')&&p.timestamp>best.timestamp))best=p;}
   return best;}
+// tastiera a schermo: con il controller si scrivono nome e codice stanza
+const OSK_KEYS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').concat(['-','.','␣','⌫','OK']);let osk=null;
+function oskOpen(inp){osk={inp,idx:0};oskRender();}
+function oskRender(){let el=$('#osk');if(!el){el=document.createElement('div');el.id='osk';document.body.appendChild(el);}el.hidden=!osk;if(!osk)return;
+  el.innerHTML='<div class="oskT">'+esc(osk.inp.value||'')+'<i>▏</i></div><div class="oskG">'+OSK_KEYS.map((k,i)=>'<span class="'+(i===osk.idx?'on':'')+(k.length>1?' w':'')+'">'+k+'</span>').join('')+'</div><div class="oskH">✕ scrivi · ◯ chiudi · Start conferma</div>';}
+function oskKey(k){const inp=osk.inp,code=inp.id==='codeIn';
+  if(k==='⌫')inp.value=inp.value.slice(0,-1);else if(k==='␣'){if(!code)inp.value+=' ';}else if(k==='OK'){oskDone();return;}
+  else if(inp.value.length<(+inp.maxLength||24)){const low=!code&&inp.value.length>0&&inp.value.slice(-1)!==' ';inp.value+=low?k.toLowerCase():k;}
+  oskRender();}
+function oskDone(){const inp=osk.inp;osk=null;oskRender();if(inp.id==='nameIn')playFromInput();else if(inp.id==='codeIn')netJoin(inp.value);}
 function pollGamepad(dt){
   gp=pickPad();
   if(!gp){gpPrev=[];return;}
@@ -1429,8 +1625,10 @@ function pollGamepad(dt){
   const dx=btn(15)||ax>.55||hatX>0?1:btn(14)||ax<-.55||hatX<0?-1:0;
   if(gp.buttons.some(b=>b.pressed)||Math.abs(ax)>.55||Math.abs(ay)>.55){document.body.classList.add('gpnav');lastInput='controller';}
   const open=openPanel();
-  if(!started){const bs=[...document.querySelectorAll('#startBox button')];if(bs.length&&!$('#startBox').hidden){const i=bs.indexOf(document.activeElement);const v=navRep(navYs,dy||dx,dt,.35,.14);
-      if(v>0)bs[(i+1)%bs.length].focus();if(v<0)bs[(i-1+bs.length)%bs.length].focus();if(pr(0)){if(i>=0)bs[i].click();else bs[0].focus();}}}
+  if(osk){const h=navRep(navXs,dx,dt,.35,.12),v=navRep(navYs,dy,dt,.35,.14);if(h)osk.idx=clamp(osk.idx+h,0,OSK_KEYS.length-1);if(v)osk.idx=clamp(osk.idx+v*10,0,OSK_KEYS.length-1);if(h||v)oskRender();
+    if(pr(0))oskKey(OSK_KEYS[osk.idx]);if(pr(2))oskKey('⌫');if(pr(9))oskDone();if(pr(1)){osk=null;oskRender();}gpPrev=gp.buttons.map(b=>b.pressed);return;}
+  if(!started){const bs=[...document.querySelectorAll('#startBox input, #startBox button')];if(bs.length&&!$('#startBox').hidden){const i=bs.indexOf(document.activeElement);const v=navRep(navYs,dy||dx,dt,.35,.14);
+      if(v>0)bs[(i+1)%bs.length].focus();if(v<0)bs[(i-1+bs.length)%bs.length].focus();if(pr(0)){if(i<0)bs[0].focus();else if(bs[i].tagName==='INPUT')oskOpen(bs[i]);else bs[i].click();}}}
   else if(!$('#win').hidden){if(pr(0)||pr(1))$('#winClose').click();}
   else if(open){
     if(pr(1)){closeAll();gpPrev=gp.buttons.map(b=>b.pressed);return;}
@@ -1442,7 +1640,7 @@ function pollGamepad(dt){
     if((open==='map'&&pr(3))||(open==='help'&&pr(9))||(open==='place'&&pr(4)))closeAll();
   } else {
     navYs.d=dy;navXs.d=dx;
-    if(pr(0))interact();if(pr(2))playerLaunch();if(pr(3))openMap();if(pr(4))openPlace();if(pr(5))toggleAuto();if(pr(9))openHelp();if(pr(8))switchVehicle();
+    if(pr(0))interact();if(pr(2))playerLaunch();if(pr(3))openMap();if(pr(4))openPlace();if(pr(5))toggleAuto();if(pr(9))openHelp();if(pr(8)||pr(15))switchVehicle(1);if(pr(14))switchVehicle(-1);
     // zoom: croce su/giù (o L2/R1 non usati: L2 = zoom indietro), R3 ripristina la visuale
     if(btn(12)||hatY<0)zoom=clamp(zoom*(1-dt*1.3),.45,3);
     if(btn(13)||hatY>0||(gp.buttons[6]&&gp.buttons[6].value>.25))zoom=clamp(zoom*(1+dt*1.3),.45,3);
@@ -1465,12 +1663,12 @@ function moveFocus(dir){const k=openPanel();if(!k)return;const p=$(panels[k]);co
 function focusSnap(list){const ae=list.querySelector('.navsel')||document.activeElement;if(!ae||!list.contains(ae))return null;const p=list.closest('.panel');return{key:ae.dataset?ae.dataset.key:null,idx:navList(p).indexOf(ae),st:list.scrollTop};}
 function focusRestore(list,fs){if(!fs)return;let el=fs.key?list.querySelector(`[data-key="${fs.key}"]`):null;if(!el){const f=navList(list.closest('.panel'));el=f[Math.min(Math.max(fs.idx,0),f.length-1)];}if(el)focusEl(el);}
 const isOff=b=>b.disabled||b.getAttribute('aria-disabled')==='true';
-function toast(msg,big){const el=document.createElement('div');el.className='chip toast'+(big?' big':'');el.textContent=msg;const box=$('#toasts');box.appendChild(el);while(box.children.length>5)box.removeChild(box.firstChild);setTimeout(()=>el.remove(),big?6500:3800);}
+function toast(msg,big){if(big&&NET.role==='host')netSend({t:'toast',m:msg});const el=document.createElement('div');el.className='chip toast'+(big?' big':'');el.textContent=msg;const box=$('#toasts');box.appendChild(el);while(box.children.length>5)box.removeChild(box.firstChild);setTimeout(()=>el.remove(),big?6500:3800);}
 function atStation(){return dist(P.p,POLE)<9.5;}
 function interact(){if(atStation()){$('#station').hidden=false;renderShop();setTimeout(()=>moveFocus(0),0);}else toast('La stazione è al polo nord, nel Mare della Tranquillità. Usa la mappa '+K('(M)','🗺️')+' per tornare.');}
 function openMap(){$('#mapPanel').hidden=false;drawBigMap();renderTp();setTimeout(()=>moveFocus(0),0);}
-function openHelp(){$('#helpPanel').hidden=false;renderAccounts();setTimeout(()=>$('#helpClose').focus(),0);}
-function toggleAuto(){S.auto=!S.auto;$('#autoTag').hidden=!S.auto;syncTouch();toast(S.auto?'Pulizia automatica attiva':'Pulizia automatica disattivata');}
+function openHelp(){$('#helpPanel').hidden=false;renderAccounts();renderNet();setTimeout(()=>$('#helpClose').focus(),0);}
+function toggleAuto(){if(!has(AUTO_K)){S.auto=false;toast('🔒 La pulizia automatica si sblocca recuperando il Sismometro di Apollo 11 per il Museo (sito di scavo nel Mare della Tranquillità).');return;}S.auto=!S.auto;$('#autoTag').hidden=!S.auto;syncTouch();toast(S.auto?'Pulizia automatica attiva':'Pulizia automatica disattivata');}
 $('#helpClose').addEventListener('click',closeAll);
 $('#statsBtn').addEventListener('click',exportStats);
 $('#resetBtn').addEventListener('click',()=>{const b=$('#resetBtn');if(b.dataset.armed){try{localStorage.removeItem(SAVE_PRE+account);localStorage.setItem(AUTO_KEY,account);}catch(e){}started=false;location.reload();}else{b.dataset.armed='1';b.textContent='Premi di nuovo per cancellare';}});
@@ -1504,7 +1702,8 @@ function renderShop(){
       h+=itemHTML(d.name,d.desc,meta,[{key:'unit:'+id,label,dis}]);});
     h+=`<p class="note">Ricevitori, robot e droni spazzini si piazzano, si ritirano e si smontano dal menu Strutture: ${K('<kbd>B</kbd> o <kbd>L1</kbd>','pulsante 🏗️')}, ovunque tu sia.</p>`;
   } else if(tab==='ordini'){
-    if(!Array.isArray(S.orders))initOrders();
+    if(!S.ordersOn){h+=`<p class="note">📡 Houston non ti conosce ancora. Inizierà a mandarti ordini quando la Luna sarà pulita al ${Math.round(ORD_UNLOCK*100)}% (ora ${fmtPct(100*lunaPct())}).</p>`;}
+    else{if(!Array.isArray(S.orders))initOrders();
     h+=`<p class="note">Il controllo missione di Houston ti manda tre ordini alla volta. Avanzano da soli mentre giochi, anche grazie a robot, droni e T.E.R.E.S.A.; quando ne completi uno ricevi il premio, e il successivo arriva dopo 5 minuti. Alcuni danno anche un bonus del 50% sulle vendite per 3 minuti. ${S.ordReroll>0?'Potrai cambiare un ordine fra '+fmtTime(S.ordReroll)+'.':'Puoi cambiare un ordine che non ti piace (una volta ogni 90 secondi).'}</p>`;
     if(S.boost&&S.boost.t>0)h+=`<p class="note">📈 Bonus attivo: vendite ×${nf1.format(S.boost.m)} ancora per ${fmtTime(S.boost.t)}.</p>`;
     S.orders.forEach((o,i)=>{
@@ -1512,13 +1711,13 @@ function renderShop(){
       const pc=Math.min(1,o.prog/o.goal);
       h+=itemHTML(ORD_ICON[o.type]+' '+esc(o.txt),`<span class="bar" style="display:block;max-width:360px"><i style="width:${Math.round(pc*100)}%"></i></span>`,
         `Avanzamento ${ordProg(o)}${o.tl!==null?' · ⏱ '+fmtTime(o.tl):''} · Premio ${fmtM(o.reward)}${o.boost?' + vendite ×1,5 per 3 minuti':''}`,
-        [{key:'reroll:'+i,label:'Cambia ordine',small:1,ghost:1,dis:S.ordReroll>0}]);});
+        [{key:'reroll:'+i,label:'Cambia ordine',small:1,ghost:1,dis:S.ordReroll>0}]);});}
   } else if(tab==='museo'){
     const n=S.debris.length;
     h+=`<div class="stats"><div class="stat"><span class="num">${n} di ${DEBRIS.length}</span><span>Reperti esposti</span></div><div class="stat"><span class="num">${n} di ${DEBRIS.length}</span><span>Potenziamenti attivi</span></div></div>
-      <p class="note">Il Museo è la tua fonte di potenziamenti. Dodici pezzi di sonde storiche sono sepolti nei siti di scavo ⛏️ (puntini viola sulla mappa). Raggiungi il sito con il mezzo richiesto e tieni premuto Pulisci per ${DIG_TIME} secondi: il reperto va al Museo e sblocca subito il suo potenziamento. I siti di una zona compaiono quando la zona è sbloccata.</p>`;
+      <p class="note">Il Museo è la tua fonte di potenziamenti, compresa la pulizia automatica. Tredici pezzi di sonde storiche sono sepolti nei siti di scavo ⛏️ (puntini viola sulla mappa). Raggiungi il sito con il mezzo richiesto e tieni premuto Pulisci per ${DIG_TIME} secondi: il reperto va al Museo e sblocca subito il suo potenziamento. I siti di una zona compaiono quando la zona è sbloccata.</p>`;
     DEBRIS.forEach((x,k)=>{const own=S.debris.includes(k),D=debrisRT[k],z=ZONE_OF[DEBRIS_REG[k]];
-      const st=own?'✅ Attivo':!zoneOpen(z)?'🔒 '+ZONES[z].n+' bloccata':'⛏️ A '+nf0.format(dist(D.d,P.p))+' m da te, in '+REG[regionAt(D.d)].name+'. Serve: '+digVehName(k);
+      const st=own?'✅ Attivo':!zoneOpen(z)?'🔒 '+ZONES[z].n+' bloccata':z===0&&lunaPct()<DIG_UNLOCK?'🔒 Il sito comparirà con la Luna pulita al '+Math.round(DIG_UNLOCK*100)+'% (ora '+fmtPct(100*lunaPct())+')':'⛏️ A '+nf0.format(dist(D.d,P.p))+' m da te, in '+REG[regionAt(D.d)].name+'. Serve: '+digVehName(k);
       h+=`<div class="item"><div><h3>${own?'🏛️ ':'⛏️ '}${x.n} (${x.y})</h3><p>${own?x.d:'Potenziamento: '+UPG[k]+'.'}</p><div class="meta">${own?UPG[k]:st}</div></div></div>`;});
   } else {
     const p=plantInfo,bm=battKJ(LV('batteria'));
@@ -1544,8 +1743,12 @@ function renderShop(){
 }
 $('#shopList').addEventListener('click',e=>{const m0=S.money;setTimeout(()=>{const b=e.target.closest('button[data-key]');if(b&&S.money<m0-1e-6){stat('acquisti.'+b.dataset.key,1);stat('spese.'+b.dataset.key.split(':')[0],m0-S.money);statLog('acquisto',b.dataset.key,Math.round(m0-S.money));}},0);
   const b=e.target.closest('button[data-key]');if(!b||isOff(b))return;
-  const [kind,id]=b.dataset.key.split(':');
-  if(kind==='tool'){const t=TOOL[id];if(S.owned.includes(id)){S.equip=id;equipVisual();}else{const c=toolCost(t);if(S.money<c||!toolUnlocked(t)||(t.veh&&!U('garage')))return;S.money-=c;S.owned.push(id);S.equip=id;equipVisual();sfx('buy');toast(t.name+' acquistato.');}if(S.inv>capacity())S.inv=capacity();}
+  if(NET.role==='guest'){const [k0,i0]=b.dataset.key.split(':');if(k0==='tool'&&S.owned.includes(i0)){S.equip=i0;equipVisual();renderShop();return;}if(k0==='tool')NET.wantEquip=i0;netSend({t:'buy',key:b.dataset.key});sfx('buy');return;}
+  shopAction(b.dataset.key,false);renderShop();save();
+});
+function shopAction(key,remote){
+  const [kind,id]=key.split(':');
+  if(kind==='tool'){const t=TOOL[id];if(S.owned.includes(id)){if(!remote){S.equip=id;equipVisual();}}else{const c=toolCost(t);if(S.money<c||!toolUnlocked(t)||(t.veh&&!U('garage')))return;S.money-=c;S.owned.push(id);if(!remote){S.equip=id;equipVisual();}sfx('buy');toast(t.name+' acquistato.');}if(S.inv>capacity())S.inv=capacity();}
   else if(kind==='mat'){const m=MATRIX.find(x=>x.id===id),c=matCost(m);if(S.money<c||L(id)>=m.max)return;S.money-=c;S.mat[id]=L(id)+1;sfx('buy');if(id==='teste')equipVisual();}
   else if(kind==='unit'){const c=unitCost(id);if(S.money<c)return;
     if(id==='teresa'){if(S.teresas.length>=UNITS.teresa.max)return;S.money-=c;const d=baseDir(-2+S.teresas.length*2.5,9);S.teresas.push(d);makeTeresaRT(d,S.teresas.length-1);toast('T.E.R.E.S.A. '+S.teresas.length+' è operativa.',true);}
@@ -1557,14 +1760,13 @@ $('#shopList').addEventListener('click',e=>{const m0=S.money;setTimeout(()=>{con
   else if(kind==='reroll'){const i=+id;if(S.ordReroll>0||!S.orders)return;S.orders[i]=genOrder(ordTypes(i));S.ordReroll=90;sfx('buy');stat('ordini.cambiati');}
   else if(kind==='plant'){const pt=PL[id],c=plantCost(id);if(S.money<c||LV(id)>=pt.max||(pt.req&&!LV(pt.req)))return;S.money-=c;S.lv[id]=LV(id)+1;syncBase();sfx('buy');}
   else if(kind==='sell'){earn(S.silo.val*PRICE*sellMult(),false,'vendite');S.silo.kg=0;S.silo.val=0;}
-  renderShop();save();
-});
+}
 
 function openPlace(){$('#placePanel').hidden=false;renderPlace();setTimeout(()=>moveFocus(0),0);}
-function placeCheck(){
-  if(dist(P.p,POLE)<14)return 'Troppo vicino alla stazione: allontanati di almeno 14 m.';
-  for(const r of recvRT)if(dist(r.d,P.p)<6)return 'C’è già un ricevitore qui vicino.';
-  for(const d of docksRT)if(dist(d.d,P.p)<6)return 'C’è già un robot o un drone qui vicino.';
+function placeCheck(pp){pp=pp||P.p;
+  if(dist(pp,POLE)<14)return 'Troppo vicino alla stazione: allontanati di almeno 14 m.';
+  for(const r of recvRT)if(dist(r.d,pp)<6)return 'C’è già un ricevitore qui vicino.';
+  for(const d of docksRT)if(dist(d.d,pp)<6)return 'C’è già un robot o un drone qui vicino.';
   return null;
 }
 const beltLen=d=>Math.max(0,Math.acos(clamp(dot(d,POLE),-1,1))*RAD-4.6);
@@ -1585,19 +1787,26 @@ function renderPlace(){
 }
 $('#placeList').addEventListener('click',e=>{const b0=e.target.closest('button[data-key]');if(b0)stat('strutture.'+b0.dataset.key.split(':')[0]);
   const b=e.target.closest('button[data-key]');if(!b||isOff(b))return;
-  const parts=b.dataset.key.split(':');
-  if(parts[0]==='place'){const id=parts[1];if(placeCheck())return;const bc=Math.round(beltLen(P.p)*.5*100)/100;if(S.money<bc)return;S.money-=bc;S.pend[id]--;
-    const d=nrm([P.p[0]+P.f[0]*2.2/RAD,P.p[1]+P.f[1]*2.2/RAD,P.p[2]+P.f[2]*2.2/RAD]);
+  if(NET.role==='guest'){netSend({t:'place',key:b.dataset.key,p:P.p,f:P.f});sfx('buy');return;}
+  placeAction(b.dataset.key,P.p,P.f);renderPlace();save();
+});
+function placeAction(key,pp,pf){
+  const parts=key.split(':');
+  if(parts[0]==='place'){const id=parts[1];if(placeCheck(pp)||!(S.pend[id]>0))return;const bc=Math.round(beltLen(pp)*.5*100)/100;if(S.money<bc)return;S.money-=bc;S.pend[id]--;
+    const d=nrm([pp[0]+pf[0]*2.2/RAD,pp[1]+pf[1]*2.2/RAD,pp[2]+pf[2]*2.2/RAD]);
     if(id==='ricevitore'){const r={d};S.recv.push(r);makeRecvRT(r);}else{const k={d,type:id};S.docks.push(k);makeDockRT(k);}
     rebuildBelts();sfx('buy');toast(UNITS[id].name+' piazzato.');}
-  else{const kind=parts[1],i=+parts[2];
+  else{const kind=parts[1],i=+parts[2];if(kind==='recv'?!recvRT[i]:!docksRT[i])return;
     if(parts[0]==='pick'){const ty=kind==='recv'?'ricevitore':docksRT[i].type;S.pend[ty]=(S.pend[ty]||0)+1;toast('Ritirato: lo trovi in Piazza qui.');}
     else{earn((kind==='recv'?UNITS.ricevitore.price:UNITS[docksRT[i].type].price)/2);toast('Smontato.');stat('strutture.smontate');}
     removeStruct(kind,i);}
-  renderPlace();save();
-});
-function renderTp(){let h=`<button class="btn" data-tp="-1">Stazione</button>`;recvRT.forEach((r,i)=>{h+=`<button class="btn ghost" data-tp="${i}">Ricevitore ${i+1} (${nf0.format(dist(r.d,POLE))} m)</button>`;});$('#tpList').innerHTML=h;}
-$('#tpList').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;teleport(+b.dataset.tp);});
+}
+let regCenters=null;
+function regionCenters(){if(regCenters)return regCenters;const acc=REG.map(()=>[0,0,0]);for(let i=0;i<NC;i+=7){const r=regionOf[i];acc[r][0]+=cellDir[i*3];acc[r][1]+=cellDir[i*3+1];acc[r][2]+=cellDir[i*3+2];}regCenters=acc.map(a=>nrm(a));return regCenters;}
+function teleportDir(d){P.p=nrm(d.slice());P.v=[0,0,0];tang(P.f,P.p);if(Math.hypot(...P.f)<.1)P.f=perp(P.p)[0];nrm(P.f);closeAll();toast('🗺️ Teletrasporto libero completato.');stat('teletrasporti');}
+function renderTp(){let h=`<button class="btn" data-tp="-1">Stazione</button>`;recvRT.forEach((r,i)=>{h+=`<button class="btn ghost" data-tp="${i}">Ricevitore ${i+1} (${nf0.format(dist(r.d,POLE))} m)</button>`;});
+  if(has(5)){regionCenters().forEach((c,r)=>{if(r>0)h+=`<button class="btn ghost" data-tpd="${c.join(',')}">🗺️ ${REG[r].name}</button>`;});debrisRT.forEach(D=>{if(D.g.visible)h+=`<button class="btn ghost" data-tpd="${D.d.join(',')}">⛏️ ${DEBRIS[D.k].n}</button>`;});}$('#tpList').innerHTML=h;}
+$('#tpList').addEventListener('click',e=>{const b=e.target.closest('[data-tp],[data-tpd]');if(!b)return;if(b.dataset.tpd){const d=b.dataset.tpd.split(',').map(Number);const [e1]=perp(d);teleportDir(offsetDir(d,e1,cross(d,e1),3,3));}else teleport(+b.dataset.tp);});
 function teleport(i){const d=i<0?baseDir(2,7):recvRT[i].d;const [e1]=perp(d);P.p=i<0?d:offsetDir(d,e1,cross(d,e1),2.5,2.5);P.v=[0,0,0];tang(P.f,P.p);if(Math.hypot(...P.f)<.1)P.f=perp(P.p)[0];nrm(P.f);closeAll();toast('Teletrasporto completato.');}
 
 // ================= mappe =================
@@ -1617,7 +1826,7 @@ function mapPos(d){const R=MW/2-2;if(d[1]>=0)return[MW/2+d[0]*R,MW/2+d[2]*R];ret
 function drawBigMap(){
   rebuildMap();const c=$('#bigmap'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(mapC,0,0);
   const dot2=(d,col,r)=>{const [x,y]=mapPos(d);ctx.fillStyle=col;ctx.strokeStyle='#2b2d42';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();};
-  dot2(POLE,'#35d0ba',5);recvRT.forEach(r=>dot2(r.d,'#ffc93c',3.5));docksRT.forEach(r=>dot2(r.p,r.type==='robot'?'#ff9b80':'#6cb4ff',2.5));teresaRT.forEach(t=>dot2(t.p,'#ff7a59',4));truckRT.forEach(t=>dot2(t.p,'#fff1d6',4));flagRT.forEach((f,k)=>{if(!perk(k))dot2(f.d,hexDone[f.hex]?'#ffffff':'#ff5fa2',3.5);});debrisRT.forEach(D=>{if(D.g.visible)dot2(D.d,'#c9a7ff',4);});if(S.storm)dot2(S.storm.c,'#ff7a59',6);dot2(P.p,'#ffffff',4.5);
+  dot2(POLE,'#35d0ba',5);recvRT.forEach(r=>dot2(r.d,'#ffc93c',3.5));docksRT.forEach(r=>dot2(r.p,r.type==='robot'?'#ff9b80':'#6cb4ff',2.5));teresaRT.forEach(t=>dot2(t.p,'#ff7a59',4));truckRT.forEach(t=>dot2(t.p,'#fff1d6',4));flagRT.forEach((f,k)=>{if(!perk(k))dot2(f.d,hexDone[f.hex]?'#ffffff':'#ff5fa2',3.5);});debrisRT.forEach(D=>{if(D.g.visible)dot2(D.d,'#c9a7ff',4);});if(S.storm)dot2(S.storm.c,'#ff7a59',6);if(NET.friend&&NET.friend.p)dot2(NET.friend.p,'#ff9b80',4.5);dot2(P.p,'#ffffff',4.5);
   $('#mapPct').textContent='Luna pulita: '+fmtPct(100*(1-totalRemain/totalInit));
 }
 $('#bigmap').addEventListener('click',e=>{const rc=e.target.getBoundingClientRect();const px=(e.clientX-rc.left)/rc.width*2*MW,py=(e.clientY-rc.top)/rc.height*MW;
@@ -1630,7 +1839,7 @@ function drawMini(){
   for(let py=0;py<64;py++)for(let px=0;px<64;px++){const x=(px-31.5)/32*span,y=(31.5-py)/32*span;o[0]=up[0]+(rt[0]*x+fw[0]*y)/RAD;o[1]=up[1]+(rt[1]*x+fw[1]*y)/RAD;o[2]=up[2]+(rt[2]*x+fw[2]*y)/RAD;nrm(o);cellColor(cellIdx(o[0],o[1],o[2]),cc);const k=(py*64+px)*4;d[k]=cc[0];d[k+1]=cc[1];d[k+2]=cc[2];d[k+3]=255;}
   ctx.putImageData(miniImg,0,0);
   const mark=(q,col,s)=>{const dx=q[0]-up[0],dy=q[1]-up[1],dz=q[2]-up[2];const x=(dx*rt[0]+dy*rt[1]+dz*rt[2])*RAD,y=(dx*fw[0]+dy*fw[1]+dz*fw[2])*RAD;if(Math.abs(x)>span||Math.abs(y)>span||dot(q,up)<0)return;ctx.fillStyle=col;ctx.fillRect(Math.round(31.5+x/span*32)-s/2,Math.round(31.5-y/span*32)-s/2,s,s);};
-  mark(POLE,'#35d0ba',4);recvRT.forEach(r=>mark(r.d,'#ffc93c',3));docksRT.forEach(r=>mark(r.p,r.type==='robot'?'#ff9b80':'#6cb4ff',2));teresaRT.forEach(t=>mark(t.p,'#ff7a59',3));truckRT.forEach(t=>mark(t.p,'#fff1d6',3));droneRT.forEach(D=>mark(D.p,'#9ff3ff',2));flagRT.forEach((f,k)=>{if(!perk(k))mark(f.d,'#ff5fa2',4);});debrisRT.forEach(D=>{if(D.g.visible)mark(D.d,'#c9a7ff',4);});if(S.storm)mark(S.storm.c,'#ff7a59',6);
+  mark(POLE,'#35d0ba',4);recvRT.forEach(r=>mark(r.d,'#ffc93c',3));docksRT.forEach(r=>mark(r.p,r.type==='robot'?'#ff9b80':'#6cb4ff',2));teresaRT.forEach(t=>mark(t.p,'#ff7a59',3));truckRT.forEach(t=>mark(t.p,'#fff1d6',3));droneRT.forEach(D=>mark(D.p,'#9ff3ff',2));if(NET.friend&&NET.friend.p)mark(NET.friend.p,'#ff9b80',5);flagRT.forEach((f,k)=>{if(!perk(k))mark(f.d,'#ff5fa2',4);});debrisRT.forEach(D=>{if(D.g.visible)mark(D.d,'#c9a7ff',4);});if(S.storm)mark(S.storm.c,'#ff7a59',6);
   const a=Math.atan2(dot(P.f,rt),dot(P.f,fw));ctx.save();ctx.translate(32,32);ctx.rotate(a);ctx.fillStyle='#fff';ctx.fillRect(-1,-4,2,6);ctx.fillRect(-2,-2,4,2);ctx.restore();
 }
 
@@ -1662,11 +1871,11 @@ function updatePlayer(dt,ui){
   const sp=Math.hypot(P.v[0],P.v[1],P.v[2]);
   if(sp>.25){const vd=nrm(P.v.slice());const ang=Math.atan2(dot(cross(P.f,vd),P.p),dot(P.f,vd));P.f=rotTan(P.f,P.p,ang*Math.min(1,dt*(t.veh?4:10)));nrm(P.f);}
   P.walk+=sp*dt*2.2;
-  const want=!ui&&(keys.has('Space')||touchClean||S.auto||(gp&&gp.buttons[7]&&gp.buttons[7].value>.25));
+  const want=!ui&&(keys.has('Space')||touchClean||(S.auto&&has(AUTO_K))||(gp&&gp.buttons[7]&&gp.buttons[7].value>.25));
   P.cleaning=want;activity=0;
   zoneMsg='';const hereZ=ZONE_OF[regionAt(P.p)];
   if(want&&!zoneOpen(hereZ))zoneMsg=ZONES[hereZ].icon+' '+ZONES[hereZ].n+' è ancora bloccata. '+zoneReqTxt(hereZ);
-  else if(want&&toolZone(t)!==hereZ){const has=S.owned.some(id=>TOOL[id]&&toolZone(TOOL[id])===hereZ&&(hereZ>0||true));zoneMsg='Qui c’è polvere '+(ZONES[hereZ].dust||'normale')+': serve un mezzo per '+ZONES[hereZ].n+'. '+(has?K('Premi <kbd>V</kbd> o <kbd>Select</kbd> per cambiare mezzo.','Tocca 🚗 per cambiare mezzo.'):'Lo trovi alla stazione, scheda Attrezzi e veicoli.');}
+  else if(want&&toolZone(t)!==hereZ){const has=S.owned.some(id=>TOOL[id]&&toolZone(TOOL[id])===hereZ&&(hereZ>0||true));zoneMsg='Qui c’è polvere '+(ZONES[hereZ].dust||'normale')+': serve un mezzo per '+ZONES[hereZ].n+'. '+(has?K('Premi <kbd>V</kbd> (controller: <kbd>←</kbd> <kbd>→</kbd> sulla croce) per cambiare mezzo.','Tocca 🚗 per cambiare mezzo.'):'Lo trovi alla stazione, scheda Attrezzi e veicoli.');}
   if(want&&!zoneMsg){const cap=capacity();if(S.inv<cap-1e-6){const r=radius();const off=t.veh?t.front:.6+r*.45,sw=t.veh?0:Math.sin(performance.now()*.011)*r*.3;const rr=cross(P.f,P.p);
     const c=nrm([P.p[0]+(P.f[0]*off+rr[0]*sw)/RAD,P.p[1]+(P.f[1]*off+rr[1]*sw)/RAD,P.p[2]+(P.f[2]*off+rr[2]*sw)/RAD]);
     const res=cleanArea(c,r,t.rate,dt,cap-S.inv);S.inv=Math.min(cap,S.inv+res.kg);S.invVal+=res.val;activity=res.kg/dt;stat('kgPerMezzo.'+t.id,res.kg);
@@ -1674,8 +1883,8 @@ function updatePlayer(dt,ui){
   if(S.inv>1e-5){
     let done=false;
     if(dist(P.p,POLE)<4.6){toSilo(S.inv,S.invVal);done=true;}
-    else{for(const r of recvRT)if(dist(r.d,P.p)<3.4){r.belt.items.push({d:0,kg:S.inv,val:S.invVal});done=true;break;}
-      if(!done)for(const K of truckRT)if(K.state!=='home'&&dist(K.p,P.p)<4.5&&K.inv<truckCap()){K.inv+=S.inv;K.val+=S.invVal;done=true;break;}}
+    else{for(const r of recvRT)if(dist(r.d,P.p)<3.4){if(NET.role==='guest')toSilo(S.inv,S.invVal);else r.belt.items.push({d:0,kg:S.inv,val:S.invVal});done=true;break;}
+      if(!done)for(const K of truckRT)if(K.state!=='home'&&dist(K.p,P.p)<4.5&&K.inv<truckCap()){if(NET.role==='guest')toSilo(S.inv,S.invVal);else{K.inv+=S.inv;K.val+=S.invVal;}done=true;break;}}
     if(done){S.inv=0;S.invVal=0;sfx('sell');}
   }
   flagRT.forEach((f,k)=>{
@@ -1687,16 +1896,17 @@ function updatePlayer(dt,ui){
   });
   S.p=P.p.slice();
 }
-function switchVehicle(){
+function switchVehicle(dir){dir=dir||1;
   const z=ZONE_OF[regionAt(P.p)];const opts=TOOLS.filter(t=>S.owned.includes(t.id)&&toolZone(t)===z&&(!t.veh||U('garage'))).sort((a,b)=>b.veh-a.veh||b.price-a.price).map(t=>t.id);
   if(!opts.length){toast('Non hai mezzi per '+ZONES[z].n+'. Comprali alla stazione.');return;}
-  const i=opts.indexOf(S.equip);S.equip=opts[(i+1)%opts.length];if(S.inv>capacity())S.inv=capacity();equipVisual();sfx('buy');toast('🚗 '+tool().name);stat('cambiMezzo');
+  const i=opts.indexOf(S.equip);S.equip=opts[((i<0?(dir>0?-1:0):i)+dir+opts.length)%opts.length];if(S.inv>capacity())S.inv=capacity();equipVisual();sfx('buy');toast('🚗 '+tool().name);stat('cambiMezzo');
 }
 function playerLaunch(){
   if(L('lancio')<1){toast('Il Lanciacapsule si sblocca recuperando la Gamba di Surveyor 1 per il Museo.');return;}
   if(S.inv<=1e-5){toast('Il contenitore è vuoto.');return;}
   const range=25+25*L('lancio'),tg=nearestDrop(P.p,range);
   if(!tg){toast('Nessun ricevitore o autocisterna entro '+range+' m.');return;}
+  if(NET.role==='guest'){toSilo(S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');toast('🚀 Capsula spedita.');return;}
   launchCap(P.p,1.8,tg,S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');orderEvent('capsule',1);
 }
 
@@ -1763,15 +1973,17 @@ function buildDebris(){
     place(g,d,headTo(d,POLE));g.visible=false;scene.add(g);debrisRT.push({k,d,g,shown:false});});
 }
 let digK=-1,digT=0,digNear=null;
+function siteOpen(D){const z=ZONE_OF[regionAt(D.d)];return !S.debris.includes(D.k)&&zoneOpen(z)&&(z>0||lunaPct()>=DIG_UNLOCK);}
 function nearSite(){let b=null,bd=1e9;for(const D of debrisRT){if(!D.g.visible)continue;const d=dist(D.d,P.p);if(d<bd){bd=d;b=D;}}return b?{D:b,dd:bd}:null;}
 function updateDebris(dt){
-  debT-=dt;if(debT<=0){debT=.5;for(const D of debrisRT)D.g.visible=!S.debris.includes(D.k)&&zoneOpen(ZONE_OF[regionAt(D.d)]);}
+  debT-=dt;if(debT<=0){debT=.5;for(const D of debrisRT)D.g.visible=siteOpen(D);if(!S.digOn&&lunaPct()>=DIG_UNLOCK){S.digOn=true;toast('⛏️ Il Museo ha individuato i primi siti di scavo nei Mari: puntini viola sulla mappa. Ogni reperto sblocca un potenziamento.',true);sfx('region');statLog('scavi','sbloccati');}}
   digNear=null;for(const D of debrisRT){if(D.g.visible&&dist(D.d,P.p)<3.8){digNear=D;break;}}
   if(digNear&&P.cleaning&&digOk(digNear.k)){if(digK!==digNear.k){digK=digNear.k;digT=0;}digT+=dt;if(Math.random()<.6)spawnDust(digNear.d,2);
     if(digT>=DIG_TIME){const D=digNear;digK=-1;digT=0;collectDebris(D);}}
   else if(!digNear){digK=-1;digT=0;}
 }
 function collectDebris(D){
+  if(NET.role==='guest'){netSend({t:'dig',k:D.k});D.g.visible=false;return;}
   orderEvent('debris',1);stat('museo.reperti');statLog('reperto',DEBRIS[D.k].n);
   S.debris.push(D.k);D.g.visible=false;const it=DEBRIS[D.k],rg=regionAt(D.d),rw=Math.round(80*REG[rg].mult*REG[rg].mult);earn(rw,false,'museo');
   toast('🏛️ Reperto '+S.debris.length+' di '+DEBRIS.length+': '+it.n+' ('+it.y+'). Potenziamento sbloccato: '+UPG[D.k]+'. +'+fmtM(rw),true);sfx('region');vib([30,40,30,40,60]);
@@ -1805,7 +2017,7 @@ function stormDeposit(c,r){
   const st=S.storm;if(!st)return;const n=gatherNear(c,r);
   for(let k=0;k<n;k++){const i=listI[k];if(!stormSet.has(hexOf[i])||dust0[i]<=0)continue;
     const nv=Math.max(dust[i],dust0[i]*(.35+.3*hash3(i,7,st.seed)));const add=nv-dust[i];if(add<=1e-6)continue;
-    dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);hexRemain[hexOf[i]]+=add;regRemain[regionOf[i]]+=add;totalRemain+=add;}
+    dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);if(NET.role==='host')NET.raise.push(i);hexRemain[hexOf[i]]+=add;regRemain[regionOf[i]]+=add;totalRemain+=add;}
   dirtyTex=true;
 }
 function finishFall(st){
@@ -1857,6 +2069,7 @@ function b64enc(u8){let s='';const CH=0x8000;for(let i=0;i<u8.length;i+=CH)s+=St
 function b64dec(str){const s=atob(str);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 let realT0=Date.now();
 function save(){
+  if(NET.role==='guest')return; // l'ospite gioca nella Luna dell'host: niente salvataggi locali
   if(started&&S.stats){const now=Date.now();S.stats.secondiReali+=Math.round((now-realT0)/1000);realT0=now;}
   if(!started||!account)return;
   try{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];
@@ -1883,12 +2096,12 @@ function update(dt){
   const ui=!!openPanel()||!$('#win').hidden;
   S.time+=dt;S.day=(S.day+dt)%CYCLE;updateSun();localSunI=smooth(-.06,.25,dot(sunDir,P.p));
   updatePlayer(dt,ui);
-  docksRT.forEach(R=>updateDock(R,dt));
-  updateTeresas(dt);updateTrucks(dt,P.p);updateDrones(dt);
+  if(NET.role!=='guest'){docksRT.forEach(R=>updateDock(R,dt));updateTeresas(dt);updateTrucks(dt,P.p);updateDrones(dt);}else netGuestMachines(dt);
   if(hexDoneCount>(S.hexBest||0))S.hexBest=hexDoneCount;
-  updateFlying(dt);updateBelts(dt);
-  checkHexes();if(!ui)updateStreak(dt);updateStorm(dt,ui);updateDebris(dt);updateOrders(dt,ui);updatePlant(dt);updateParticles(dt);
-  unlT+=dt;if(unlT>1){unlT=0;checkUnlocks();}
+  const host=NET.role!=='guest';if(host){updateFlying(dt);updateBelts(dt);}
+  checkHexes();if(!ui)updateStreak(dt);if(host)updateStorm(dt,ui);updateDebris(dt);if(host){updateOrders(dt,ui);updatePlant(dt);}updateParticles(dt);
+  unlT+=dt;if(unlT>1){unlT=0;if(host)checkUnlocks();}
+  netTick(dt);
   {const sp=Math.hypot(P.v[0],P.v[1],P.v[2]);if(!ui&&(sp>.25||P.cleaning)){stat('secondiPerMezzo.'+S.equip,dt);stat('secondiPerRegione.'+REG[regionAt(P.p)].name,dt);}stat('secondiDispositivo.'+lastInput,dt);if(ui)stat('secondiNeiMenu',dt);}
   if(audio){const tg=P.cleaning&&activity>0?Math.min(.06,.02+activity*.02):0;audio.brush.gain.value+=(tg-audio.brush.gain.value)*Math.min(1,dt*10);}
   texT+=dt;if(dirtyTex&&texT>.05){dustTex.needsUpdate=true;dirtyTex=false;texT=0;}
@@ -1897,7 +2110,7 @@ function update(dt){
   hudT+=dt;if(hudT>.12){hudT=0;updateHUD();}
   mapT+=dt;if(mapT>1.5){mapT=0;if(!$('#mapPanel').hidden)drawBigMap();}
   saveT+=dt;if(saveT>10){saveT=0;save();}
-  if(!S.won&&totalRemain/totalInit<.005){S.won=true;showWin();}
+  if(!S.won&&NET.role!=='guest'&&totalRemain/totalInit<.005){S.won=true;showWin();}
 }
 let lastGain=0,miniT=0;
 function updateHUD(){
@@ -1914,10 +2127,10 @@ function updateHUD(){
   $('#powerTag').textContent=(localSunI<.3?'Notte lunare qui':'Giorno lunare qui')+(LV('solare')||LV('compressore')?', base '+nf1.format(plantInfo.gen)+' kW':'');
   let p='';
   if(!openPanel()){
-    if(digNear)p=digOk(digNear.k)?'⛏️ Scavo: '+DEBRIS[digNear.k].n+' — '+(digK===digNear.k?Math.floor(digT):0)+' di '+DIG_TIME+' s. '+K('Tieni premuto <kbd>Spazio</kbd>.','Tieni premuto 🧹.'):'⛏️ Qui è sepolto '+DEBRIS[digNear.k].n+': per scavarlo serve '+digVehName(digNear.k)+'. '+K('Premi <kbd>V</kbd> per cambiare mezzo.','Tocca 🚗 per cambiare mezzo.');
+    if(digNear)p=digOk(digNear.k)?'⛏️ Scavo: '+DEBRIS[digNear.k].n+' — '+(digK===digNear.k?Math.floor(digT):0)+' di '+DIG_TIME+' s. '+K('Tieni premuto <kbd>Spazio</kbd>.','Tieni premuto 🧹.'):'⛏️ Qui è sepolto '+DEBRIS[digNear.k].n+': per scavarlo serve '+digVehName(digNear.k)+'. '+K('Premi <kbd>V</kbd> (controller: <kbd>←</kbd> <kbd>→</kbd> sulla croce) per cambiare mezzo.','Tocca 🚗 per cambiare mezzo.');
     else if(atStation())p=K('<kbd>E</kbd> o <kbd>✕</kbd> apri la stazione','Tocca 🛰️ per aprire la stazione');
     else if(S.inv>=cap-1e-4)p='Contenitore pieno: torna al deposito, a un ricevitore o a un’autocisterna'+(L('lancio')?K(', oppure <kbd>Q</kbd> per lanciarlo',', oppure 🚀 per lanciarlo'):'');
-    else if(S.time<40&&S.earned<1)p=K('Tieni premuto <kbd>Spazio</kbd> o <kbd>R2</kbd> per pulire. <kbd>H</kbd> apre il menu.','Tieni premuto 🧹 per pulire, oppure attiva ♻️ Auto.');
+    else if(S.time<40&&S.earned<1)p=K('Tieni premuto <kbd>Spazio</kbd> o <kbd>R2</kbd> per pulire. <kbd>H</kbd> apre il menu.','Tieni premuto 🧹 per pulire.');
     else if((S.pend.ricevitore||0)+(S.pend.robot||0)+(S.pend.dronesp||0)>0)p=K('<kbd>B</kbd> o <kbd>L1</kbd> piazza le strutture acquistate','Tocca 🏗️ per piazzare le strutture acquistate');
     if(!p){const hh=hexOf[cellIdx(P.p[0],P.p[1],P.p[2])];const fk=flagRT.findIndex((f,k)=>!perk(k)&&f.hex===hh);if(fk>=0)p=hexDone[hh]?'La bandiera è emersa: raggiungila!':'Sotto questo esagono c’è una bandiera sepolta: puliscilo al 99% per farla emergere ('+fmtPct(100*(1-hexRemain[hh]/hexInit[hh]))+').';}
     if(!p&&terrainMsg)p=terrainMsg;
@@ -1931,7 +2144,7 @@ function updateHUD(){
   miniT+=.12;if(miniT>.24){miniT=0;drawMini();}
 }
 function syncTouch(){if(!isTouch)return;const ui=!!openPanel()||!$('#win').hidden;$('#touch').hidden=!started||ui;if(ui){if(joy.id!==null)joyRelease();touchClean=false;}
-  $('#tAct').hidden=!atStation();$('#tLaunch').hidden=L('lancio')<1;const a=$('#tAuto');a.classList.toggle('on',!!S.auto);a.setAttribute('aria-pressed',S.auto?'true':'false');
+  $('#tAct').hidden=!atStation();$('#tLaunch').hidden=L('lancio')<1;const a=$('#tAuto');a.classList.toggle('on',!!S.auto);a.classList.toggle('locked',!has(AUTO_K));a.querySelector('.ic').textContent=has(AUTO_K)?'♻️':'🔒';a.setAttribute('aria-pressed',S.auto?'true':'false');
   const n=(S.pend.ricevitore||0)+(S.pend.robot||0)+(S.pend.dronesp||0);$('#tPlaceN').textContent=n?String(n):'';}
 function showWin(){const min=Math.round(S.time/60);$('#winText').textContent=`Ogni esagono è stato spazzato. Ci sono voluti ${nf0.format(min)} minuti e hai guadagnato ${fmtM(S.earned)}. La polvere tornerà fra qualche milione di anni.`;$('#win').hidden=false;setTimeout(()=>$('#winClose').focus(),0);}
 $('#winClose').addEventListener('click',()=>{$('#win').hidden=true;});
@@ -1967,7 +2180,7 @@ function render(dt){
   MACH.forEach((id,k)=>{const g=plantMesh[id];if(!g)return;const on=plantInfo.out[k+1]>0;g.userData.light.material.emissive.setHex(on?0x35d0ba:0x000000);
     if(g.userData.piston)g.userData.piston.position.y=2.3*g.userData.s+(on?Math.sin(now*.008)*.3:0);if(g.userData.gem){g.userData.gem.rotation.y+=dt*(on?3:.5);}});
   flagRT.forEach(f=>{if(f.g.visible)f.cloth.rotation.y=Math.sin(now*.002+f.d[0]*9)*.18;});
-  if(started){drawCapsules();if(stormMark.visible){const r=stormMark.userData.ring;const k=1+.06*Math.sin(now*.006);r.scale.set(k,k,k);r.material.opacity=S.storm&&S.storm.phase==='clean'?.85:.5+.35*Math.abs(Math.sin(now*.01));}}
+  if(started){netRenderFriend(dt);drawCapsules();if(stormMark.visible){const r=stormMark.userData.ring;const k=1+.06*Math.sin(now*.006);r.scale.set(k,k,k);r.material.opacity=S.storm&&S.storm.phase==='clean'?.85:.5+.35*Math.abs(Math.sin(now*.01));}}
   renderer.render(scene,camera);
 }
 
@@ -1987,11 +2200,14 @@ function boot(){
 $('#accList').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(b)startGame(b.dataset.acc);});
 function playFromInput(){const n=$('#nameIn').value.trim();if(!n){$('#nameErr').textContent='Scrivi un nome per la partita.';return;}if(n.length>24){$('#nameErr').textContent='Al massimo 24 caratteri.';return;}startGame(n);}
 $('#btnPlay').addEventListener('click',playFromInput);
+$('#btnJoin').addEventListener('click',()=>netJoin($('#codeIn').value));
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin($('#codeIn').value);e.stopPropagation();});
+{const q=new URLSearchParams(location.search).get('stanza');if(q){$('#codeIn').value=q.toUpperCase();}}
 $('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')playFromInput();e.stopPropagation();});
-function startGame(name){
+function startGame(name,preset){
   if(started)return;
   ensureAudio();account=name;
-  const sv=loadSave(name);
+  const sv=preset||loadSave(name);
   if(sv){try{S=Object.assign(newState(),sv.s);applyDust(b64dec(sv.g));}catch(e){S=newState();applyDust(null);}}else{S=newState();applyDust(null);}
   if(S.flagsV!==2){S.flags=[];S.flagsV=2;}
   {const add=new Set();(S.owned||[]).forEach(id=>{if(!TOOL[id]&&LEGACY_VEH[id])LEGACY_VEH[id].forEach(x=>add.add(x));});
@@ -2002,9 +2218,11 @@ function startGame(name){
   if(!S.zones){S.zones=[true,false,false,false];const a=S.att||{};if(a.magnete)S.zones[1]=true;if(a.raschietto)S.zones[2]=true;if(a.polare)S.zones[3]=true;}
   syncSpec();
   if(!S.stats)S.stats=newStats(S.time>5);S.stats.sessioni++;realT0=Date.now();statLog('sessione',sv?'ripresa':'nuova');
-  initOrders();
+  if(S.ordersOn===undefined||S.ordersOn===false&&Array.isArray(S.orders)&&S.orders.some(o=>o&&o.prog>0))S.ordersOn=lunaPct()>=ORD_UNLOCK;
+  if(S.ordersOn)initOrders();
   stormSet=new Set(S.storm?S.storm.hexes:[]);if(S.storm){placeStormMark();}if(!S.nextStorm||S.nextStorm<S.time)S.nextStorm=S.time+300+Math.random()*240;
-  debrisRT.forEach(D=>{D.g.visible=!S.debris.includes(D.k)&&zoneOpen(ZONE_OF[regionAt(D.d)]);});
+  if(S.digOn===undefined)S.digOn=lunaPct()>=DIG_UNLOCK;
+  debrisRT.forEach(D=>{D.g.visible=siteOpen(D);});
   syncStormBtn();
   P.p=nrm(S.p.slice());P.f=perp(P.p)[0];tang(P.f,P.p);nrm(P.f);camFwd=P.f.slice();
   syncBase();
@@ -2014,6 +2232,7 @@ function startGame(name){
   if(!S.hexBest)S.hexBest=0;
   S.flags.forEach(k=>{if(flagRT[k])flagRT[k].g.visible=false;});
   equipVisual();updateSun();
+  if(S.won&&!S.debris.includes(AUTO_K))S.debris.push(AUTO_K);if(!has(AUTO_K))S.auto=false;
   $('#autoTag').hidden=!S.auto;$('#start').hidden=true;$('#hud').hidden=false;started=true;pitch=.42;joyRest();syncTouch();
   save();
   toast(sv?'Bentornato, '+name+'.':'Benvenuto sulla Luna, '+name+'. Il contenitore si scarica da solo nell’anello del deposito.',true);

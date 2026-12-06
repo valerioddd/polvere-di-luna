@@ -47,3 +47,14 @@ Aggiornamento zone, Museo e base:
 - Energia ribilanciata: il campo solare al massimo alimenta tutto l'impianto.
 - Base riorganizzata: piazza con lampioni, vialetti, fondamenta e tubi tra le macchine.
 - Statistiche: Menu > "Esporta statistiche" scarica un file con i dati di tutte le partite.
+- Ordini da Houston dal 3% di Luna pulita (arrivano uno alla volta, a 0, 2,5 e 5 minuti);
+  siti di scavo del Museo dal 5%.
+- Pulizia automatica (F, R1, ♻️) da sbloccare: si ottiene recuperando il Sismometro di Apollo 11
+  per il Museo (sito di scavo nel Mare della Tranquillità, con un attrezzo a mano).
+
+Gioca con un amico (co-op online, 2 giocatori):
+Menu > "Crea una stanza" e manda il codice (o il link) all'amico; lui lo scrive nella
+schermata iniziale e preme "Entra nella stanza". Mondo, soldi ed edifici sono in comune.
+Serve internet e il gioco pubblicato online (Netlify, vedi README.md).
+Con il controller: nome e codice si scrivono con la tastiera a schermo (premi X sul campo);
+il mezzo si cambia con le frecce sinistra/destra della croce.
