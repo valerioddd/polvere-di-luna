@@ -33,10 +33,16 @@ Il file `netlify.toml` dice già a Netlify cosa fare:
 
 Da quel momento **ogni push sul ramo `main` pubblica in automatico la nuova versione**. Il repository può restare privato: Netlify lo legge grazie all'autorizzazione GitHub. Il sito pubblicato invece è visibile a chiunque abbia il link.
 
+## Telefono e tablet: schermo intero
+
+Il gioco è un'app installabile: ha un file `manifest.webmanifest`, le icone e un service worker `sw.js`.
+- **Android:** premendo Gioca il browser passa da solo a schermo intero e in orizzontale. Nella schermata iniziale c'è anche il pulsante **📲 Installa il gioco**: dopo l'installazione parte a schermo intero dalla sua icona.
+- **iPhone:** Safari non permette lo schermo intero da una pagina web. Bisogna aggiungere il gioco alla Home: **Condividi ⬆️ → Aggiungi alla schermata Home**. Dall'icona parte a tutto schermo. La schermata iniziale lo ricorda.
+
 ## Co-op online (2 giocatori)
 
 - **Come si gioca in due:**
-  1. Chi ospita apre il Menu → **🤝 Crea una stanza** e manda il codice di 6 lettere, oppure il link `…/?stanza=CODICE`.
+  1. Chi ospita scrive il proprio nome nella schermata iniziale e preme **🤝 Crea partita online**, oppure, durante la partita, apre il Menu e sceglie **🤝 Crea una stanza**. Poi manda il codice di 6 lettere o il link `…/?stanza=CODICE`.
   2. L'amico apre il link, oppure scrive il codice nella schermata iniziale, e preme **Entra nella stanza**.
   3. Giocate nella stessa Luna: polvere, soldi, edifici, mezzi acquistati, robot, droni, T.E.R.E.S.A., impianto, ordini, tempeste e Museo sono in comune. Vi vedete muovere e pulire. Ognuno ha il proprio contenitore e il proprio mezzo.
 - **Salvataggio:** i progressi restano nel salvataggio di chi ha creato la stanza.

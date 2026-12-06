@@ -60,3 +60,7 @@ Con il controller: nome e codice si scrivono con la tastiera a schermo (premi X 
 il mezzo si cambia con le frecce sinistra/destra della croce.
 - Mezzi a portata di mano: nel Menu scegli quali attrezzi e mezzi includere nel cambio
   rapido (V, croce sinistra/destra, 🚗). Dalla stazione restano tutti utilizzabili.
+- Online: https://polverediluna.netlify.app/  — su telefono si può installare come app
+  (Android: pulsante "Installa"; iPhone: Condividi > Aggiungi alla schermata Home) per
+  giocare a schermo intero. "Crea partita online" nella schermata iniziale apre subito
+  una stanza co-op.

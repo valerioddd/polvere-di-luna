@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Polvere di Luna">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Polvere di Luna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -375,7 +378,8 @@ body.touch .btn.small{min-height:38px}
     <div id="loading">Preparazione della superficie…</div>
     <div id="startBox" hidden>
       <label for="nameIn" class="lbl">Con che nome giochi?</label>
-      <div class="nameRow"><input id="nameIn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Il tuo nome"><button class="btn" id="btnPlay">Gioca</button></div>
+      <div class="nameRow"><input id="nameIn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Il tuo nome"><button class="btn" id="btnPlay">Gioca</button><button class="btn ghost" id="btnHostStart" style="color:#fdf6e9">🤝 Crea partita online</button></div>
+      <div id="installBox" class="note" style="color:#e4dccb;margin-top:10px" hidden></div>
       <div class="err" id="nameErr"></div>
       <div class="accList" id="accList"></div>
       <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice della stanza di un amico? 🤝</label>
@@ -2213,11 +2217,28 @@ function boot(){
 $('#accList').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(b)startGame(b.dataset.acc);});
 function playFromInput(){const n=$('#nameIn').value.trim();if(!n){$('#nameErr').textContent='Scrivi un nome per la partita.';return;}if(n.length>24){$('#nameErr').textContent='Al massimo 24 caratteri.';return;}startGame(n);}
 $('#btnPlay').addEventListener('click',playFromInput);
-$('#btnJoin').addEventListener('click',()=>netJoin($('#codeIn').value));
+$('#btnJoin').addEventListener('click',()=>{goFull();netJoin($('#codeIn').value);});
+$('#btnHostStart').addEventListener('click',()=>{const n=$('#nameIn').value.trim()||(accounts()[0]&&accounts()[0].name)||'';if(!n){$('#nameErr').textContent='Scrivi prima il tuo nome, poi crea la partita online.';return;}
+  $('#nameIn').value=n;playFromInput();if(started){netHost();openHelp();}});
+// installazione come app: su Android un pulsante, su iPhone le istruzioni (così si gioca a schermo intero)
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall();});
+function renderInstall(){const b=$('#installBox');if(!b)return;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(isStandalone()){b.hidden=true;return;}
+  if(installEvt){b.hidden=false;b.innerHTML='<button class="btn" id="btnInstall">📲 Installa il gioco (schermo intero)</button>';return;}
+  if(ios&&location.protocol==='https:'){b.hidden=false;b.innerHTML='📱 Per giocare a schermo intero su iPhone: tocca <b>Condividi</b> ⬆️ e poi <b>Aggiungi alla schermata Home</b>, quindi apri il gioco dalla sua icona.';return;}
+  b.hidden=true;}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='btnInstall'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;renderInstall();});}});
+renderInstall();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin($('#codeIn').value);e.stopPropagation();});
 {const q=new URLSearchParams(location.search).get('stanza');if(q){$('#codeIn').value=q.toUpperCase();}}
 $('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')playFromInput();e.stopPropagation();});
+function isStandalone(){return !!((window.matchMedia&&(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))||navigator.standalone);}
+function goFull(){if(!isTouch||isStandalone())return;const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;
+  try{const r=(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(_){}}).catch(()=>{});}catch(_){}}
 function startGame(name,preset){
+  goFull();
   if(started)return;
   ensureAudio();account=name;
   const sv=preset||loadSave(name);

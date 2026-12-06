@@ -1,7 +1,7 @@
 # Netlify: pubblica il gioco a ogni push su GitHub (ramo main).
 # Il build copia solo i file del gioco in dist/, con il file principale rinominato index.html.
 [build]
-  command = "rm -rf dist && mkdir -p dist && cp 'Polvere di Luna.html' dist/index.html && cp -r lib dist/lib"
+  command = "rm -rf dist && mkdir -p dist && cp 'Polvere di Luna.html' dist/index.html && cp -r lib dist/lib && cp manifest.webmanifest sw.js icon-192.png icon-512.png dist/"
   publish = "dist"
 
 # La pagina va sempre ricontrollata, così ogni nuova versione arriva subito ai giocatori.
@@ -14,3 +14,13 @@
   for = "/lib/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
