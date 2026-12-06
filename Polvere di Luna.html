@@ -328,6 +328,8 @@ body.touch .btn.small{min-height:38px}
     <h4>Partite</h4>
     <p class="note" id="accInfo"></p>
     <div class="accRow" id="accOthers"></div>
+    <h4>Mezzi a portata di mano 🚗</h4>
+    <div id="quickBox"></div>
     <h4>Gioca con un amico 🤝</h4>
     <div id="netBox"></div>
     <h4>Comandi</h4>
@@ -352,7 +354,7 @@ body.touch .btn.small{min-height:38px}
       <dt><kbd>Q</kbd> o <kbd>□</kbd></dt><dd>Lancia il carico in capsula (Lanciacapsule dal Museo)</dd>
       <dt><kbd>B</kbd> o <kbd>L1</kbd></dt><dd>Strutture: piazza, ritira o smonta ricevitori, robot e droni spazzini</dd>
       <dt><kbd>M</kbd> o <kbd>△</kbd></dt><dd>Mappa e teletrasporto</dd>
-      <dt><kbd>V</kbd>, croce <kbd>←</kbd> <kbd>→</kbd> o <kbd>Select</kbd></dt><dd>Cambia mezzo tra quelli adatti alla zona in cui sei</dd>
+      <dt><kbd>V</kbd>, croce <kbd>←</kbd> <kbd>→</kbd> o <kbd>Select</kbd></dt><dd>Cambia mezzo tra quelli adatti alla zona in cui sei e che hai scelto di tenere a portata di mano (Menu)</dd>
       <dt><kbd>H</kbd> o <kbd>Options</kbd></dt><dd>Questo menu</dd>
     </dl>
     <p class="note">Il carico si scarica da solo nell’anello del deposito, vicino a un ricevitore o accanto a un’autocisterna. Ogni esagono pulito al 99% paga un bonus; le regioni intere ne pagano uno più grande. 🔥 <b>Serie:</b> se completi esagoni uno dopo l’altro (entro 60 secondi) il bonus cresce del 10% a ogni esagono, fino al doppio.</p>
@@ -524,7 +526,7 @@ const MACH=['compressore','pressa','forno','incudine'];
 // ================= stato e account =================
 const ACC_KEY='pdl2-accounts', SAVE_PRE='pdl2-save:', AUTO_KEY='pdl2-autostart';
 let account='';
-function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,zones:[true,false,false,false],prod:{},ordersOn:false,digOn:false,orders:null,ordCool:[0,0,0],ordReroll:0,boost:null,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
+function newState(){return{v:2,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,hideTools:[],zones:[true,false,false,false],prod:{},ordersOn:false,digOn:false,orders:null,ordCool:[0,0,0],ordReroll:0,boost:null,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
 let S=newState();
 const L=id=>id==='lancio'&&has(4)?5:0; // il Lanciacapsule arriva dal Museo (gittata 150 m)
 const U=id=>S.u[id]||0;
@@ -797,7 +799,7 @@ function guestRebuildStructs(){
   S.recv.forEach(r=>makeRecvRT(r));S.docks.forEach(d=>makeDockRT(d));rebuildBelts();
 }
 function guestState(ns){
-  const keep={p:S.p,inv:S.inv,invVal:S.invVal,equip:S.equip,auto:S.auto,stats:null},old=S;S=Object.assign(ns,keep);
+  const keep={p:S.p,inv:S.inv,invVal:S.invVal,equip:S.equip,auto:S.auto,hideTools:S.hideTools||[],stats:null},old=S;S=Object.assign(ns,keep);
   if(NET.wantEquip&&S.owned.includes(NET.wantEquip)){S.equip=NET.wantEquip;NET.wantEquip=null;}
   if(!S.owned.includes(S.equip))S.equip='spazzolino';
   if(old.equip!==S.equip||JSON.stringify(old.debris)!==JSON.stringify(S.debris))equipVisual();
@@ -813,7 +815,7 @@ function guestState(ns){
 function guestInit(m){
   if(started)return;$('#joinErr').textContent='';
   startGame('🤝 '+(m.host||'Amico'),{s:JSON.parse(m.s),g:m.g});
-  S.stats=null;S.inv=0;S.invVal=0;S.auto=false;S.equip='spazzolino';equipVisual();
+  S.stats=null;S.inv=0;S.invVal=0;S.auto=false;S.equip='spazzolino';S.hideTools=[];equipVisual();
   P.p=baseDir(3,6);P.v=[0,0,0];P.f=headTo(P.p,POLE);NET.friendName=m.host||'';
   toast('🤝 Sei nella Luna di '+(m.host||'un amico')+'. Soldi, edifici e macchine sono in comune.',true);renderNet();
 }
@@ -1667,7 +1669,7 @@ function toast(msg,big){if(big&&NET.role==='host')netSend({t:'toast',m:msg});con
 function atStation(){return dist(P.p,POLE)<9.5;}
 function interact(){if(atStation()){$('#station').hidden=false;renderShop();setTimeout(()=>moveFocus(0),0);}else toast('La stazione è al polo nord, nel Mare della Tranquillità. Usa la mappa '+K('(M)','🗺️')+' per tornare.');}
 function openMap(){$('#mapPanel').hidden=false;drawBigMap();renderTp();setTimeout(()=>moveFocus(0),0);}
-function openHelp(){$('#helpPanel').hidden=false;renderAccounts();renderNet();setTimeout(()=>$('#helpClose').focus(),0);}
+function openHelp(){$('#helpPanel').hidden=false;renderAccounts();renderNet();renderQuick();$('#helpPanel .pbody').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
 function toggleAuto(){if(!has(AUTO_K)){S.auto=false;toast('🔒 La pulizia automatica si sblocca recuperando il Sismometro di Apollo 11 per il Museo (sito di scavo nel Mare della Tranquillità).');return;}S.auto=!S.auto;$('#autoTag').hidden=!S.auto;syncTouch();toast(S.auto?'Pulizia automatica attiva':'Pulizia automatica disattivata');}
 $('#helpClose').addEventListener('click',closeAll);
 $('#statsBtn').addEventListener('click',exportStats);
@@ -1896,11 +1898,22 @@ function updatePlayer(dt,ui){
   });
   S.p=P.p.slice();
 }
+const quickOn=id=>!(S.hideTools||[]).includes(id);
 function switchVehicle(dir){dir=dir||1;
-  const z=ZONE_OF[regionAt(P.p)];const opts=TOOLS.filter(t=>S.owned.includes(t.id)&&toolZone(t)===z&&(!t.veh||U('garage'))).sort((a,b)=>b.veh-a.veh||b.price-a.price).map(t=>t.id);
+  const z=ZONE_OF[regionAt(P.p)];const all=TOOLS.filter(t=>S.owned.includes(t.id)&&toolZone(t)===z&&(!t.veh||U('garage'))).sort((a,b)=>b.veh-a.veh||b.price-a.price).map(t=>t.id);
+  let opts=all.filter(quickOn);if(!opts.length&&all.length){opts=all;toast('Nessun mezzo scelto per '+ZONES[z].n+': uso tutti quelli che hai. Puoi sceglierli nel Menu.');}
   if(!opts.length){toast('Non hai mezzi per '+ZONES[z].n+'. Comprali alla stazione.');return;}
   const i=opts.indexOf(S.equip);S.equip=opts[((i<0?(dir>0?-1:0):i)+dir+opts.length)%opts.length];if(S.inv>capacity())S.inv=capacity();equipVisual();sfx('buy');toast('🚗 '+tool().name);stat('cambiMezzo');
 }
+function renderQuick(){
+  const b=$('#quickBox');if(!b)return;
+  let h='<p class="note">Scegli quali attrezzi e mezzi tenere a portata di mano: il cambio rapido ('+K('<kbd>V</kbd> o croce <kbd>←</kbd> <kbd>→</kbd>','pulsante 🚗')+') passa solo tra quelli inclusi e adatti alla zona in cui sei. Dalla stazione puoi comunque usarli tutti. I mezzi nuovi vengono inclusi da soli.</p>';
+  ZONES.forEach((Z,z)=>{const own=TOOLS.filter(t=>toolZone(t)===z&&S.owned.includes(t.id));if(!own.length)return;
+    h+='<p class="note" style="margin-bottom:0"><b>'+Z.icon+' '+Z.n+'</b></p><div class="accRow">'+own.map(t=>'<button class="btn small'+(quickOn(t.id)?'':' ghost')+'" data-q="'+t.id+'" aria-pressed="'+quickOn(t.id)+'">'+(quickOn(t.id)?'✅ ':'➖ ')+esc(t.name)+'</button>').join('')+'</div>';});
+  b.innerHTML=h;
+}
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-q]');if(!q)return;const id=q.dataset.q;S.hideTools=S.hideTools||[];
+  const i=S.hideTools.indexOf(id);if(i>=0)S.hideTools.splice(i,1);else S.hideTools.push(id);stat('portataDiMano.'+(i>=0?'incluso':'escluso'));renderQuick();const nb=$('#quickBox [data-q="'+id+'"]');if(nb)focusEl(nb);save();});
 function playerLaunch(){
   if(L('lancio')<1){toast('Il Lanciacapsule si sblocca recuperando la Gamba di Surveyor 1 per il Museo.');return;}
   if(S.inv<=1e-5){toast('Il contenitore è vuoto.');return;}

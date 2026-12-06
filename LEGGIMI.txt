@@ -58,3 +58,5 @@ schermata iniziale e preme "Entra nella stanza". Mondo, soldi ed edifici sono in
 Serve internet e il gioco pubblicato online (Netlify, vedi README.md).
 Con il controller: nome e codice si scrivono con la tastiera a schermo (premi X sul campo);
 il mezzo si cambia con le frecce sinistra/destra della croce.
+- Mezzi a portata di mano: nel Menu scegli quali attrezzi e mezzi includere nel cambio
+  rapido (V, croce sinistra/destra, 🚗). Dalla stazione restano tutti utilizzabili.
