@@ -56,6 +56,23 @@ Il gioco è un'app installabile: ha un file `manifest.webmanifest`, le icone e u
 - **Tecnologia:** i due browser si collegano direttamente fra loro con WebRTC, tramite [PeerJS](https://peerjs.com/). Il servizio gratuito di PeerJS mette in contatto i due giocatori e, sulle reti difficili, fa passare i dati da un server di inoltro. Non c'è nessun server nostro e nessun costo. Serve una pagina in HTTPS (Netlify lo è) e una connessione a internet.
 - **Ruoli:** chi ospita tiene lo stato ufficiale della partita (soldi, acquisti, macchine, impianto, ordini, tempeste). La polvere si sincronizza cella per cella in entrambe le direzioni.
 
+## Officina e Ricerca
+
+- **Officina 🔧** (scheda della stazione): contenitore a livelli per ogni attrezzo a mano (I, II e III, fino a ×3), potenziamenti per ogni mezzo (motori, tramoggia, spazzole e fari) ed equipaggiamento della tuta (lampada del casco, zaino a razzo, visore notturno).
+- **Ricerca 🔬**: cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta) con prerequisiti. Alcuni chiedono un livello preciso, altri uno qualsiasi fra due. In fondo ai rami ci sono la Passata finale (esagoni completi al 97%), l'Impacchettatore (capsule automatiche a contenitore pieno) e le Suole aderenti.
+- **Zaino a razzo:** `Maiusc`, `L3`, `✕` lontano dalla stazione oppure il pulsante 💨.
+- **Strutture:** ricevitori, robot e droni spazzini si spostano dove sei (*Sposta qui*). Smontandoli si riottiene tutto quello che si era speso, nastro compreso.
+- Tutti i prezzi nuovi passano da `disc()`, quindi nelle stanze co-op sono doppi. Rete fornitori sconta attrezzi, mezzi, contenitori, officina e tuta.
+
+## Salvataggi e backup (gratis, senza server)
+
+- **Salvataggio automatico** ogni 10 secondi in `localStorage`, come prima.
+- **Backup automatici** in IndexedDB: 6 per partita, il primo dopo un minuto e poi uno ogni 10 minuti di gioco. Prima di un ripristino o di un'importazione il gioco ne fa uno in più. Si ripristinano dal Menu → 💾. IndexedDB non occupa lo spazio di `localStorage` (circa 5 MB, mentre ogni salvataggio pesa circa 0,5 MB). Se `localStorage` si riempie, la partita finisce comunque nei backup e il gioco avvisa.
+- **Memoria protetta:** all'avvio il gioco chiede al browser `navigator.storage.persist()`, così i dati non vengono cancellati da soli. Su iPhone, senza protezione, Safari li cancella dopo 7 giorni senza visite. Il Menu dice se la protezione è attiva. Il modo sicuro è installare il gioco nella schermata Home.
+- **Esporta e importa:** Menu → 💾 → *Esporta la partita* scarica un file `.json`. *Importa una partita* lo ricarica, anche su un altro dispositivo. L'importazione apre la scelta del file, quindi serve mouse, tastiera o touch, mentre il resto funziona anche con il controller.
+- **In co-op** ognuno dei due tiene una copia della stanza, con i propri backup: la partita è su entrambi i dispositivi.
+- I file esportati (`polvere-di-luna-*.json`) contengono la partita: non vanno committati.
+
 ## Statistiche
 
 Il gioco registra nel salvataggio cosa viene comprato, il tempo e i kg puliti per ogni mezzo, i guadagni per fonte, gli ordini, le tempeste, il dispositivo usato e altro. Dal Menu → **📊 Esporta statistiche** si scarica un file JSON con tutte le partite del browser.
