@@ -45,7 +45,10 @@ Il gioco è un'app installabile: ha un file `manifest.webmanifest`, le icone e u
   1. Chi ospita scrive il proprio nome nella schermata iniziale e preme **🤝 Crea partita online**, oppure, durante la partita, apre il Menu e sceglie **🤝 Crea una stanza**. Poi manda il codice di 6 lettere o il link `…/?stanza=CODICE`.
   2. L'amico apre il link, oppure scrive il codice nella schermata iniziale, e preme **Entra nella stanza**.
   3. Giocate nella stessa Luna: polvere, soldi, edifici, mezzi acquistati, robot, droni, T.E.R.E.S.A., impianto, ordini, tempeste e Museo sono in comune. Vi vedete muovere e pulire. Ognuno ha il proprio contenitore e il proprio mezzo.
+- **Aiutanti condivisi:** i droni corriere servono entrambi i giocatori (il secondo segue l'amico e prende il carico di chi ha il contenitore più pieno). Il drone di rifinitura lavora vicino a tutti e due. Senza T.E.R.E.S.A. la seconda autocisterna segue l'amico, e le tempeste colpiscono vicino a uno dei due.
+- **Progressi condivisi:** serie di esagoni, ordini (anche quelli con un mezzo specifico e con le capsule), scavi del Museo e vittoria valgono per entrambi.
 - **Salvataggio:** i progressi restano nel salvataggio di chi ha creato la stanza.
+- **Uscita:** chi chiude la pagina o va su un altro sito esce subito dalla stanza, e l'altro giocatore viene avvisato. Se dall'altro giocatore non arriva nulla per 15 secondi (browser chiuso di colpo, rete persa, app lasciata in background), esce comunque. La stanza dell'host resta aperta per un nuovo ingresso.
 - **Tecnologia:** i due browser si collegano direttamente fra loro con WebRTC, tramite [PeerJS](https://peerjs.com/). Il servizio gratuito di PeerJS mette in contatto i due giocatori e, sulle reti difficili, fa passare i dati da un server di inoltro. Non c'è nessun server nostro e nessun costo. Serve una pagina in HTTPS (Netlify lo è) e una connessione a internet.
 - **Ruoli:** chi ospita tiene lo stato ufficiale della partita (soldi, acquisti, macchine, impianto, ordini, tempeste). La polvere si sincronizza cella per cella in entrambe le direzioni.
 

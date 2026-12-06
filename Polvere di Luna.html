@@ -722,8 +722,8 @@ const hexV=h=>[hexDir[h*3],hexDir[h*3+1],hexDir[h*3+2]];
 function completeHex(h){
   hexDone[h]=1;hexDoneCount++;
   const n=gatherNear(hexV(h),10); for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]===h)tex[i*2+1]=alphaOf(i);} dirtyTex=true;
-  stat(dist(hexV(h),P.p)<22?'esagoni.daTe':'esagoni.daMacchine');
-  orderEvent('hex',1,{reg:regionAt(hexV(h)),near:dist(hexV(h),P.p)<22,style:tool().veh?tool().style:null});
+  const nw=nearWho(h);stat(nw?(nw.who==='te'?'esagoni.daTe':'esagoni.daAmico'):'esagoni.daMacchine');
+  orderEvent('hex',1,{reg:regionAt(hexV(h)),near:!!nw,style:nw?nw.style:null});
   if(S.storm&&stormSet.has(h)){toast('Esagono della tempesta ripulito.');} else {const sm=streakHit(h),bonus=hexInitVal[h]*PRICE*.5*bountyMult()*sm; earn(bonus,false,'esagoni'); toast('Esagono completato: +'+fmtM(bonus)+(sm>1?'  🔥 Serie ×'+nf1.format(sm):''));} sfx('hex'); vib(25);
   for(let r=0;r<7;r++){if(!S.regDone.includes(r)&&regInit[r]>0&&regRemain[r]<=regInit[r]*.01){S.regDone.push(r);const rb=regInitVal[r]*PRICE*1.0*bountyMult();stat('regioni.completate');statLog('regione',REG[r].name);earn(rb,false,'regioni');toast(REG[r].name+' completato! Bonus regionale +'+fmtM(rb),true);sfx('region');vib([40,60,40,60,80]);}}
 }
@@ -753,7 +753,7 @@ function netTick(dt){
   NET.cellT+=dt;if(NET.cellT>.15){NET.cellT=0;
     if(NET.dirty.length){netSend(Object.assign({t:'cells'},packCells(NET.dirty)));for(const i of NET.dirty)NET.dirtyF[i]=0;NET.dirty.length=0;}
     if(NET.raise.length){netSend(Object.assign({t:'raise'},packCells(NET.raise)));NET.raise.length=0;}}
-  NET.poseT+=dt;if(NET.poseT>.1){NET.poseT=0;netSend({t:'pose',p:P.p,f:P.f,e:S.equip,c:P.cleaning?1:0,n:NET.role==='host'?account:NET.myName});}
+  NET.poseT+=dt;if(NET.poseT>.1){NET.poseT=0;netSend({t:'pose',p:P.p,f:P.f,e:S.equip,c:P.cleaning?1:0,i:S.inv,k:capacity(),n:NET.role==='host'?account:NET.myName});}
   if(NET.role==='host'){
     NET.stT+=dt;if(NET.stT>1){NET.stT=0;netSend({t:'st',s:JSON.stringify(stateForNet())});}
     NET.mT+=dt;if(NET.mT>.16){NET.mT=0;netSend({t:'m',T:teresaRT.map(T=>[T.p,T.f]),K:truckRT.map(K=>[K.p,K.f]),D:docksRT.map(R=>[R.p,R.f,R.alt||.02]),R:droneRT.map(D=>[D.p,D.f,D.alt])});}}
@@ -767,8 +767,9 @@ function makeAvatar(name){
   const visor=new THREE.Mesh(new THREE.SphereGeometry(.37,22,16,Math.PI/2-.7,1.4,.7,1.05),toon(0x6cb4ff,{emissive:0x0a2040}));visor.position.y=1.62;
   const pack=new THREE.Mesh(new THREE.BoxGeometry(.56,.6,.3),mats.white);pack.position.set(0,1.1,-.38);
   const astro=new THREE.Group();astro.add(body,legs,helmet,visor,pack);outline(astro,.035);g.add(astro);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:0xfff1c0}));bulb.position.set(0,1.95,.18);bulb.visible=false;astro.add(bulb);
   const veh=new THREE.Group();g.add(veh);const lb=makeLabel(name||'Amico',.7);lb.position.y=2.7;g.add(lb);scene.add(g);
-  return{g,astro,veh,lb,equip:null,p:null,f:[0,0,1],tp:null,tf:null,c:0};
+  return{g,astro,veh,lb,bulb,equip:null,p:null,f:[0,0,1],tp:null,tf:null,c:0};
 }
 function avatarEquip(A,id){
   while(A.veh.children.length)A.veh.remove(A.veh.children[0]);const t=TOOL[id]||TOOLS[0];A.equip=id;A.astro.position.set(0,0,0);
@@ -780,7 +781,7 @@ function avatarEquip(A,id){
 }
 function netPose(m){
   if(!started)return;if(!NET.friend){NET.friend=makeAvatar(m.n);NET.friendName=m.n||NET.friendName;}
-  const A=NET.friend;A.tp=m.p;A.tf=m.f;A.c=m.c;if(!A.p)A.p=m.p.slice();if(A.equip!==m.e)avatarEquip(A,m.e);
+  const A=NET.friend;A.tp=m.p;A.tf=m.f;A.c=m.c;A.inv=m.i||0;A.cap=m.k||1;if(!A.p)A.p=m.p.slice();if(A.equip!==m.e)avatarEquip(A,m.e);
 }
 function netRenderFriend(dt){
   const A=NET.friend;if(!A||!A.p||!A.tp)return;slerp(A.p,A.tp,Math.min(1,dt*10),A.p);nrm(A.p);
@@ -814,10 +815,11 @@ function guestState(ns){
   const sig=JSON.stringify([S.lv,S.u]);if(sig!==NET.lvSig){NET.lvSig=sig;syncBase();}
   syncSpec();stormSet=new Set(S.storm?S.storm.hexes:[]);if(S.storm)placeStormMark();else stormMark.visible=false;
   if(!has(AUTO_K))S.auto=false;$('#autoTag').hidden=!S.auto;
+  if(!old.won&&S.won)showWin();
   if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();
 }
 function guestInit(m){
-  if(started)return;$('#joinErr').textContent='';
+  if(started)return;NET.wasGuest=true;$('#joinErr').textContent='';
   startGame('🤝 '+(m.host||'Amico'),{s:JSON.parse(m.s),g:m.g});
   S.stats=null;S.inv=0;S.invVal=0;S.auto=false;S.equip='spazzolino';S.hideTools=[];equipVisual();
   P.p=baseDir(3,6);P.v=[0,0,0];P.f=headTo(P.p,POLE);NET.friendName=m.host||'';
@@ -825,7 +827,8 @@ function guestInit(m){
 }
 // ---- ricezione ----
 function netRecv(m){
-  if(!m||!m.t)return;
+  if(!m||!m.t)return;NET.lastRx=Date.now();
+  if(m.t==='bye'){netLost();return;}
   switch(m.t){
     case 'hello':NET.friendName=m.n||'Amico';toast('🤝 '+NET.friendName+' è entrato nella tua Luna!',true);sfx('region');renderNet();statLog('coop','ospite entrato');stat('coop.sessioni');break;
     case 'full':$('#joinErr').textContent='La stanza è già piena (massimo 2 giocatori).';break;
@@ -838,13 +841,24 @@ function netRecv(m){
     case 'toast':if(NET.role==='guest')toast(m.m,true);break;
     case 'buy':if(NET.role==='host'){shopAction(m.key,true);renderShop();}break;
     case 'place':if(NET.role==='host'){placeAction(m.key,m.p,m.f);renderPlace();}break;
-    case 'deliver':if(NET.role==='host'&&m.kg>0){toSilo(m.kg,m.val);sfx('sell');}break;
+    case 'deliver':if(NET.role==='host'&&m.kg>0){toSilo(m.kg,m.val);sfx('sell');if(m.c)orderEvent('capsule',1);}break;
+    case 'take':if(NET.role==='guest'){const kg=S.inv,val=S.invVal;S.inv=0;S.invVal=0;netSend({t:'given',k:m.k,kg,val});if(kg>0){sfx('sell');toast('📦 Il drone corriere ha preso il tuo carico.');}}break;
+    case 'given':if(NET.role==='host'){const D=droneRT[m.k];if(D&&D.state==='await'){if(m.kg>0){D.inv=m.kg;D.val=m.val;D.tg=nearestDrop(D.p,1e9);D.state=D.tg?'deliver':'follow';if(!D.tg)droneDeliver(D);}else D.state='follow';}else if(m.kg>0)toSilo(m.kg,m.val);}break;
     case 'dig':if(NET.role==='host'){const D=debrisRT[m.k];if(D&&!S.debris.includes(m.k))collectDebris(D);}break;
   }
 }
-function netWire(c){c.on('data',netRecv);c.on('close',netLost);c.on('error',netLost);}
+function netWire(c){NET.lastRx=Date.now();c.on('data',netRecv);c.on('close',netLost);c.on('error',netLost);}
+// chi chiude la pagina o va su un altro sito avvisa subito l'altro giocatore
+function netBye(){if(NET.conn&&NET.conn.open){try{NET.conn.send({t:'bye'});}catch(_){}}try{if(NET.conn)NET.conn.close();if(NET.peer)NET.peer.destroy();}catch(_){}}
+window.addEventListener('pagehide',netBye);window.addEventListener('beforeunload',netBye);
+// se dall'altro giocatore non arriva nulla per 15 secondi (browser chiuso di colpo, rete persa), esce dalla stanza
+const NET_TIMEOUT=15000;
+let pingN=0;
+setInterval(()=>{if(NET.conn&&NET.conn.open&&(++pingN%2===0))netSend({t:'ping'}); // segnale di presenza, indipendente dal disegno a schermo
+  if(!started||!NET.conn||!(NET.role==='host'||NET.role==='guest'))return;if(!NET.conn.open&&NET.role==='host')return;
+  if(Date.now()-(NET.lastRx||0)>NET_TIMEOUT){const c=NET.conn;netLost();try{c.close();}catch(_){}}},1000);
 function netLost(){
-  if(NET.role==='host'){if(NET.conn){toast('🤝 '+(NET.friendName||'Il tuo amico')+' ha lasciato la partita.',true);}NET.conn=null;if(NET.friend){scene.remove(NET.friend.g);NET.friend=null;}renderNet();}
+  if(NET.role==='host'){if(!NET.conn)return;toast('🤝 '+(NET.friendName||'Il tuo amico')+' ha lasciato la partita.',true);statLog('coop','ospite uscito');const c=NET.conn;NET.conn=null;try{c.close();}catch(_){}if(NET.friend){scene.remove(NET.friend.g);NET.friend=null;}renderNet();}
   else if(NET.role==='guest'){if(!started){$('#joinErr').textContent='Connessione persa.';NET.role=null;return;}
     NET.role='lost';toast('🤝 Connessione con l’host persa. Torno alla schermata iniziale fra poco.',true);setTimeout(()=>{location.href=location.pathname;},5000);}
 }
@@ -872,7 +886,7 @@ async function netJoin(code){
   peer.on('open',()=>{const c=peer.connect('pdl-'+code,{reliable:true});NET.conn=c;NET.code=code;netWire(c);c.on('open',()=>{NET.role='guest';c.send({t:'hello',n:NET.myName});});});
   peer.on('error',e=>{clearTimeout(to);NET.role=null;err.textContent=e.type==='peer-unavailable'?'Stanza non trovata: controlla il codice.':'Errore di rete: '+(e.type||e.message);});
 }
-function netClose(){try{if(NET.conn)NET.conn.close();if(NET.peer)NET.peer.destroy();}catch(_){}if(NET.friend){scene.remove(NET.friend.g);}
+function netClose(){netBye();try{if(NET.conn)NET.conn.close();if(NET.peer)NET.peer.destroy();}catch(_){}if(NET.friend){scene.remove(NET.friend.g);}
   Object.assign(NET,{role:null,peer:null,conn:null,code:null,friend:null,friendName:'',mach:null});renderNet();}
 function copyLink(){const l=roomLink(NET.code);if(navigator.share&&isTouch){navigator.share({title:'Polvere di Luna',text:'Vieni a pulire la Luna con me! Codice '+NET.code,url:l}).catch(()=>{});return;}
   (navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copiato: '+l)).catch(()=>toast('Link della stanza: '+l,true));}
@@ -885,7 +899,7 @@ function renderNet(msg){
   b.innerHTML=h;
   const tag=$('#netTag');if(tag){tag.hidden=!(NET.role==='host'||NET.role==='guest');tag.textContent=NET.role==='guest'?'🤝 Nella Luna di '+(NET.friendName||'un amico'):NET.conn&&NET.conn.open?'🤝 Co-op con '+(NET.friendName||'un amico'):'🤝 Stanza '+NET.code+': in attesa';}
 }
-document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='netHostBtn')netHost();else if(id==='netCopyBtn')copyLink();else if(id==='netCloseBtn')netClose();else if(id==='netLeaveBtn'){netClose();location.href=location.pathname;}});
+document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='netHostBtn')netHost();else if(id==='netCopyBtn')copyLink();else if(id==='netCloseBtn')netClose();else if(id==='netLeaveBtn'){netBye();netClose();location.href=location.pathname;}});
 
 // ================= statistiche di gioco =================
 // tutto resta nel salvataggio locale; dal Menu si può esportare un file JSON da analizzare
@@ -917,7 +931,10 @@ function exportStats(){
 // ================= serie di esagoni =================
 // completare esagoni vicino a te uno dopo l'altro (entro 60 s) aumenta il bonus: +10% per esagono, fino a ×2
 const STREAK_T=60;let streakN=0,streakT=0;
-function streakHit(h){if(dist(hexV(h),P.p)>22)return 1;streakN=streakT>0?Math.min(11,streakN+1):1;streakT=STREAK_T;orderEvent('streak',streakN);return 1+.1*(streakN-1);}
+// in co-op contano entrambi i giocatori: chi è più vicino all'esagono
+function nearWho(h){const v=hexV(h),dH=dist(v,P.p),A=NET.friend,dF=A&&A.p?dist(v,A.p):1e9;
+  if(Math.min(dH,dF)>22)return null;if(dH<=dF)return{who:'te',style:tool().veh?tool().style:null};const t=TOOL[A.equip];return{who:'amico',style:t&&t.veh?t.style:null};}
+function streakHit(h){if(!nearWho(h))return 1;streakN=streakT>0?Math.min(11,streakN+1):1;streakT=STREAK_T;orderEvent('streak',streakN);return 1+.1*(streakN-1);}
 function updateStreak(dt){if(streakT>0){streakT-=dt;if(streakT<=0){streakT=0;if(streakN>=3)toast('🔥 Serie finita: '+streakN+' esagoni di fila.');streakN=0;}}}
 
 // ================= ordini da Houston =================
@@ -1017,7 +1034,7 @@ function updatePlant(dt){
 }
 
 // ================= three.js =================
-let renderer,scene,camera,sunLight,amb,lamp,groundMat,dustTex,earth,stars,sunSprite,meteorIM,stormMark;
+let renderer,scene,camera,sunLight,amb,lamp,lamp2,groundMat,dustTex,earth,stars,sunSprite,meteorIM,stormMark;
 let player,astro,toolHolder,vehHolder,curToolMesh=null,curVeh=null,blob,beltIM,postIM,capIM,particles,gradMap;
 const V3=THREE.Vector3, _m=new THREE.Matrix4(), _vx=new V3(), _vy=new V3(), _vz=new V3();
 const mats={}, olCache={};
@@ -1052,6 +1069,8 @@ function setupScene(){
   sunLight=new THREE.DirectionalLight(0xfff6e8,1.25); scene.add(sunLight); scene.add(sunLight.target);
   amb=new THREE.AmbientLight(0x8f86c9,.5); scene.add(amb);
   lamp=new THREE.SpotLight(0xfff1d8,0,40,.6,.5,1.2); scene.add(lamp); scene.add(lamp.target);
+  // torcia dell'amico in co-op
+  lamp2=new THREE.SpotLight(0xffe2c8,0,40,.6,.5,1.2); scene.add(lamp2); scene.add(lamp2.target);
   mats.white=toon(0xf4f1ea); mats.dark=toon(0x3a3653); mats.metal=toon(0x9aa0b8); mats.coral=toon(0xff7a59); mats.sun=toon(0xffc93c); mats.lilac=toon(0x9b8cff);
   mats.teal=new THREE.MeshBasicMaterial({color:0x35d0ba}); mats.amber=new THREE.MeshBasicMaterial({color:0xffc93c}); mats.panel=toon(0x3c5bd6,{emissive:0x0a1240});
 
@@ -1071,10 +1090,10 @@ function setupScene(){
   dustTex=new THREE.DataTexture(tex,AW,2*N,THREE.LuminanceAlphaFormat,THREE.UnsignedByteType);
   dustTex.magFilter=THREE.NearestFilter;dustTex.minFilter=THREE.NearestFilter;dustTex.generateMipmaps=false;dustTex.needsUpdate=true;
   groundMat=new THREE.ShaderMaterial({
-    uniforms:{uDust:{value:dustTex},uLA:{value:new THREE.Vector4(0,0,0,0)},uLB:{value:new V3(1,1,1)},uSun:{value:new V3(0,1,0)},uLampPos:{value:new V3()},uLampDir:{value:new V3(0,-1,0)},uLamp:{value:0}},
+    uniforms:{uDust:{value:dustTex},uLA:{value:new THREE.Vector4(0,0,0,0)},uLB:{value:new V3(1,1,1)},uSun:{value:new V3(0,1,0)},uLampPos:{value:new V3()},uLampDir:{value:new V3(0,-1,0)},uLamp:{value:0},uLamp2Pos:{value:new V3()},uLamp2Dir:{value:new V3(0,-1,0)},uLamp2:{value:0}},
     vertexShader:'varying vec3 vW;varying vec3 vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:`
-uniform sampler2D uDust;uniform vec3 uSun;uniform vec4 uLA;uniform vec3 uLB;uniform vec3 uLampPos;uniform vec3 uLampDir;uniform float uLamp;
+uniform sampler2D uDust;uniform vec3 uSun;uniform vec4 uLA;uniform vec3 uLB;uniform vec3 uLampPos;uniform vec3 uLampDir;uniform float uLamp;uniform vec3 uLamp2Pos;uniform vec3 uLamp2Dir;uniform float uLamp2;
 varying vec3 vW;varying vec3 vN;
 const float NN=${N}.0;const float QQ=0.78539816;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -1118,6 +1137,7 @@ void main(){
   vec3 Lv=uLampPos-vW;float dl=length(Lv);Lv/=dl;
   float spot=smoothstep(.78,.9,dot(-Lv,uLampDir));
   c+=col*uLamp*spot*.9/(1.+dl*dl*.02);
+  if(uLamp2>0.){vec3 L2=uLamp2Pos-vW;float d2=length(L2);L2/=d2;float sp2=smoothstep(.78,.9,dot(-L2,uLamp2Dir));c+=col*uLamp2*sp2*.9/(1.+d2*d2*.02);}
   gl_FragColor=vec4(c,1.);
 }`});
   scene.add(new THREE.Mesh(geo,groundMat));
@@ -1488,7 +1508,7 @@ function updateTrucks(dt,ppos){
     if(K.state==='home'){tg=POLE;if(dist(K.p,POLE)<6){toSilo(K.inv,K.val);K.inv=0;K.val=0;K.state='follow';}}
     else{
       // segue la T.E.R.E.S.A. corrispondente, altrimenti te
-      const T=teresaRT.length?teresaRT[i%teresaRT.length]:null;tg=T?T.p:ppos;
+      const T=teresaRT.length?teresaRT[i%teresaRT.length]:null,A=NET.friend;tg=T?T.p:(NET.role==='host'&&A&&A.p&&i%2===1?A.p:ppos);
     }
     if(tg){const d=dist(K.p,tg),stop=K.state==='home'?4:9;if(d>stop){K.f=headTo(K.p,tg);moveToward(K.p,tg,Math.min(spd*dt,d-stop));}}
     place(K.mesh,K.p,K.f);
@@ -1923,7 +1943,7 @@ function playerLaunch(){
   if(S.inv<=1e-5){toast('Il contenitore è vuoto.');return;}
   const range=25+25*L('lancio'),tg=nearestDrop(P.p,range);
   if(!tg){toast('Nessun ricevitore o autocisterna entro '+range+' m.');return;}
-  if(NET.role==='guest'){toSilo(S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');toast('🚀 Capsula spedita.');return;}
+  if(NET.role==='guest'){netSend({t:'deliver',kg:S.inv,val:S.invVal,c:1});S.inv=0;S.invVal=0;sfx('buy');toast('🚀 Capsula spedita.');return;}
   launchCap(P.p,1.8,tg,S.inv,S.invVal);S.inv=0;S.invVal=0;sfx('buy');orderEvent('capsule',1);
 }
 
@@ -1946,19 +1966,30 @@ function makeDroneRT(id,k){
   droneRT.push({kind:id,k,mesh:dm.g,rotors:dm.rotors,p:P.p.slice(),f:P.f.slice(),alt:6,state:'follow',inv:0,val:0,hex:-1,t:null,tg:null,scan:Math.random()});
 }
 function droneFly(D,tg,spd,dt,alt){if(dist(D.p,tg)>.05)D.f=headTo(D.p,tg);const done=moveToward(D.p,tg,spd*dt);D.alt+=(alt-D.alt)*Math.min(1,dt*2.5);return done;}
-function droneSpot(i){const rt=cross(P.f,P.p),side=i%2?1:-1;return offsetDir(P.p,rt,P.f,side*2.6,-2.2-i*.8);}
+// in co-op il secondo drone segue l'amico; tutti i droni corriere servono chi ha il contenitore più pieno
+function droneOwner(i){const A=NET.friend;return A&&A.p&&NET.role==='host'&&i%2===1?A:null;}
+function droneSpot(i){const A=droneOwner(i),p=A?A.p:P.p,f=A?A.f:P.f;const rt=cross(f,p),side=i%2?1:-1;return offsetDir(p,rt,f,side*2.6,-2.2-i*.8);}
+function cargoTargets(){const out=[];if(S.inv>=capacity()*.7&&S.inv>1e-5)out.push({who:'te',p:P.p,fill:S.inv/capacity()});
+  const A=NET.friend;if(NET.role==='host'&&A&&A.p&&A.inv>=A.cap*.7&&A.inv>1e-5)out.push({who:'amico',p:A.p,fill:A.inv/A.cap});return out.sort((a,b)=>b.fill-a.fill);}
 function droneDeliver(D){const g=D.tg;if(D.inv>0){if(g&&g.type==='recv'&&recvRT[g.i])recvRT[g.i].belt.items.push({d:0,kg:D.inv,val:D.val});else if(g&&g.type==='truck'&&truckRT[g.i]){truckRT[g.i].inv+=D.inv;truckRT[g.i].val+=D.val;}else toSilo(D.inv,D.val);}D.inv=0;D.val=0;D.tg=null;}
 function droneTgPos(g){return g.type==='truck'&&truckRT[g.i]?truckRT[g.i].p:g.d;}
 function findPolishHex(D){const claimed=new Set(droneRT.filter(o=>o!==D&&o.hex>=0).map(o=>o.hex));let best=-1,bd=1e9;
-  for(let h=0;h<NH;h++){if(hexDone[h]||hexInit[h]<.5||claimed.has(h)||hexRemain[h]>hexInit[h]*.15||!specMul[regionOf[cellIdx(hexDir[h*3],hexDir[h*3+1],hexDir[h*3+2])]])continue;const v=hexV(h);if(dist(v,P.p)>45)continue;const d=dist(v,D.p);if(d<bd){bd=d;best=h;}}return best;}
+  for(let h=0;h<NH;h++){if(hexDone[h]||hexInit[h]<.5||claimed.has(h)||hexRemain[h]>hexInit[h]*.15||!specMul[regionOf[cellIdx(hexDir[h*3],hexDir[h*3+1],hexDir[h*3+2])]])continue;const v=hexV(h),A=NET.friend;if(Math.min(dist(v,P.p),A&&A.p&&NET.role==='host'?dist(v,A.p):1e9)>45)continue;const d=dist(v,D.p);if(d<bd){bd=d;best=h;}}return best;}
 function updateDrones(dt){
   droneRT.forEach((D,i)=>{
     if(D.kind==='dronecargo'){
       if(D.state==='follow'){droneFly(D,droneSpot(i),CARGO_SPD*1.3,dt,4.5);
-        if(S.inv>=capacity()*.7&&S.inv>1e-5&&!droneRT.some(o=>o!==D&&o.kind==='dronecargo'&&o.state==='pick'))D.state='pick';}
-      else if(D.state==='pick'){droneFly(D,P.p,CARGO_SPD*1.5,dt,2.6);
-        if(S.inv<=1e-5)D.state='follow';
-        else if(dist(D.p,P.p)<1.8){D.inv=S.inv;D.val=S.invVal;S.inv=0;S.invVal=0;sfx('sell');D.tg=nearestDrop(D.p,1e9);D.state=D.tg?'deliver':'follow';if(!D.tg)droneDeliver(D);}}
+        const busy=new Set(droneRT.filter(o=>o!==D&&o.kind==='dronecargo'&&(o.state==='pick'||o.state==='await')).map(o=>o.who));
+        const tgt=cargoTargets().find(t=>!busy.has(t.who));if(tgt){D.state='pick';D.who=tgt.who;}}
+      else if(D.state==='pick'){const A=NET.friend,friend=D.who==='amico';
+        if(friend&&!(A&&A.p)){D.state='follow';}
+        else{const tp=friend?A.p:P.p;droneFly(D,tp,CARGO_SPD*1.5,dt,2.6);
+          if(!friend&&S.inv<=1e-5)D.state='follow';
+          else if(friend&&A.inv<=1e-5)D.state='follow';
+          else if(dist(D.p,tp)<1.8){
+            if(friend){netSend({t:'take',k:i});D.state='await';D.aw=3;}
+            else{D.inv=S.inv;D.val=S.invVal;S.inv=0;S.invVal=0;sfx('sell');D.tg=nearestDrop(D.p,1e9);D.state=D.tg?'deliver':'follow';if(!D.tg)droneDeliver(D);}}}}
+      else if(D.state==='await'){D.aw-=dt;const A=NET.friend;if(A&&A.p)droneFly(D,A.p,CARGO_SPD,dt,2.6);if(D.aw<=0)D.state='follow';}
       else if(D.state==='deliver'){const tp=droneTgPos(D.tg);if(droneFly(D,tp,CARGO_SPD,dt,6)||dist(D.p,tp)<2){droneDeliver(D);D.state='follow';}}
     } else {
       if(D.state==='follow'){droneFly(D,droneSpot(i),9,dt,4);D.scan-=dt;if(D.scan<=0){D.scan=1;const h=findPolishHex(D);if(h>=0){D.hex=h;D.t=pickInHex(h,D.p);D.state=D.t?'go':'follow';}else if(D.inv>RIF_CAP*.25){D.tg=nearestDrop(D.p,1e9);D.state='deliver';}}}
@@ -2018,7 +2049,7 @@ function stormEligible(){return !S.noStorm&&hexDoneCount>=6&&capacity()>=6;}
 function placeStormMark(){if(!S.storm)return;place(stormMark,S.storm.c,headTo(S.storm.c,POLE),.1);stormMark.visible=true;}
 function startStorm(){
   const skip=new Set();flagRT.forEach((f,k)=>{if(!perk(k))skip.add(f.hex);});
-  const cand=[];for(let h=0;h<NH;h++){if(!hexDone[h]||hexInit[h]<.5||skip.has(h))continue;cand.push([h,dist(hexV(h),P.p)]);}
+  const cand=[];for(let h=0;h<NH;h++){if(!hexDone[h]||hexInit[h]<.5||skip.has(h))continue;const v=hexV(h),A=NET.friend;cand.push([h,Math.min(dist(v,P.p),A&&A.p&&NET.role==='host'?dist(v,A.p):1e9)]);}
   if(!cand.length){S.nextStorm=S.time+120;return;}
   let pool=cand.filter(c=>c[1]<90&&c[1]>12);if(!pool.length)pool=cand.slice().sort((a,b)=>a[1]-b[1]).slice(0,10);
   if(pool.length>60)pool=pool.sort(()=>Math.random()-.5).slice(0,60);
@@ -2086,7 +2117,7 @@ function b64enc(u8){let s='';const CH=0x8000;for(let i=0;i<u8.length;i+=CH)s+=St
 function b64dec(str){const s=atob(str);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 let realT0=Date.now();
 function save(){
-  if(NET.role==='guest')return; // l'ospite gioca nella Luna dell'host: niente salvataggi locali
+  if(NET.role==='guest'||NET.wasGuest)return; // l'ospite gioca nella Luna dell'host: niente salvataggi locali, nemmeno dopo l'uscita
   if(started&&S.stats){const now=Date.now();S.stats.secondiReali+=Math.round((now-realT0)/1000);realT0=now;}
   if(!started||!account)return;
   try{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];
@@ -2139,8 +2170,8 @@ function updateHUD(){
   $('#toolName').textContent=t.name;$('#loadTxt').textContent=fmtKg(S.inv)+' / '+fmtKg(cap);
   $('#loadFill').style.width=Math.min(100,S.inv/cap*100)+'%';$('#loadBar').classList.toggle('full',S.inv>=cap-1e-4);
   const reg=regionAt(P.p);
-  $('#regionTag').textContent=(zoneOpen(ZONE_OF[reg])?'':'🔒 ')+(SPEC[reg]?SPEC[reg].icon+' ':'')+REG[reg].name+': '+fmtPct(100*(1-regRemain[reg]/regInit[reg]))+' (×'+nf1.format(REG[reg].mult)+')';
-  $('#moonTag').textContent='Luna pulita '+fmtPct(100*(1-totalRemain/totalInit))+', esagoni '+hexDoneCount+' di '+hexCountReal;
+  $('#regionTag').textContent=(zoneOpen(ZONE_OF[reg])?'':'🔒 ')+(SPEC[reg]?SPEC[reg].icon+' ':'')+REG[reg].name+': '+fmtPct(Math.max(0,100*(1-regRemain[reg]/regInit[reg])))+' (×'+nf1.format(REG[reg].mult)+')';
+  $('#moonTag').textContent='Luna pulita '+fmtPct(Math.max(0,100*(1-totalRemain/totalInit)))+', esagoni '+hexDoneCount+' di '+hexCountReal;
   $('#powerTag').textContent=(localSunI<.3?'Notte lunare qui':'Giorno lunare qui')+(LV('solare')||LV('compressore')?', base '+nf1.format(plantInfo.gen)+' kW':'');
   let p='';
   if(!openPanel()){
@@ -2192,6 +2223,11 @@ function render(dt){
   const lampOn=started?Math.max(0,1-localSunI*1.6):0;
   const lp=P.p,lf=P.f;lamp.position.set(lp[0],lp[1],lp[2]).multiplyScalar(RAD+gh+1.8);lamp.target.position.set(lp[0]*(RAD+gh)+lf[0]*8,lp[1]*(RAD+gh)+lf[1]*8,lp[2]*(RAD+gh)+lf[2]*8);lamp.intensity=lampOn*2.4;
   const u=groundMat.uniforms;u.uSun.value.copy(sd);u.uLampPos.value.copy(lamp.position);u.uLampDir.value.copy(lamp.target.position).sub(lamp.position).normalize();u.uLamp.value=lampOn;
+  {const A=NET.friend;let on2=0;
+    if(started&&A&&A.p){const fh=groundH(A.p);on2=Math.max(0,1-smooth(-.06,.25,dot(sunDir,A.p))*1.6);
+      lamp2.position.set(A.p[0],A.p[1],A.p[2]).multiplyScalar(RAD+fh+1.8);lamp2.target.position.set(A.p[0]*(RAD+fh)+A.f[0]*8,A.p[1]*(RAD+fh)+A.f[1]*8,A.p[2]*(RAD+fh)+A.f[2]*8);
+      u.uLamp2Pos.value.copy(lamp2.position);u.uLamp2Dir.value.copy(lamp2.target.position).sub(lamp2.position).normalize();if(A.bulb)A.bulb.visible=on2>.05;}
+    lamp2.intensity=on2*2.4;u.uLamp2.value=on2;}
   const now=performance.now();
   if(plantMesh.solare){const hd=plantMesh.solare.userData.head;hd.rotation.set(0,0,0);}
   MACH.forEach((id,k)=>{const g=plantMesh[id];if(!g)return;const on=plantInfo.out[k+1]>0;g.userData.light.material.emissive.setHex(on?0x35d0ba:0x000000);
