@@ -17,6 +17,18 @@ Pollice sinistro per muoverti, destro per la visuale (due dita per lo zoom),
 pulsante Pulisci da tenere premuto oppure Auto per la pulizia automatica.
 Meglio in orizzontale. Su iPhone, per lo schermo intero: Condividi > Aggiungi a Home.
 
+Nuovo aspetto e nuovo suono: interfaccia "Officina Lunare" con placche, rivetti e strumenti,
+effetti sonori nuovi e una musica di sottofondo originale che cambia di giorno, di notte e
+nelle tempeste. Volumi di musica, effetti e interfaccia in Menu > Opzioni; N spegne o
+accende la musica (anche dal pulsante 🎵 nella schermata iniziale).
+
+I veicoli stanno al garage: davanti al portone si apre il suo menu (E, V, X del controller
+o il pulsante Garage) per comprarli, potenziarli e prenderli. Gli attrezzi a mano stanno al
+ripostiglio (si compra alla stazione, scheda Macchine): lì li compri, li potenzi e ne prendi
+uno da portare con te. Con la Luna pulita al 55% il garage vende il drone recupera-veicoli,
+che riporta indietro un mezzo lasciato lontano. Nella schermata iniziale il cestino accanto a una partita
+la cancella (chiede conferma); dal Menu, "Menu principale" salva e torna all'inizio.
+
 Ribilanciamento "Officina e garage" (partita di circa 2 ore):
 - Veicoli non tascabili: si prendono in garage alla stazione e restano parcheggiati dove
   scendi (puntini verdi sulla mappa). V, croce sinistra/destra o 🚗: cambi attrezzo a mano,

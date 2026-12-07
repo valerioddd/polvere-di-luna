@@ -48,6 +48,10 @@ A schermo resta solo quello che serve mentre si pulisce; il resto sta in sottome
 - **Stazione su schermi piccoli** (touch o finestra sotto 700×560): le spiegazioni sono nascoste; *ⓘ Mostra spiegazioni* le riapre, e la descrizione di una voce compare toccandola o selezionandola. Le note di stato (zone bloccate, bonus attivo) restano sempre visibili (classe `note st`).
 - Una nuova informazione va nell'HUD solo se serve mentre si gioca; altrimenti va nel riepilogo del Menu o in una sezione.
 
+## Audio e musica
+
+Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti sintetici e una colonna sonora originale generativa che cambia con il giorno, la notte lunare e le tempeste (dettagli in `STILE.md`, sezione "Suono"). Musica, effetti e interfaccia hanno un volume ciascuno in Menu → ⚙️ Opzioni (con mouse, tastiera, controller e touch); `N` accende e spegne la musica, e nella schermata iniziale c'è il pulsante 🎵. L'audio si ferma quando la pagina va in background. Le skill usate per audio e interfaccia sono in `.claude/skills` (`audio-design`, `game-ui-ux`, `game-feel`, `threejs-game-ui-designer`, `threejs-aaa-graphics-builder`, `threejs-materials-lighting`) e per la modellazione procedurale (`threejs-geometry`, `threejs-materials`, `threejs-textures`, `threejs-performance`).
+
 ## Co-op online (2 giocatori)
 
 - **Le stanze sono partite a sé.** Nella schermata iniziale si sceglie **Gioca da solo** oppure **🤝 Nuova stanza**. Una stanza ha un **codice di 6 lettere che non cambia mai**. Una partita singola non può diventare una stanza.
@@ -67,12 +71,14 @@ A schermo resta solo quello che serve mentre si pulisce; il resto sta in sottome
 
 ## Mezzi, sacca e Ricerca
 
-- **Mezzi e sacca 🚗** (scheda della stazione, una sola per tutto): in alto la **sacca** e lo **zaino a razzo**, sotto gli attrezzi e i veicoli divisi per zona.
+- **Stazione, scheda 🎒 Sacca:** la sacca e lo zaino a razzo. Attrezzi e veicoli non si comprano più qui.
+- **Ripostiglio 🧹** (si compra nella scheda 🤖 Macchine, $8; `SLOT.ripostiglio`, accanto alla stazione): davanti alla porta (`nearShed`, `E`, `V`, `✕` o il pulsante touch *Ripostiglio*) si apre il suo menu (`openShed`). Lì si comprano, si potenziano e si prendono gli attrezzi a mano. **Se ne porta uno solo** (`S.hand`, `handTool()`): gli altri restano lì. Scendendo da un veicolo si prosegue con quello. I vecchi salvataggi che avevano già più attrezzi ricevono il ripostiglio in regalo.
+- **Potenziamento degli attrezzi a mano:** 3 livelli, ognuno +8% di larghezza e +10% di pulizia (niente velocità), prezzo ×1, ×2 e ×3 quello dell'attrezzo (`VLV_KH`), così conviene prima comprare l'attrezzo successivo.
+- **Garage 🚗:** tutti i veicoli. Davanti al portone (`nearGarage`) si apre il menu (`openGarage`): compri, potenzi (fino a 3 livelli, prezzo ×0,5, ×1 e ×2; ogni livello +12% velocità, +8% larghezza, +10% pulizia), prendi, riponi. Un veicolo comprato lì ti fa salire subito.
+- **Drone recupera-veicoli 🚁:** si compra al garage, una volta sola, con la Luna pulita al 55% (`RECALL_PCT`), per $40.000 (`RECALL_COST`, doppio nelle stanze). Dal garage, su un mezzo parcheggiato lontano, *Richiama*: il drone vola fino al mezzo, lo aggancia e lo riporta (10–60 s secondo la distanza, `S.recall`). Un richiamo alla volta. In co-op lo decide l'host (`buy` con chiave `recall:…`).
+- **Veicoli fisici, non tascabili:** restano parcheggiati dove scendi (`S.vpos`, puntini verdi sulla mappa) e da lì li riprendi (`V`, croce `←` `→` o 🚗 entro 4,5 m). Scendendo davanti al portone tornano in garage e si ricaricano.
 - **La sacca è del personaggio, non del mezzo:** tiene la stessa sabbia con ogni attrezzo e ogni veicolo. Un solo potenziamento a 18 livelli: ogni livello ×1,75 di capienza (da 0,5 kg a circa 12 t), prezzo ×1,55 (da $4, in tutto circa $19.000). Ricerca *Compattatore* e reperto del Museo la moltiplicano ancora. In co-op il livello è in comune, il contenuto è di ciascuno.
-- **Potenzia** accanto a ogni veicolo comprato: un solo pulsante, fino a 3 livelli (prezzo ×0,5, ×1 e ×2 quello del mezzo). Ogni livello: +12% velocità, +8% larghezza, +10% pulizia.
-- **Niente potenziamenti della luce:** lampada del casco, visore notturno e fari sono stati tolti perché al massimo la luce abbagliava. Nei vecchi salvataggi vengono rimborsati; la sacca parte dal livello pari al contenitore più grande che si aveva e i veicoli prendono il livello migliore fra motori e spazzole.
 - **Ricerca 🔬**: cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta) con prerequisiti. Alcuni chiedono un livello preciso, altri uno qualsiasi fra due. In fondo ai rami ci sono la Passata finale (esagoni completi al 97%), l'Impacchettatore (capsule automatiche a contenitore pieno) e le Suole aderenti.
-- **Veicoli fisici, non tascabili:** si prendono in garage alla stazione e restano parcheggiati dove scendi (`S.vpos`, puntini verdi sulla mappa). `V`, croce `←` `→` o 🚗: cambia attrezzo a mano, sale sul mezzo parcheggiato entro 4,5 m, alla stazione prende un mezzo dal garage, a bordo scende e parcheggia (alla stazione torna in garage). In co-op l'ospite manda all'host `veh` (`park`, `garage`, `take`).
 - **Batteria dei veicoli:** 5 minuti di guida (`VEH_AUT`), ricarica 4 volte più veloce (`CH_K`) in garage, alla stazione o entro 6 m da un ricevitore, assorbendo `kW × 4` dall'impianto. Scarico va in riserva: velocità e pulizia ×0,35.
 - **Ogni zona nuova si riparte a piedi:** due attrezzi a mano per zona (Tycho $1.500/$4.000, Oceano $4.000/$10.000, Polo $8.000/$20.000). I veicoli della zona ($15.000, $35.000, $70.000) si sbloccano con `ZVEH_NEED` = 8 esagoni completati in quella zona e con l'energia indicata.
 - **Teletrasporto:** solo con la Luna pulita al 60% (`TP_UNLOCK`), anche verso stazione e ricevitori; porta solo te, il veicolo resta parcheggiato. Il reperto del teletrasporto libero è nell'Oceano delle Tempeste.
@@ -104,6 +110,9 @@ Obiettivo: circa 2 ore, con le zone dopo i Mari di durata simile (circa 20 minut
 Nella partita "Valerio 2" (vecchio bilanciamento, 78 minuti) Tycho si sbloccava a 53 minuti, poi Oceano dopo 11, Polo dopo 6 e la vittoria dopo altri 8, con $2,1 milioni avanzati. Un modello semplificato (1 passo al secondo, rese dei mezzi tarate su quella partita) dà con i nuovi numeri: Tycho a circa 56 minuti, poi circa 20, 17 e 22 minuti per Tycho, Oceano e Polo, con pochi soldi avanzati. Il giocatore reale è più lento del modello (menu, scavi, viaggi), quindi la partita vera dovrebbe durare circa 2 ore o poco più.
 
 ## Salvataggi e backup (gratis, senza server)
+
+- **Schermata iniziale:** accanto a ogni partita c'è 🗑: al primo tocco chiede conferma, al secondo cancella per sempre il salvataggio e i suoi backup. Funziona con mouse, tastiera, controller e touch.
+- **Menu → 🚪 Menu principale:** salva, esce dalla stanza se sei in co-op e torna alla schermata iniziale.
 
 - **Salvataggio automatico** ogni 10 secondi in `localStorage`, come prima.
 - **Backup automatici** in IndexedDB: 6 per partita, il primo dopo un minuto e poi uno ogni 10 minuti di gioco. Prima di un ripristino o di un'importazione il gioco ne fa uno in più. Si ripristinano dal Menu → 💾 Salvataggi e backup. IndexedDB non occupa lo spazio di `localStorage` (circa 5 MB, mentre ogni salvataggio pesa circa 0,5 MB). Se `localStorage` si riempie, la partita finisce comunque nei backup e il gioco avvisa.

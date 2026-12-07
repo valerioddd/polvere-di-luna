@@ -6,7 +6,7 @@ Guida di stile di Polvere di Luna. **Ogni nuova schermata, pannello, pulsante, e
 
 Un cartone animato 3D "pulito" con tanti dettagli, a metà tra il vintage industriale anni '60-'70 e lo spaziale. Sembra un giocattolo di qualità o un modellino: forme morbide e un po' massicce, superfici lisce e opache, niente contorni neri, ma ogni oggetto è pieno di piccoli particolari da veicolo da lavoro: griglie di aerazione, fari, paraurti, strisce colorate, oblò, rivetti, spie.
 
-È uno stile **nostro**: niente loghi, nomi, personaggi o modelli presi da altri giochi. I caschi sono bolle di vetro con dentro una calotta scura (niente facce o occhi disegnati), l'emblema è quello di Polvere di Luna (falce di Luna con scopa).
+È uno stile **nostro**: niente loghi, nomi, personaggi o modelli presi da altri giochi. I caschi sono bolle di vetro con dentro una calotta scura su cui si accendono **due occhi nostri**: pillole crema con pupilla antracite e riflesso, su uno schermo curvo (`mkFace`). Si muovono (seguono le curve, da fermi si guardano intorno), sbattono le palpebre e cambiano espressione: felice ad archi, stupito, concentrato mentre pulisci, stanco a sacca piena, imbronciato sui "no", assonnato da fermo. Mai occhi ovali azzurri o altre facce prese da altri giochi, l'emblema è quello di Polvere di Luna (falce di Luna con scopa).
 
 ## Tavolozza
 
@@ -41,6 +41,17 @@ I modelli sono costruiti da zero partendo dalla **funzione** di ogni oggetto: la
 - **Dettagli ricorrenti:** fari (`lampAt`), lampeggianti (`beaconAt`), griglie (`ventAt`), anelli di pericolo (`hazardRing`), sedili (`seatAt`).
 - **Movimento:** gravità lunare: passi lunghi e saltellanti, mezzi che ondeggiano piano, polvere che ricade lenta.
 
+## 3D: dettagli (Officina Lunare 2)
+
+Tutti i modelli sono stati rifatti con molti più particolari. Le forme restano nostre: gli screenshot di altri giochi servono solo come riferimento per la quantità di dettaglio, mai per copiarne personaggi, loghi o veicoli.
+
+- **Kit di dettaglio** (sezione `modelli 3D`): `windowAt` (vetro scuro con cornice e riflesso), `mirrorAt`, `handleAt`, `fenderAt` (parafango con bordino), `bumperAt` (paraurti con indicatori ambra), `lightBarAt`, `stripe2` (doppia striscia ruggine-senape), `steerAt`, `dashAt` (schermo e quadrante), `seatAt` (cuciture, poggiatesta, cintura), `springAt` (molle), `hoseAt`, `bolts`/`boltRing`, `hatchAt` (portelli imbullonati), `discBrushAt`, `dishAt`, `ladderAt`, `railAt`.
+- **Decalcomanie su canvas** (`decalAt`): emblema, targa con numero del mezzo, strisce di pericolo, avvisi, quadranti, schermi accesi, scritte. Niente immagini esterne.
+- **Ruote** con spalla tonda, tasselli, cerchio a razze con fori, bulloni e coprimozzo senape. **Spazzole** con flange, motorino e setole bicolore. **Cofani** crema con nervature del colore del mezzo e striscia di pericolo.
+- **Astronauta:** tuta trapuntata, imbracatura, scatola di comando con schermo, tubi verso lo zaino, collare imbullonato, casco con calotta posteriore e cuffie, guanti con dita, ginocchiere, scarponi con suola scolpita. Gomiti e ginocchia sono cerniere vere (`userData.lower`): seduto piega le ginocchia, camminando le flette.
+- **Prestazioni:** `bakeDeep` unisce i pezzi statici per materiale (pochi disegni per modello, geometrie in cache per chiave). Le parti che si muovono (`dyn`: ruote, spazzole, arti, rotori, pistone, gemma) restano separate e vengono unite al loro interno. Anelli, sfere e scatole arrotondate hanno una suddivisione proporzionale alla misura.
+- Materiali nuovi: `panel`, `plastic`, `seat`, `grip`, `glove`, `chrome`, `mesh`, luci `amber`, `tail`, `green`, `stat`. Restano le regole: mai metalness intermedia, niente contorni.
+
 ## Interfaccia
 
 - **HUD:** chip antracite semitrasparenti con angoli tondi (12px) e una doppia striscia ruggine-senape in alto. Numeri grandi in Barlow Condensed.
@@ -52,6 +63,29 @@ I modelli sono costruiti da zero partendo dalla **funzione** di ogni oggetto: la
 - **Caratteri:** Barlow Condensed 600–700 per titoli, numeri e pulsanti; Nunito 600–800 per il testo.
 - **Focus:** anello azzurro `#4fb3c8` di 3px, uguale per tastiera, controller (`body.gpnav`) e touch.
 - **Movimento UI:** comparse rapide con un piccolo rimbalzo (~.2s). Tutto si spegne con `prefers-reduced-motion`.
+
+## Dettagli (Officina Lunare 2)
+
+Sezione `/* ===== OFFICINA LUNARE 2 ===== */` in fondo allo stile. Tutto quello che è nuovo riusa questi pezzi:
+
+- **Placche:** i chip dell'HUD sono lamiere antracite con luce dall'alto (`--plate`, `--plate-hi`), doppia striscia ruggine-senape e **rivetti** agli angoli (`--rv`, sui riquadri grandi e sulla testata dei pannelli).
+- **Etichette strumento:** testo piccolo MAIUSCOLO spaziato con una spia verde (`.hlbl`), come "Fondi della base". Le etichette a destra hanno una spia del loro colore (regione senape, Luna verde, energia azzurra, stanza bianca lampeggiante).
+- **Fondi animati:** il numero scorre verso il valore vero (`hudAnim`), fa un piccolo salto dorato quando entrano soldi e trema in ruggine quando escono.
+- **Barre:** canale incassato, riempimento verniciato (`--mustard-g`, `--rust-g`) e tacche ogni 10%; piena = ruggine che pulsa.
+- **Minimappa:** ghiera metallica con 12 tacche, vetro con riflesso e freccia senape di marcia al centro.
+- **Notifiche:** placca con barra colorata a sinistra e una sottile barra in basso che si consuma con la durata.
+- **Pannelli:** carta da progetto (griglia leggera), testata zigrinata con emblema tondo e rivetti; le voci acquistabili hanno il bordo sinistro senape; schede con sottolineatura senape; ✕ che ruota.
+- **Schermata iniziale:** badge con emblema, titolo a cinque strati (ruggine, senape, antracite), scheda di missione con rivetti, ingresso a cascata.
+- **Vignettatura** leggera sul bordo della scena, raggi lenti dietro "Luna pulita!".
+- Emblema SVG `#i-emblem` (falce di Luna con scopa e stellina), nota `#i-note`.
+- Ogni animazione nuova si spegne con `prefers-reduced-motion`.
+
+## Suono
+
+- **Bus:** musica (filtro che si chiude a 2,6 kHz quando un pannello è aperto, ducking sotto gli eventi grandi), effetti, interfaccia; riverbero condiviso; limitatore sul master (picchi sotto -3 dB, musica intorno a -23 dB RMS). Volumi in Menu → Opzioni, salvati in `pdl-audio`; il cursore è elevato al quadrato.
+- **Effetti** tutti sintetizzati (`sfx`): campanelle FM per vendite ed esagoni, intonate sull'accordo che sta suonando; fanfara di ottoni morbidi per regioni, zone e reperti; allarme a due toni per le tempeste; boato per i meteoriti; soffio per il razzo; lancio della capsula; clic, schede, apertura e chiusura dei pannelli, "no" sui pulsanti non disponibili. Spazzola con fruscio "grattato", ronzio elettrico dei veicoli che sale con la velocità.
+- **Musica** originale e generativa, "Lounge della Tranquillità": 92 BPM con un po' di swing, Re lidio / Si minore, pad di seghe stonate, basso pizzicato, piano elettrico FM, batteria spazzolata e un theremin con portamento ed eco. Sezioni di 8 battute (intro, A, A2, B, A2, pausa) con una melodia nuova a ogni giro. Notte: armonia in Si minore e suono più scuro. Tempesta: progressione tesa, cassa in quattro e arpeggiatore. La batteria entra quando ti muovi o pulisci. Menu: solo pad e campanelle.
+- Lo stile del suono segue quello grafico: anni '60-'70, caldo, morbido, niente suoni aggressivi.
 
 ## Icone
 
