@@ -19,6 +19,16 @@ Ogni modifica, anche piccola, può cambiare il ritmo del gioco. **Dopo ogni modi
 
 Per verificare usa le statistiche (Menu → ⚙️ Opzioni → 📊 Esporta statistiche) e una partita di prova. Nel messaggio di commit scrivi cosa hai controllato.
 
+## Salvataggi e compatibilità fra versioni
+
+Ogni salvataggio porta il numero dell'ultima migrazione applicata (`S.mig`). Quando una nuova versione cambia qualcosa che un giocatore aveva già ottenuto, si aggiunge una migrazione in `MIGRATIONS` (in cima a `newState`) con il numero successivo: al caricamento il gioco applica in ordine quelle mancanti, rimborsa quello che non esiste più e lo spiega con un avviso. Regole:
+1. le migrazioni già pubblicate non si cambiano né si tolgono;
+2. ogni campo nuovo dello stato ha un default in `newState()` (`fillDefaults` lo aggiunge anche ai salvataggi vecchi);
+3. gli `id` di attrezzi, mezzi e macchine non si rinominano: se serve, si aggiunge una conversione (`LEGACY_VEH` o una migrazione);
+4. cambiare prezzi o rese non richiede migrazioni; togliere o limitare qualcosa sì (rimborso al prezzo pagato).
+
+Migrazioni: **1** (dicembre 2026) le autocisterne oltre il numero di T.E.R.E.S.A. vengono rimborsate.
+
 ## Pubblicazione su Netlify (si aggiorna a ogni commit)
 
 Il file `netlify.toml` dice già a Netlify cosa fare:
@@ -65,7 +75,7 @@ Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti 
 - **Codice sbagliato:** se la stanza non esiste online, il gioco lo dice e riprova ogni 5 secondi. Non si può più creare per sbaglio una seconda partita con lo stesso codice. Le stanze create prima del salvataggio online vanno online appena chi le ha sul dispositivo le riapre.
 - **Economia della stanza:** i prezzi sono **raddoppiati**, perché si gioca in due. Ogni acquisto (mezzi, edifici, impianto, droni…) vale per entrambi.
 - **Cosa è in comune:** polvere, soldi, edifici, mezzi acquistati, robot, droni, T.E.R.E.S.A., impianto, ordini, tempeste e Museo. Vi vedete muovere e pulire. Ognuno ha il proprio mezzo e il contenuto della propria sacca (il livello della sacca è in comune).
-- **Aiutanti condivisi:** i droni corriere servono entrambi i giocatori (il secondo segue l'amico e prende il carico di chi ha il contenitore più pieno). Il drone di rifinitura lavora vicino a tutti e due. Senza T.E.R.E.S.A. la seconda autocisterna segue l'amico, e le tempeste colpiscono vicino a uno dei due.
+- **Aiutanti condivisi:** i droni corriere servono entrambi i giocatori (il secondo segue l'amico e prende il carico di chi ha il contenitore più pieno). Il drone di rifinitura lavora vicino a tutti e due. Le autocisterne seguono solo le T.E.R.E.S.A.; le tempeste colpiscono vicino a uno dei due.
 - **Progressi condivisi:** serie di esagoni, ordini (anche quelli con un mezzo specifico e con le capsule), scavi del Museo e vittoria valgono per entrambi.
 - **Uscita:** chi chiude la pagina o va su un altro sito esce subito dalla stanza, e l'altro giocatore viene avvisato. Se dall'altro giocatore non arriva nulla per 15 secondi (browser chiuso di colpo, rete persa, app lasciata in background), esce comunque. La stanza dell'host resta aperta per un nuovo ingresso.
 - **Tecnologia, in diretta:** i due browser si collegano direttamente fra loro con WebRTC, tramite [PeerJS](https://peerjs.com/). Il servizio gratuito di PeerJS mette in contatto i due giocatori e, sulle reti difficili, fa passare i dati da un server di inoltro. L'identità PeerJS `pdl-CODICE` fa da "chiave": può averla un solo host alla volta.
@@ -85,8 +95,10 @@ Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti 
 - **Drone recupera-veicoli 🚁:** si compra al garage, una volta sola, con la Luna pulita al 55% (`RECALL_PCT`), per $40.000 (`RECALL_COST`, doppio nelle stanze). Dal garage, su un mezzo parcheggiato lontano, *Richiama*: il drone vola fino al mezzo, lo aggancia e lo riporta (10–60 s secondo la distanza, `S.recall`). Un richiamo alla volta. In co-op lo decide l'host (`buy` con chiave `recall:…`).
 - **Veicoli fisici, non tascabili:** restano parcheggiati dove scendi (`S.vpos`, puntini verdi sulla mappa) e da lì li riprendi (`V`, croce `←` `→` o 🚗 entro 4,5 m). Scendendo davanti al portone tornano in garage e si ricaricano.
 - **La sacca è del personaggio, non del mezzo:** tiene la stessa sabbia con ogni attrezzo e ogni veicolo. Un solo potenziamento a 18 livelli: ogni livello ×1,75 di capienza (da 0,5 kg a circa 12 t), prezzo ×1,55 (da $4, in tutto circa $19.000). Ricerca *Compattatore* e reperto del Museo la moltiplicano ancora. In co-op il livello è in comune, il contenuto è di ciascuno.
-- **Ricerca 🔬**: cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta) con prerequisiti. Alcuni chiedono un livello preciso, altri uno qualsiasi fra due. In fondo ai rami ci sono la Passata finale (esagoni completi al 97%), l'Impacchettatore (capsule automatiche a contenitore pieno) e le Suole aderenti.
-- **Batteria dei veicoli:** 5 minuti di guida (`VEH_AUT`), ricarica 4 volte più veloce (`CH_K`) in garage, alla stazione o entro 6 m da un ricevitore, assorbendo `kW × 4` dall'impianto. Scarico va in riserva: velocità e pulizia ×0,35.
+- **Ricerca 🔬**: cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta) con prerequisiti. Alcuni chiedono un livello preciso, altri uno qualsiasi fra due. In fondo ai rami ci sono la Passata finale (esagoni attivi al 92%), l'Impacchettatore (capsule automatiche a contenitore pieno) e le Suole aderenti.
+- **Mezzi veloci (⚡):** mentre raccolgono polvere vanno al 70% della loro velocità (`FAST_CLEAN`); per spostarsi, o spazzando terreno già pulito, vanno a velocità piena. Così coprono circa quanto i mezzi larghi, ma restano i migliori per viaggiare.
+- **Batteria dei veicoli:** 5 minuti di guida (`VEH_AUT`), ricarica 2,5 volte più veloce (`VEH_CH`: da vuoto a pieno 2 minuti) in garage, alla stazione o entro 6 m da un ricevitore, assorbendo `kW × 2,5` dall'impianto. Nel riquadro del mezzo, nel garage e nella scelta rapida si vedono percentuale, velocità di carica (%/min) e tempo al pieno; a carica completa arriva un avviso. Scarico va in riserva: velocità e pulizia ×0,35.
+- **Scope dei Mari:** spazzolino (gratis), spazzolino da unghie $8, scopino $25, scopa da casa $70, scopa larga $180, scopa extra larga $400. Ogni passo allarga la spazzola e pulisce più a fondo; la extra larga arriva dopo circa 10-15 minuti, poco prima dei primi veicoli ($300 + garage).
 - **Ogni zona nuova si riparte a piedi:** due attrezzi a mano per zona (Tycho $1.500/$4.000, Oceano $4.000/$10.000, Polo $8.000/$20.000). I veicoli della zona ($15.000, $35.000, $70.000) si sbloccano con `ZVEH_NEED` = 8 esagoni completati in quella zona e con l'energia indicata.
 - **Teletrasporto:** solo con la Luna pulita al 60% (`TP_UNLOCK`), anche verso stazione e ricevitori; porta solo te, il veicolo resta parcheggiato. Il reperto del teletrasporto libero è nell'Oceano delle Tempeste.
 - **Lanciacapsule:** reperto a Tycho, gittata 30 m più 15 m per livello di *Lancio potenziato* (max 60 m). Impacchettatore 25 m.
@@ -98,7 +110,7 @@ Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti 
 
 - Costa $15.000 (×1,8 per ognuna in più, **fino a 3**). Batteria da 4 minuti: quando è scarica va a ricaricarsi alla stazione o al ricevitore più vicino. Pulisce con raggio 1,5 m a 4,5 m/s.
 - **La prima T.E.R.E.S.A. comprata lavora nelle zone già sbloccate in quel momento.** Per le zone successive c'è un potenziamento per zona, nella scheda 🤖 Macchine sotto la T.E.R.E.S.A.: Altopiani di Tycho $25.000, Oceano delle Tempeste $60.000, Polo Sud $120.000 (doppi nelle stanze).
-- **Autocisterne:** $15.000 ×1,8 (fino a 3). La prima segue te, le altre le T.E.R.E.S.A.; batteria da 6 minuti di marcia, si ricaricano al deposito.
+- **Autocisterne:** sono l'ultimo potenziamento della T.E.R.E.S.A. (Macchine → sotto la T.E.R.E.S.A.), una per ognuna: $15.000 ×1,8, al massimo tante quante le T.E.R.E.S.A. L'autocisterna N segue la T.E.R.E.S.A. N e raccoglie le sue capsule; nessuna segue il giocatore (ci si può comunque scaricare passandoci vicino). Batteria da 6 minuti di marcia, si ricaricano al deposito.
 - **Droni di rifinitura eliminati** (rimborsati nei vecchi salvataggi, `migrateBalance3`). Il drone corriere costa $2.500 e ha una batteria da 3 minuti. Vale per tutte le T.E.R.E.S.A.; si compra con la zona sbloccata e almeno una T.E.R.E.S.A.
 - **Bordi:** una T.E.R.E.S.A. pulisce solo le celle delle zone che conosce (`terMul`). Se in un esagono resta polvere solo dove non può lavorare, non si ferma: lo salta per 2 minuti (`terSkip`) e passa all'esagono successivo. Se un punto non si raggiunge in 25 secondi ne sceglie un altro.
 - Nei vecchi salvataggi con T.E.R.E.S.A. già comprate, le zone sbloccate al momento del caricamento valgono come insegnate.
