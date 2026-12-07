@@ -42,7 +42,7 @@ Il gioco è un'app installabile: ha un file `manifest.webmanifest`, le icone e u
 ## Interfaccia essenziale (soprattutto su telefono)
 
 A schermo resta solo quello che serve mentre si pulisce; il resto sta in sottomenu.
-- **HUD touch:** fondi, minimappa con la regione, carico, una riga di ordini, levetta e Pulisci. In alto solo 🗺️ Mappa e ☰ Menu; 🚗 Mezzo compare con almeno due mezzi per la zona (con tre o più apre una griglia di scelta), 🏗️ Strutture solo quando c'è qualcosa da piazzare, ♻️ Auto solo dopo lo sblocco. Al massimo due notifiche insieme.
+- **HUD touch:** fondi, minimappa con la regione, carico, una riga di ordini, levetta e Pulisci. In alto solo 🗺️ Mappa e ☰ Menu; 🚗 Mezzo compare quando puoi cambiare attrezzo, salire su un veicolo vicino o in garage, o scendere (con tre o più voci apre una griglia di scelta), 🏗️ Strutture solo quando c'è qualcosa da piazzare, ♻️ Auto solo dopo lo sblocco. Al massimo due notifiche insieme.
 - **Ordini nell'HUD:** una riga con l'ordine più avanti; si aprono tutti con un clic o un tocco, `O` o `◯` del controller.
 - **Menu:** riepilogo (Luna, esagoni, regione, ricavi, luce, energia, stanza) e sezioni richiudibili, una aperta alla volta: Mezzi, Amico, Partite, Salvataggi, Comandi, Guida (con sottosezioni), Opzioni (schermo intero, tempeste, statistiche, ricomincia). Con il controller si scorrono solo le voci visibili.
 - **Stazione su schermi piccoli** (touch o finestra sotto 700×560): le spiegazioni sono nascoste; *ⓘ Mostra spiegazioni* le riapre, e la descrizione di una voce compare toccandola o selezionandola. Le note di stato (zone bloccate, bonus attivo) restano sempre visibili (classe `note st`).
@@ -72,16 +72,36 @@ A schermo resta solo quello che serve mentre si pulisce; il resto sta in sottome
 - **Potenzia** accanto a ogni veicolo comprato: un solo pulsante, fino a 3 livelli (prezzo ×0,5, ×1 e ×2 quello del mezzo). Ogni livello: +12% velocità, +8% larghezza, +10% pulizia.
 - **Niente potenziamenti della luce:** lampada del casco, visore notturno e fari sono stati tolti perché al massimo la luce abbagliava. Nei vecchi salvataggi vengono rimborsati; la sacca parte dal livello pari al contenitore più grande che si aveva e i veicoli prendono il livello migliore fra motori e spazzole.
 - **Ricerca 🔬**: cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta) con prerequisiti. Alcuni chiedono un livello preciso, altri uno qualsiasi fra due. In fondo ai rami ci sono la Passata finale (esagoni completi al 97%), l'Impacchettatore (capsule automatiche a contenitore pieno) e le Suole aderenti.
+- **Veicoli fisici, non tascabili:** si prendono in garage alla stazione e restano parcheggiati dove scendi (`S.vpos`, puntini verdi sulla mappa). `V`, croce `←` `→` o 🚗: cambia attrezzo a mano, sale sul mezzo parcheggiato entro 4,5 m, alla stazione prende un mezzo dal garage, a bordo scende e parcheggia (alla stazione torna in garage). In co-op l'ospite manda all'host `veh` (`park`, `garage`, `take`).
+- **Batteria dei veicoli:** 5 minuti di guida (`VEH_AUT`), ricarica 4 volte più veloce (`CH_K`) in garage, alla stazione o entro 6 m da un ricevitore, assorbendo `kW × 4` dall'impianto. Scarico va in riserva: velocità e pulizia ×0,35.
+- **Ogni zona nuova si riparte a piedi:** due attrezzi a mano per zona (Tycho $1.500/$4.000, Oceano $4.000/$10.000, Polo $8.000/$20.000). I veicoli della zona ($15.000, $35.000, $70.000) si sbloccano con `ZVEH_NEED` = 8 esagoni completati in quella zona e con l'energia indicata.
+- **Teletrasporto:** solo con la Luna pulita al 60% (`TP_UNLOCK`), anche verso stazione e ricevitori; porta solo te, il veicolo resta parcheggiato. Il reperto del teletrasporto libero è nell'Oceano delle Tempeste.
+- **Lanciacapsule:** reperto a Tycho, gittata 30 m più 15 m per livello di *Lancio potenziato* (max 60 m). Impacchettatore 25 m.
 - **Zaino a razzo:** `Maiusc`, `L3`, `✕` lontano dalla stazione oppure il pulsante 💨.
 - **Strutture:** ricevitori, robot e droni spazzini si spostano dove sei (*Sposta qui*). Smontandoli si riottiene tutto quello che si era speso, nastro compreso.
 - Tutti i prezzi nuovi passano da `disc()`, quindi nelle stanze co-op sono doppi. Rete fornitori sconta attrezzi, mezzi, sacca, potenziamenti dei mezzi e zaino a razzo.
 
 ## T.E.R.E.S.A. e zone
 
-- Costa $9.000 (×1,55 per ognuna in più, fino a 5).
-- **La prima T.E.R.E.S.A. comprata lavora nelle zone già sbloccate in quel momento.** Per le zone successive c'è un potenziamento per zona, nella scheda 🤖 Macchine sotto la T.E.R.E.S.A.: Altopiani di Tycho $6.000, Oceano delle Tempeste $13.000, Polo Sud $24.000 (doppi nelle stanze). Vale per tutte le T.E.R.E.S.A.; si compra con la zona sbloccata e almeno una T.E.R.E.S.A.
+- Costa $15.000 (×1,8 per ognuna in più, **fino a 3**). Batteria da 4 minuti: quando è scarica va a ricaricarsi alla stazione o al ricevitore più vicino. Pulisce con raggio 1,5 m a 4,5 m/s.
+- **La prima T.E.R.E.S.A. comprata lavora nelle zone già sbloccate in quel momento.** Per le zone successive c'è un potenziamento per zona, nella scheda 🤖 Macchine sotto la T.E.R.E.S.A.: Altopiani di Tycho $25.000, Oceano delle Tempeste $60.000, Polo Sud $120.000 (doppi nelle stanze).
+- **Autocisterne:** $15.000 ×1,8 (fino a 3). La prima segue te, le altre le T.E.R.E.S.A.; batteria da 6 minuti di marcia, si ricaricano al deposito.
+- **Droni di rifinitura eliminati** (rimborsati nei vecchi salvataggi, `migrateBalance3`). Il drone corriere costa $2.500 e ha una batteria da 3 minuti. Vale per tutte le T.E.R.E.S.A.; si compra con la zona sbloccata e almeno una T.E.R.E.S.A.
 - **Bordi:** una T.E.R.E.S.A. pulisce solo le celle delle zone che conosce (`terMul`). Se in un esagono resta polvere solo dove non può lavorare, non si ferma: lo salta per 2 minuti (`terSkip`) e passa all'esagono successivo. Se un punto non si raggiunge in 25 secondi ne sceglie un altro.
 - Nei vecchi salvataggi con T.E.R.E.S.A. già comprate, le zone sbloccate al momento del caricamento valgono come insegnate.
+
+## Energia e impianto
+
+- **Rete della base:** campo solare e banco batterie alimentano le macchine dell'impianto **e la ricarica** di veicoli, robot, droni, T.E.R.E.S.A. e autocisterne (`chargeStep`, `gridFrac`). Se la potenza non basta, tutto va più piano; di notte serve il banco batterie.
+- **Requisiti per comprare** (`PWR_REQ`, [campo solare, banco batterie]): monopattino e rullo [1,0], moto e trattore [3,1], mezzi di Tycho [5,3], dell'Oceano [7,5], del Polo [9,7]; robot [1,0], drone spazzino [2,1], drone corriere [3,2], autocisterna [4,2], T.E.R.E.S.A. [5,3].
+- **Sblocco delle zone:** zona precedente al 55%, prodotto dell'impianto e una macchina a un livello minimo: Tycho 400 kg di sabbia e compressore 5, Oceano 500 kg di pietra e pressa 6, Polo Sud 400 kg di cristallo e forno 6.
+- **Livelli e prezzi:** campo solare 12 livelli ($150 ×1,85), batterie 10 ($200 ×1,8), silo 12, compressore, pressa, forno e incudine 8 livelli ciascuno ($600 ×1,8, $2.500 ×1,75, $6.000 ×1,65, $30.000 ×1,7) con resa per livello più alta di prima.
+
+## Ritmo della partita (modello di bilanciamento)
+
+Obiettivo: circa 2 ore, con le zone dopo i Mari di durata simile (circa 20 minuti l'una). Regole seguite, dalla matematica dei giochi incrementali: costi esponenziali con produzione lineare, prezzi di ogni zona proporzionali al guadagno atteso in quella zona, niente premi che crescono con tutto il guadagnato (gli ordini ora pagano un valore fisso per zona, `ORD_BASE`), bonus regionali dimezzati.
+
+Nella partita "Valerio 2" (vecchio bilanciamento, 78 minuti) Tycho si sbloccava a 53 minuti, poi Oceano dopo 11, Polo dopo 6 e la vittoria dopo altri 8, con $2,1 milioni avanzati. Un modello semplificato (1 passo al secondo, rese dei mezzi tarate su quella partita) dà con i nuovi numeri: Tycho a circa 56 minuti, poi circa 20, 17 e 22 minuti per Tycho, Oceano e Polo, con pochi soldi avanzati. Il giocatore reale è più lento del modello (menu, scavi, viaggi), quindi la partita vera dovrebbe durare circa 2 ore o poco più.
 
 ## Salvataggi e backup (gratis, senza server)
 

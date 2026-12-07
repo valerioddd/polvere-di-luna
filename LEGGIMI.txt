@@ -17,6 +17,20 @@ Pollice sinistro per muoverti, destro per la visuale (due dita per lo zoom),
 pulsante Pulisci da tenere premuto oppure Auto per la pulizia automatica.
 Meglio in orizzontale. Su iPhone, per lo schermo intero: Condividi > Aggiungi a Home.
 
+Ribilanciamento "Officina e garage" (partita di circa 2 ore):
+- Veicoli non tascabili: si prendono in garage alla stazione e restano parcheggiati dove
+  scendi (puntini verdi sulla mappa). V, croce sinistra/destra o 🚗: cambi attrezzo a mano,
+  sali sul mezzo parcheggiato vicino, prendi un mezzo dal garage, oppure scendi.
+- Batterie: veicoli, robot, droni, T.E.R.E.S.A. e autocisterne hanno un'autonomia e si
+  ricaricano alla stazione o vicino a un ricevitore con la corrente dell'impianto. Per
+  comprarli servono campo solare e banco batterie al livello indicato.
+- In ogni zona nuova si riparte a piedi con i suoi attrezzi a mano; i veicoli della zona si
+  sbloccano con 8 esagoni completati lì. Le zone chiedono anche una macchina dell'impianto:
+  compressore liv. 5 per Tycho, pressa liv. 6 per l'Oceano, forno liv. 6 per il Polo Sud.
+- T.E.R.E.S.A. al massimo 3, autocisterne più care; niente più droni di rifinitura (rimborsati).
+- Lanciacapsule a Tycho, gittata 30 m (60 m con la ricerca). Teletrasporto dal 60% di Luna
+  pulita, e porta solo te. Premi degli ordini fissi per zona.
+
 Novità:
 - Polveri speciali: Tycho (magnetica), Oceano delle Tempeste (appiccicosa), Polo Sud
   (ghiacciata, si scivola). Servono gli accessori della stazione, che si sbloccano in ordine.
