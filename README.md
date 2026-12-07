@@ -56,17 +56,24 @@ Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti 
 
 - **Le stanze sono partite a sé.** Nella schermata iniziale si sceglie **Gioca da solo** oppure **🤝 Nuova stanza**. Una stanza ha un **codice di 6 lettere che non cambia mai**. Una partita singola non può diventare una stanza.
 - **Entrare:** l'amico apre il link `…/?stanza=CODICE`, oppure scrive il codice, e preme **Entra nella stanza**. Poi la stanza compare nell'elenco delle sue partite.
-- **Chiunque abbia il codice tiene viva la stanza:**
-  - ogni giocatore salva sul proprio dispositivo una copia del mondo della stanza;
-  - il primo che entra apre la stanza e può giocare anche da solo, chi arriva dopo entra;
-  - se chi esce è quello che l'aveva aperta, l'altro riapre la stanza da solo e continua;
-  - se chi entra ha una versione più avanzata (più tempo di gioco), la stanza passa a quella, così non si perdono progressi e non nascono partite parallele.
+- **La stanza è salvata online e c'è sempre:** chi ha il codice ci entra e gioca anche se l'altro è offline, e trova tutti i progressi fatti dall'altro.
+  - il primo che entra apre la stanza (fa da host) e gioca anche da solo; chi arriva dopo entra con lui e giocano in diretta;
+  - l'host salva il mondo comune online ogni 30 secondi, quando la scheda va in secondo piano e quando esce (Menu principale, *Esci dalla stanza*, chiusura della pagina);
+  - se l'host esce, l'altro riapre la stanza da solo e continua a salvarla lui;
+  - ognuno tiene anche una copia sul proprio dispositivo, con i backup; all'ingresso vince la versione più nuova fra quella online e quella del dispositivo;
+  - **dati personali:** posizione, contenuto della sacca, attrezzo in mano, mezzo e statistiche restano di ciascun giocatore. Chi entra per la prima volta parte dalla base. Un mezzo su cui l'altro era salito risulta parcheggiato dove l'ha lasciato.
+- **Codice sbagliato:** se la stanza non esiste online, il gioco lo dice e riprova ogni 5 secondi. Non si può più creare per sbaglio una seconda partita con lo stesso codice. Le stanze create prima del salvataggio online vanno online appena chi le ha sul dispositivo le riapre.
 - **Economia della stanza:** i prezzi sono **raddoppiati**, perché si gioca in due. Ogni acquisto (mezzi, edifici, impianto, droni…) vale per entrambi.
 - **Cosa è in comune:** polvere, soldi, edifici, mezzi acquistati, robot, droni, T.E.R.E.S.A., impianto, ordini, tempeste e Museo. Vi vedete muovere e pulire. Ognuno ha il proprio mezzo e il contenuto della propria sacca (il livello della sacca è in comune).
 - **Aiutanti condivisi:** i droni corriere servono entrambi i giocatori (il secondo segue l'amico e prende il carico di chi ha il contenitore più pieno). Il drone di rifinitura lavora vicino a tutti e due. Senza T.E.R.E.S.A. la seconda autocisterna segue l'amico, e le tempeste colpiscono vicino a uno dei due.
 - **Progressi condivisi:** serie di esagoni, ordini (anche quelli con un mezzo specifico e con le capsule), scavi del Museo e vittoria valgono per entrambi.
 - **Uscita:** chi chiude la pagina o va su un altro sito esce subito dalla stanza, e l'altro giocatore viene avvisato. Se dall'altro giocatore non arriva nulla per 15 secondi (browser chiuso di colpo, rete persa, app lasciata in background), esce comunque. La stanza dell'host resta aperta per un nuovo ingresso.
-- **Tecnologia:** i due browser si collegano direttamente fra loro con WebRTC, tramite [PeerJS](https://peerjs.com/). Il servizio gratuito di PeerJS mette in contatto i due giocatori e, sulle reti difficili, fa passare i dati da un server di inoltro. Non c'è nessun server nostro e nessun costo. Serve una pagina in HTTPS (Netlify lo è) e una connessione a internet.
+- **Tecnologia, in diretta:** i due browser si collegano direttamente fra loro con WebRTC, tramite [PeerJS](https://peerjs.com/). Il servizio gratuito di PeerJS mette in contatto i due giocatori e, sulle reti difficili, fa passare i dati da un server di inoltro. L'identità PeerJS `pdl-CODICE` fa da "chiave": può averla un solo host alla volta.
+- **Tecnologia, salvataggio online:** una funzione Netlify (`netlify/functions/room.mjs`, indirizzo `/api/room/CODICE`) tiene il mondo della stanza in Netlify Blobs, compresso (circa 320 KB). Gratis nel piano free di Netlify. Ogni salvataggio dichiara la versione da cui parte (`?base=N`): se online ce n'è una più nuova (`409`), il gioco mette la propria copia nei backup e carica quella online, così nessuno sovrascrive i progressi dell'altro. La versione sta in `S.room.rev`. Il codice della stanza è la chiave: chi lo conosce può entrare.
+  - `package.json` serve solo a Netlify per installare `@netlify/blobs`. Il service worker non mette mai in cache `/api/`.
+  - Aperto da file (doppio clic) il gioco non ha il salvataggio online: la stanza resta solo sul dispositivo e il riquadro Amico lo dice.
+  - Per provarlo in locale senza Netlify basta un piccolo server che risponda come la funzione (stesse regole su `rev` e `409`).
+- Serve una pagina in HTTPS (Netlify lo è) e una connessione a internet.
 - **Ruoli:** chi ospita tiene lo stato ufficiale della partita (soldi, acquisti, macchine, impianto, ordini, tempeste). La polvere si sincronizza cella per cella in entrambe le direzioni.
 
 ## Mezzi, sacca e Ricerca
@@ -118,7 +125,7 @@ Nella partita "Valerio 2" (vecchio bilanciamento, 78 minuti) Tycho si sbloccava 
 - **Backup automatici** in IndexedDB: 6 per partita, il primo dopo un minuto e poi uno ogni 10 minuti di gioco. Prima di un ripristino o di un'importazione il gioco ne fa uno in più. Si ripristinano dal Menu → 💾 Salvataggi e backup. IndexedDB non occupa lo spazio di `localStorage` (circa 5 MB, mentre ogni salvataggio pesa circa 0,5 MB). Se `localStorage` si riempie, la partita finisce comunque nei backup e il gioco avvisa.
 - **Memoria protetta:** all'avvio il gioco chiede al browser `navigator.storage.persist()`, così i dati non vengono cancellati da soli. Su iPhone, senza protezione, Safari li cancella dopo 7 giorni senza visite. Il Menu dice se la protezione è attiva. Il modo sicuro è installare il gioco nella schermata Home.
 - **Esporta e importa:** Menu → 💾 → *Esporta la partita* scarica un file `.json`. *Importa una partita* lo ricarica, anche su un altro dispositivo. L'importazione apre la scelta del file, quindi serve mouse, tastiera o touch, mentre il resto funziona anche con il controller.
-- **In co-op** ognuno dei due tiene una copia della stanza, con i propri backup: la partita è su entrambi i dispositivi.
+- **In co-op** la stanza è salvata online (vedi *Co-op online*) e in più ognuno dei due ne tiene una copia, con i propri backup. Ripristinare un backup o importare una stanza fa vincere quella copia su quella online.
 - I file esportati (`polvere-di-luna-*.json`) contengono la partita: non vanno committati.
 
 ## Statistiche

@@ -743,7 +743,7 @@ body.touch #topL{padding:9px 12px 7px}
         <button class="sec sub" data-sec="g3" aria-expanded="false">🤖 Robot e droni</button><div class="secb" id="sec-g3" hidden><p class="note">Il robot aspirapolvere (da terra) è lento ma pulisce a fondo e ha un serbatoio grande; il drone spazzino vola veloce su un raggio ampio ma pulisce più leggero. Il drone corriere ti svuota la sacca e porta il carico a destinazione. Tutti hanno una batteria e si ricaricano alla loro base, alla stazione o a un ricevitore usando la corrente dell’impianto: senza campo solare e batterie si fermano. Si comprano solo con l’impianto abbastanza grande. Le T.E.R.E.S.A. (al massimo 3) lavorano nelle zone già sbloccate quando compri la prima; per farle andare nelle zone successive compri il potenziamento della zona, sotto la T.E.R.E.S.A. nella scheda Macchine. Sul bordo di una zona che non conoscono puliscono la loro parte dell’esagono e passano oltre.</p></div>
         <button class="sec sub" data-sec="g4" aria-expanded="false">🎒 Sacca e potenziamenti</button><div class="secb" id="sec-g4" hidden><p class="note">Alla stazione, nella scheda Sacca, migliori la sacca (è tua, non del mezzo: tiene la stessa sabbia con ogni attrezzo e veicolo) e compri lo zaino a razzo. Gli attrezzi a mano stanno al <b>ripostiglio</b> (si compra nella scheda Macchine): lì li compri, li potenzi (+8% larghezza e +10% pulizia per livello, fino a 3) e prendi quello da portare con te, uno solo. I veicoli stanno al <b>garage</b>: lì li compri, li potenzi (anche +12% velocità) e li prendi. Con la Luna pulita al 55% il garage vende il <b>drone recupera-veicoli</b>, che riporta in garage un mezzo lasciato lontano.</p></div>
         <button class="sec sub" data-sec="g5" aria-expanded="false">🔬 Ricerca</button><div class="secb" id="sec-g5" hidden><p class="note">Cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta). Ogni ricerca ne sblocca altre: alcune chiedono un livello preciso, altre uno qualsiasi fra due requisiti. In fondo ai rami ci sono la Passata finale (esagoni completi al 97%), l’Impacchettatore (capsule automatiche) e le Suole aderenti.</p></div>
-        <button class="sec sub" data-sec="g6" aria-expanded="false">💾 Salvataggi</button><div class="secb" id="sec-g6" hidden><p class="note">La partita si salva da sola ogni 10 secondi. In più il gioco tiene 6 backup per partita nella memoria del browser (il primo dopo un minuto, poi ogni 10 minuti) e puoi esportare la partita in un file da tenere al sicuro o da aprire su un altro dispositivo. Nelle stanze co-op ogni giocatore tiene una copia della stanza con i suoi backup.</p></div>
+        <button class="sec sub" data-sec="g6" aria-expanded="false">💾 Salvataggi</button><div class="secb" id="sec-g6" hidden><p class="note">La partita si salva da sola ogni 10 secondi. In più il gioco tiene 6 backup per partita nella memoria del browser (il primo dopo un minuto, poi ogni 10 minuti) e puoi esportare la partita in un file da tenere al sicuro o da aprire su un altro dispositivo. Le stanze co-op sono salvate anche online (ogni 30 secondi e quando esci): chi ha il codice le ritrova sempre, anche se l’altro giocatore non c’è. In più ognuno tiene sul suo dispositivo una copia della stanza con i suoi backup.</p></div>
         <button class="sec sub" data-sec="g7" aria-expanded="false">📡 Ordini da Houston</button><div class="secb" id="sec-g7" hidden><p class="note">Quando la Luna è pulita al 3%, Houston comincia a mandarti ordini: nella prima scheda della stazione ne trovi fino a tre (consegne, esagoni in una regione, serie, sfide a tempo, produzione dell’impianto…). Avanzano da soli mentre giochi e pagano bene; alcuni danno anche vendite ×1,5 per 3 minuti. Un ordine che non ti piace si può cambiare ogni 90 secondi.</p></div>
         <button class="sec sub" data-sec="g8" aria-expanded="false">☄️ Tempeste di meteoriti</button><div class="secb" id="sec-g8" hidden><p class="note">Ogni tanto una tempesta sporca di nuovo qualche esagono già pulito: ripuliscilo entro il tempo indicato per un premio.</p></div>
         <button class="sec sub" data-sec="g9" aria-expanded="false">🏛️ Museo e potenziamenti</button><div class="secb" id="sec-g9" hidden><p class="note">I potenziamenti arrivano dal Museo, compresa la pulizia automatica. Tredici reperti di sonde storiche sono sepolti nei siti di scavo ⛏️ (puntini viola sulla mappa), che compaiono quando la Luna è pulita al 5%: raggiungi il sito con il mezzo richiesto e tieni premuto Pulisci per 10 secondi. Ogni reperto sblocca un potenziamento forte: vendite, velocità, larghezza, contenitore, Lanciacapsule (a Tycho), teletrasporto libero (nell’Oceano, attivo dal 60% di Luna pulita), energia, impianto, macchine, bonus, sconti, premi.</p></div>
@@ -766,7 +766,7 @@ body.touch #topL{padding:9px 12px 7px}
       <div class="err" id="nameErr"></div>
       <div class="accList" id="accList"></div>
       <div class="audStart"><button class="btn ghost small" id="musBtn">🎵 Musica: sì</button></div>
-      <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice di una stanza? 🤝 (il codice non cambia mai)</label>
+      <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice di una stanza? 🤝 (il codice non cambia mai e la stanza è salvata online)</label>
         <div class="nameRow"><input id="codeIn" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ES. K7QM2X" style="text-transform:uppercase;font:700 20px 'Nunito',sans-serif;padding:8px 14px;border-radius:14px;border:3px solid #2b2d42;background:#fff8ea;color:#2b2d42;width:min(220px,60vw);box-shadow:0 4px 0 #2b2d42"><button class="btn" id="btnJoin">Entra nella stanza</button></div>
         <div class="err" id="joinErr"></div></div>
     </div>
@@ -1304,10 +1304,10 @@ function netRecv(m){
   if(m.t==='bye'){netLost();return;}
   switch(m.t){
     case 'hello':if(NET.role!=='host')break;NET.friendName=m.n||'Amico';
-      if((m.time||0)>S.time+10){toast('🤝 '+NET.friendName+' ha una versione più avanzata della stanza: la carico…',true);netSend({t:'sendSave'});break;}
+      {const gr=+m.rev||0,hr=+(S.room&&S.room.rev)||0;if(gr>hr||gr===hr&&(m.time||0)>S.time+10){toast('🤝 '+NET.friendName+' ha una versione più avanzata della stanza: la carico…',true);netSend({t:'sendSave'});break;}}
       sendInit(NET.conn);toast('🤝 '+NET.friendName+' è entrato nella stanza!',true);sfx('region');renderNet();statLog('coop','ospite entrato');stat('coop.sessioni');break;
     case 'sendSave':if(NET.role==='guest'){const sv=loadSave(roomAcc(NET.code));if(sv)netSend({t:'save',s:JSON.stringify(sv.s),g:sv.g});}break;
-    case 'save':if(NET.role==='host'){try{localStorage.setItem(SAVE_PRE+account,JSON.stringify({s:JSON.parse(m.s),g:m.g}));}catch(_){}NET.noSave=true;netSend({t:'reload'});setTimeout(reloadRoom,600);}break;
+    case 'save':if(NET.role==='host'){save();try{localStorage.setItem(SAVE_PRE+account,JSON.stringify(withMine({s:JSON.parse(m.s),g:m.g},loadSave(account))));localStorage.setItem(ROOM_FORCE,account);}catch(_){}NET.noSave=true;netSend({t:'reload'});setTimeout(reloadRoom,600);}break;
     case 'reload':if(NET.role==='guest'){NET.noSave=true;setTimeout(reloadRoom,2500);}break;
     case 'full':$('#joinErr').textContent='La stanza è già piena (massimo 2 giocatori).';break;
     case 'init':guestInit(m);break;
@@ -1344,6 +1344,72 @@ function netLost(){
     save();NET.role='lost';NET.noSave=true;toast('🤝 Connessione con '+(NET.friendName||'l’amico')+' persa: riapro la stanza…',true);setTimeout(reloadRoom,2500);}
 }
 const reloadRoom=()=>{location.href=location.pathname+'?stanza='+NET.code+'&auto=1';};
+// ---- stanza salvata online (funzione Netlify /api/room/CODICE, vedi netlify/functions/room.mjs) ----
+// Il mondo comune della stanza sta online: chi ha il codice lo ritrova anche quando l'altro giocatore è offline.
+// Lo salva solo chi ha aperto la stanza (l'host). rev = versione online: si salva solo partendo dall'ultima, così nessuno sovrascrive l'altro.
+const CLOUD=/^https?:$/.test(location.protocol)?location.origin+'/api/room/':null;
+const CLOUD_EVERY=30000,ROOM_FORCE='pdl2-roomforce';
+const MINE=['p','inv','invVal','equip','hand','auto','hideTools','stats']; // di ciascun giocatore, non del mondo comune
+NET.cloud={ok:null,at:0,busy:false,t:-1,last:0,conflict:false};
+function fetchT(url,opt,ms){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||12000);return fetch(url,Object.assign({cache:'no-store',signal:ac.signal},opt)).finally(()=>clearTimeout(to));}
+async function gzBytes(str){const raw=new TextEncoder().encode(str);if(!window.CompressionStream)return{b:raw,enc:'raw'};
+  try{return{b:new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),enc:'gzip'};}catch(_){return{b:raw,enc:'raw'};}}
+async function gzText(buf,enc){if(enc!=='gzip')return new TextDecoder().decode(buf);return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+// legge la stanza online: {meta,sv}; 'none' se online non esiste; null se il servizio non risponde (o il gioco è aperto da file)
+async function cloudGet(code){if(!CLOUD)return null;
+  try{const r=await fetchT(CLOUD+code),json=/json/.test(r.headers.get('content-type')||'');
+    if(r.status===404)return json?'none':null;if(!r.ok)return null;
+    const meta=JSON.parse(decodeURIComponent(r.headers.get('x-meta')||'%7B%7D'));const sv=JSON.parse(await gzText(await r.arrayBuffer(),meta.enc));
+    return sv&&sv.s&&sv.g?{meta,sv}:null;}catch(e){return null;}}
+const revOf=sv=>sv&&sv.s&&sv.s.room&&+sv.s.room.rev||0;
+// fra la copia online e quella del dispositivo vince la versione più nuova; a parità di versione, quella con più tempo di gioco
+function pickRoom(cl,local){if(!cl||!cl.sv)return local;if(!local)return cl.sv;
+  const lr=revOf(local),cr=+cl.meta.rev||0;return lr>cr||lr===cr&&(local.s.time||0)>(cl.meta.time||0)+1?local:cl.sv;}
+// il mondo comune viene da sv; posizione, sacca, attrezzo e mezzo sono quelli che questo giocatore aveva lasciato
+function withMine(sv,local){if(!sv||sv===local)return sv;const s=Object.assign({},sv.s),L=local&&local.s;
+  MINE.forEach(k=>delete s[k]);if(L)MINE.forEach(k=>{if(L[k]!==undefined)s[k]=L[k];});
+  if(!L||!Array.isArray(s.p))s.p=baseDir(3,6);
+  if(!Array.isArray(s.owned)||!s.owned.includes(s.equip))s.equip='spazzolino';
+  if(isVeh(s.equip)){const v=s.vpos&&s.vpos[s.equip];
+    if(v&&dist(v.d,s.p)<6){s.vpos=Object.assign({},s.vpos);delete s.vpos[s.equip];} // risale sul mezzo che aveva lasciato qui
+    else s.equip=s.hand&&s.owned.includes(s.hand)?s.hand:'spazzolino';} // il mezzo nel frattempo l'ha spostato l'altro: si riparte a piedi
+  return{s,g:sv.g};}
+// cosa va online: il mondo comune; i mezzi su cui siete saliti risultano parcheggiati dove siete
+function cloudPack(){const o=stateForNet();MINE.forEach(k=>delete o[k]);o.room=Object.assign({},S.room);
+  const park=(id,p,f)=>{if(isVeh(id)&&p&&f){o.vpos=Object.assign({},o.vpos);o.vpos[id]={d:p.slice(),f:f.slice()};}};
+  park(S.equip,P.p,P.f);if(NET.friend&&NET.conn&&NET.conn.open)park(NET.friend.equip,NET.friend.p,NET.friend.f);
+  const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];return JSON.stringify({s:o,g:b64enc(q)});}
+async function cloudPut(why){const C=NET.cloud;
+  if(!CLOUD||!started||!S.room||NET.role!=='host'||NET.noSave||C.busy||C.conflict)return false;
+  if(why!=='force'&&C.t===S.time)return true; // niente di nuovo da salvare
+  C.busy=true;C.last=Date.now();const code=S.room.code,base=+S.room.rev||0,t=S.time;let ok=false;
+  try{const z=await gzBytes(cloudPack());
+    const r=await fetchT(CLOUD+code+'?base='+base,{method:'PUT',body:z.b,keepalive:why==='exit'&&z.b.length<60000,
+      headers:{'content-type':'application/octet-stream','x-enc':z.enc,'x-time':String(Math.round(t)),'x-pct':String(Math.round(1000*lunaPct())/10),'x-by':encodeURIComponent(NET.myName||'')}});
+    if(r.ok){const m=await r.json();if(S.room&&S.room.code===code)S.room.rev=m.rev;C.ok=true;C.at=Date.now();C.t=t;ok=true;C.busy=false;save();}
+    else if(r.status===409){let m=null;try{m=(await r.json()).meta;}catch(_){}cloudConflict(m);}
+    else C.ok=false;
+  }catch(e){C.ok=false;}
+  C.busy=false;cloudShow();return ok;}
+// online c'è una versione più nuova (l'altro giocatore ha aperto la stanza da un altro dispositivo): si passa a quella, la propria copia resta nei backup
+function cloudConflict(m){const C=NET.cloud;
+  if(!m){S.room.rev=0;C.ok=false;return;} // online la stanza non c'è più: al prossimo salvataggio la ricrea
+  C.conflict=true;save();try{const raw=localStorage.getItem(SAVE_PRE+account);if(raw)bkPut(account,raw,'prima della versione online');}catch(_){}
+  toast('☁️ '+(m.by||'Il tuo amico')+' ha salvato online una versione più nuova della stanza: la carico. La tua copia resta nei backup (Menu → Salvataggi).',true);
+  NET.noSave=true;netBye();setTimeout(reloadRoom,3000);}
+// prima di uscire dalla stanza: aspetta (al massimo 4 secondi) che il salvataggio online sia arrivato
+async function cloudFlush(){if(NET.role!=='host'||!CLOUD||!S.room)return;const t0=Date.now(),w=()=>new Promise(r=>setTimeout(r,100));
+  while(NET.cloud.busy&&Date.now()-t0<4000)await w();await Promise.race([cloudPut(),new Promise(r=>setTimeout(r,Math.max(0,4000-(Date.now()-t0))))]);}
+setInterval(()=>{if(NET.role==='host'&&started&&Date.now()-NET.cloud.last>CLOUD_EVERY)cloudPut();},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&NET.role==='host')cloudPut();});
+window.addEventListener('pagehide',()=>{if(NET.role==='host')cloudPut('exit');});
+function cloudLine(){if(!S.room)return'';const C=NET.cloud;
+  if(!CLOUD)return'⚠️ Il gioco è aperto da file: la stanza si salva solo su questo dispositivo. Aprilo dal sito per tenerla online.';
+  if(NET.role==='guest')return'☁️ '+(NET.friendName||'Il tuo amico')+' tiene la stanza salvata online: puoi rientrare quando vuoi, anche da solo.';
+  if(C.ok===false)return'⚠️ Non riesco a salvare la stanza online: riprovo fra poco. Intanto si salva su questo dispositivo.';
+  if(C.at)return'☁️ Stanza salvata online alle '+new Date(C.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+': il tuo amico può entrare e giocare anche quando tu non ci sei.';
+  return'☁️ Salvo la stanza online…';}
+function cloudShow(){const el=$('#netCloud');if(el)el.textContent=cloudLine();}
 // ---- stanze permanenti: il codice non cambia mai; chi arriva per primo apre la stanza, chi arriva dopo entra ----
 const roomAcc=c=>'🤝 '+c;
 const isRoomAcc=n=>typeof n==='string'&&n.startsWith('🤝 ');
@@ -1354,21 +1420,31 @@ let roomWait=null;
 async function enterRoom(code,create){
   code=normCode(code);const err=$('#joinErr');if(code.length!==6){err.textContent='Il codice ha 6 caratteri.';return;}
   if(started||(NET.role&&NET.role!=='waiting'))return;clearTimeout(roomWait);
-  NET.myName=getNick();setNick(NET.myName);NET.code=code;NET.role='opening';err.textContent='Entro nella stanza '+code+'…';
+  const retry=NET.role==='waiting'; // nuovo tentativo: resta visibile la spiegazione di prima
+  NET.myName=getNick();setNick(NET.myName);NET.code=code;NET.role='opening';if(!retry)err.textContent='Entro nella stanza '+code+'…';
+  const cloudP=cloudGet(code);
   try{await loadPeer();}catch(e){NET.role=null;err.textContent=e.message;return;}
   const peer=new Peer('pdl-'+code);NET.peer=peer;
-  peer.on('open',()=>{
-    const acc=roomAcc(code),sv=loadSave(acc);
-    if(!sv&&!create){try{peer.destroy();}catch(_){}NET.peer=null;NET.role='waiting';roomEmpty(code);return;}
-    NET.role='host';hostListen(peer);startGame(acc);S.room={code};renderNet();save();err.textContent='';
-    toast('🤝 Sei nella stanza '+code+'. Quando entra il tuo amico giocate insieme; intanto puoi giocare.',true);statLog('coop','stanza aperta');});
+  peer.on('open',async()=>{
+    const acc=roomAcc(code),local=create?null:loadSave(acc),cl=await cloudP;
+    if(NET.peer!==peer||started)return;
+    if(create&&cl&&cl.sv){try{peer.destroy();}catch(_){}NET.peer=null;NET.role=null;enterRoom(genCode(),true);return;} // codice già usato: ne prende un altro
+    if(!local&&!(cl&&cl.sv)&&!create){try{peer.destroy();}catch(_){}NET.peer=null;NET.role='waiting';roomEmpty(code,cl);return;}
+    let force=false;try{force=localStorage.getItem(ROOM_FORCE)===acc;localStorage.removeItem(ROOM_FORCE);}catch(_){}
+    const pick=force&&local?local:pickRoom(cl,local),fromCloud=!!(cl&&cl.sv&&pick===cl.sv);
+    NET.role='host';hostListen(peer);startGame(acc,pick?withMine(pick,local):null);
+    S.room={code,rev:cl&&cl.meta?+cl.meta.rev||0:cl==='none'?0:revOf(local)};renderNet();save();err.textContent='';
+    toast(fromCloud&&local?'☁️ Ho caricato la stanza '+code+' salvata online'+(cl.meta.by?' da '+cl.meta.by:'')+(cl.meta.at?' il '+fmtDate(cl.meta.at):'')+'. Quando entra il tuo amico giocate insieme.':'🤝 Sei nella stanza '+code+'. Quando entra il tuo amico giocate insieme; intanto puoi giocare.',true);statLog('coop','stanza aperta');
+    cloudPut('force');});
   peer.on('error',e=>{
     if(e.type==='unavailable-id'){try{peer.destroy();}catch(_){}NET.peer=null;NET.role=null;joinRoom(code);return;}
     if(NET.role==='opening'){NET.role=null;err.textContent='Errore di rete: '+(e.type||e.message);}else renderNet('Errore di rete: '+(e.type||e.message));});
   peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});
 }
-function roomEmpty(code){
-  $('#joinErr').innerHTML='Nella stanza '+code+' non c’è nessuno e su questo dispositivo non c’è ancora la sua partita. Aspetto che entri il tuo amico… <button class="btn small" id="btnRoomStart">Inizia tu la stanza</button> <button class="btn small ghost" id="btnRoomCancel">Annulla</button>';
+function roomEmpty(code,cl){
+  const why=cl==='none'?'Non trovo la stanza '+code+' online: controlla il codice. Se il tuo amico l’ha creata con una versione vecchia del gioco, la stanza va online appena lui rientra.'
+    :'Non riesco a leggere le stanze online'+(CLOUD?'':' (il gioco è aperto da file)')+' e su questo dispositivo la stanza '+code+' non c’è ancora. Aspetto che entri il tuo amico.';
+  $('#joinErr').innerHTML=esc(why)+' Riprovo ogni 5 secondi… <button class="btn small ghost" id="btnRoomCancel">Annulla</button>';
   roomWait=setTimeout(()=>{if(!started&&NET.role==='waiting')enterRoom(code);},5000);
 }
 function hostListen(peer){
@@ -1381,7 +1457,7 @@ function joinRoom(code){
   const err=$('#joinErr');NET.role='joining';const peer=new Peer();NET.peer=peer;const local=loadSave(roomAcc(code));
   const to=setTimeout(()=>{if(!started&&NET.role==='joining'){try{peer.destroy();}catch(_){}NET.role=null;enterRoom(code);}},15000);
   peer.on('open',()=>{const c=peer.connect('pdl-'+code,{reliable:true});NET.conn=c;netWire(c);
-    c.on('open',()=>{clearTimeout(to);NET.role='guest';c.send({t:'hello',n:NET.myName,time:local&&local.s?(local.s.time||0):0});});});
+    c.on('open',()=>{clearTimeout(to);NET.role='guest';c.send({t:'hello',n:NET.myName,time:local&&local.s?(local.s.time||0):0,rev:revOf(local)});});});
   peer.on('error',e=>{clearTimeout(to);if(started)return;NET.role=null;if(e.type==='peer-unavailable'){enterRoom(code);return;}err.textContent='Errore di rete: '+(e.type||e.message);});
 }
 function newRoom(){const n=getNick();if(!($('#nameIn').value||'').trim()&&!localStorage.getItem('pdl2-nick')){$('#nameErr').textContent='Scrivi prima il tuo nome.';return;}enterRoom(genCode(),true);}
@@ -1391,12 +1467,12 @@ function renderNet(msg){
   const b=$('#netBox');if(!b)return;let h='';
   if(!S.room)h='<p class="note">Questa è una partita singola. Per giocare con un amico torna alla schermata iniziale e crea una <b>🤝 Nuova stanza</b>: è una partita co-op con un codice che non cambia mai.</p>';
   else{const c=S.room.code||NET.code,with2=NET.conn&&NET.conn.open;
-    h=`<p class="note">${NET.role==='guest'?'Sei nella stanza con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':with2?'Stai giocando con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':'Sei nella stanza: quando il tuo amico entra con il codice, giocate insieme.'} I prezzi delle stanze sono doppi, ma ogni acquisto vale per entrambi. ${msg?'<br><b>'+esc(msg)+'</b>':''}</p><div class="netCode num">${c}</div><p class="note">Link della stanza: ${esc(roomLink(c))}</p><div class="tp"><button class="btn" id="netCopyBtn">📋 Copia o condividi il link</button><button class="btn ghost" id="netLeaveBtn">Esci dalla stanza</button></div>`;}
+    h=`<p class="note">${NET.role==='guest'?'Sei nella stanza con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':with2?'Stai giocando con <b>'+esc(NET.friendName||'il tuo amico')+'</b>.':'Sei nella stanza: quando il tuo amico entra con il codice, giocate insieme.'} I prezzi delle stanze sono doppi, ma ogni acquisto vale per entrambi. ${msg?'<br><b>'+esc(msg)+'</b>':''}</p><p class="note" id="netCloud">${esc(cloudLine())}</p><div class="netCode num">${c}</div><p class="note">Link della stanza: ${esc(roomLink(c))}</p><div class="tp"><button class="btn" id="netCopyBtn">📋 Copia o condividi il link</button><button class="btn ghost" id="netLeaveBtn">Esci dalla stanza</button></div>`;}
   b.innerHTML=h;
   const tag=$('#netTag');if(tag){tag.hidden=!S.room||!started;tag.textContent=NET.conn&&NET.conn.open?(isTouch?'🤝 in due':'🤝 '+(S.room&&S.room.code)+' con '+(NET.friendName||'un amico')):(isTouch?'🤝 attesa':'🤝 Stanza '+(S.room&&S.room.code)+': in attesa');}
 }
-document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='netCopyBtn')copyLink();else if(id==='netLeaveBtn'){save();NET.noSave=true;netBye();location.href=location.pathname;}
-  else if(id==='btnRoomStart'){clearTimeout(roomWait);const c=NET.code;NET.role=null;enterRoom(c,true);}else if(id==='btnRoomCancel'){clearTimeout(roomWait);NET.role=null;$('#joinErr').textContent='';}});
+document.addEventListener('click',async e=>{const id=e.target&&e.target.id;if(id==='netCopyBtn')copyLink();else if(id==='netLeaveBtn'){save();await cloudFlush();NET.noSave=true;netBye();location.href=location.pathname;}
+  else if(id==='btnRoomCancel'){clearTimeout(roomWait);NET.role=null;$('#joinErr').textContent='';}});
 
 // ================= statistiche di gioco =================
 // tutto resta nel salvataggio locale; dal Menu si può esportare un file JSON da analizzare
@@ -2987,7 +3063,7 @@ $('#helpPanel').addEventListener('click',e=>{const b=e.target.closest('.sec');if
 $('#menuPlace').addEventListener('click',()=>{closeAll();openPlace();});
 $('#menuMap').addEventListener('click',()=>{closeAll();openMap();});
 // esce al menu principale: salva, lascia la stanza (se c'è) e ricarica la schermata iniziale
-function exitToMenu(){save();NET.noSave=true;try{localStorage.removeItem(AUTO_KEY);}catch(_){}netBye();started=false;location.href=location.pathname;}
+async function exitToMenu(){save();await cloudFlush();NET.noSave=true;try{localStorage.removeItem(AUTO_KEY);}catch(_){}netBye();started=false;location.href=location.pathname;}
 $('#menuExit').addEventListener('click',exitToMenu);
 // riepilogo nel Menu: le informazioni tolte dall'HUD
 function renderMenuStat(){const reg=regionAt(P.p),pc=v=>fmtPct(Math.max(0,v));
@@ -3545,7 +3621,7 @@ function exportSave(){save();const raw=(()=>{try{return localStorage.getItem(SAV
   if(raw)go(raw);else{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];go(JSON.stringify({s:S,g:b64enc(q)}));}}
 function switchTo(name){NET.noSave=true;try{localStorage.setItem(AUTO_KEY,name);}catch(_){}netBye();started=false;location.href=location.pathname;}
 function writeAndSwitch(name,raw,why){
-  NET.noSave=true;let ok=true;try{localStorage.setItem(SAVE_PRE+name,raw);const o=JSON.parse(raw);const a=accounts().filter(x=>x.name!==name);a.unshift({name,last:Date.now(),pct:(accounts().find(x=>x.name===name)||{}).pct||0,money:o.s.money||0});setAccounts(a);}catch(e){ok=false;}
+  NET.noSave=true;let ok=true;try{localStorage.setItem(SAVE_PRE+name,raw);if(isRoomAcc(name))localStorage.setItem(ROOM_FORCE,name);const o=JSON.parse(raw);const a=accounts().filter(x=>x.name!==name);a.unshift({name,last:Date.now(),pct:(accounts().find(x=>x.name===name)||{}).pct||0,money:o.s.money||0});setAccounts(a);}catch(e){ok=false;}
   if(!ok){NET.noSave=false;toast('⚠️ Non c’è spazio nel browser per caricare la partita: cancella una partita che non usi più.',true);return;}
   toast(why,true);setTimeout(()=>switchTo(name),900);}
 function importSave(text){
@@ -3563,7 +3639,7 @@ function restoreBackup(id){
 const fmtDate=t=>new Date(t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function renderSaves(){const b=$('#saveBox');if(!b)return;
   const prot=storeSafe===true?'🛡️ Il browser protegge i dati del gioco: non li cancella da solo.':storeSafe===false?'⚠️ Il browser potrebbe cancellare i dati se non giochi per molti giorni (succede soprattutto su iPhone): installa il gioco nella schermata Home ed esporta ogni tanto la partita.':'';
-  b.innerHTML=`<p class="note">La partita si salva da sola. Il gioco tiene anche ${BK_MAX} backup in questo browser (il primo dopo un minuto, poi ogni 10 minuti). Per non perdere mai niente, o per continuare su un altro dispositivo, esporta la partita in un file. ${S.room?'Nelle stanze co-op ognuno dei due tiene una copia della stanza, quindi la partita c’è su entrambi i dispositivi.':''} ${prot}</p>
+  b.innerHTML=`<p class="note">La partita si salva da sola. Il gioco tiene anche ${BK_MAX} backup in questo browser (il primo dopo un minuto, poi ogni 10 minuti). Per non perdere mai niente, o per continuare su un altro dispositivo, esporta la partita in un file. ${S.room?'Questa stanza è salvata anche online: il tuo amico la ritrova con il codice anche quando tu non ci sei. In più ognuno dei due ne tiene una copia sul suo dispositivo.':''} ${prot}</p>
     <div class="tp"><button class="btn" id="expSaveBtn">📤 Esporta la partita</button><button class="btn ghost" id="impSaveBtn">📥 Importa una partita</button></div>
     <p class="note no-touch" style="margin-top:4px">L’importazione apre la scelta del file: usa mouse, tastiera o touch.</p><div id="bkList" class="accRow"><span class="note">Cerco i backup…</span></div>`;
   bkList(account).then(list=>{const el=$('#bkList');if(!el)return;

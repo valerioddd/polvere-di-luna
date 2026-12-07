@@ -91,5 +91,6 @@ il mezzo si cambia con le frecce sinistra/destra della croce.
   giocare a schermo intero. "Crea partita online" nella schermata iniziale apre subito
   una stanza co-op.
 - Stanze co-op permanenti: nella schermata iniziale "Gioca da solo" o "Nuova stanza". Il codice
-  della stanza non cambia mai; chiunque lo abbia può riaprirla o entrarci, e ognuno ne tiene una
+  della stanza non cambia mai e la stanza è salvata online: chiunque abbia il codice può entrarci
+  e giocare anche quando l'altro non c'è, e ritrova i suoi progressi. Ognuno ne tiene anche una
   copia. Nelle stanze i prezzi sono doppi ma ogni acquisto vale per entrambi.

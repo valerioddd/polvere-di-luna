@@ -1,0 +1,8 @@
+{
+  "name": "polvere-di-luna",
+  "private": true,
+  "description": "Serve solo a Netlify per la funzione che salva online le stanze co-op.",
+  "dependencies": {
+    "@netlify/blobs": ">=8.1.0 <12"
+  }
+}

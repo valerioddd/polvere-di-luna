@@ -28,3 +28,6 @@ polvere-di-luna-statistiche-*.json
 dist/
 # partite esportate dal Menu (dati personali)
 polvere-di-luna-*.json
+
+# Dipendenze installate da Netlify per la funzione delle stanze
+node_modules/

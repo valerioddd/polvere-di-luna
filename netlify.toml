@@ -4,6 +4,10 @@
   command = "rm -rf dist && mkdir -p dist && cp 'Polvere di Luna.html' dist/index.html && cp -r lib dist/lib && cp manifest.webmanifest sw.js icon-192.png icon-512.png dist/"
   publish = "dist"
 
+# Funzione che salva online le stanze co-op (vedi netlify/functions/room.mjs): risponde su /api/room/CODICE.
+[functions]
+  directory = "netlify/functions"
+
 # La pagina va sempre ricontrollata, così ogni nuova versione arriva subito ai giocatori.
 [[headers]]
   for = "/index.html"
