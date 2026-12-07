@@ -32,7 +32,7 @@ Novità:
   (vola veloce su un raggio ampio, pulisce più leggero); drone corriere che ti svuota il
   contenitore; drone di rifinitura che finisce gli esagoni quasi completati.
 - Economia ribilanciata: polvere più preziosa, bonus di esagoni e regioni raddoppiati,
-  T.E.R.E.S.A. da $8.000 (fino a 5). Serie: esagoni completati uno dopo l'altro
+  T.E.R.E.S.A. da $9.000 (fino a 5). Serie: esagoni completati uno dopo l'altro
   (entro 60 s) pagano fino al doppio.
 - Ordini da Houston: tre richieste alla volta (prima scheda della stazione e riquadro
   sotto i soldi). Avanzano da soli, pagano bene e a volte danno vendite x1,5 per 3 minuti.

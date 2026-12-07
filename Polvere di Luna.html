@@ -570,7 +570,7 @@ body.compact .help dt{text-align:left;white-space:normal;margin-top:8px}
         <button class="sec sub" data-sec="g0" aria-expanded="false">📦 Carico, bonus e serie</button><div class="secb" id="sec-g0" hidden><p class="note">Il carico si scarica da solo nell’anello del deposito, vicino a un ricevitore o accanto a un’autocisterna. Ogni esagono pulito al 99% paga un bonus; le regioni intere ne pagano uno più grande. 🔥 <b>Serie:</b> se completi esagoni uno dopo l’altro (entro 60 secondi) il bonus cresce del 10% a ogni esagono, fino al doppio.</p></div>
         <button class="sec sub" data-sec="g1" aria-expanded="false">🗺️ Zone</button><div class="secb" id="sec-g1" hidden><p class="note">La Luna è divisa in quattro zone: Mari centrali 🌊, Altopiani di Tycho 🧲 (polvere magnetica), Oceano delle Tempeste 🍯 (appiccicosa) e Bacino del Polo Sud ❄️ (ghiacciata, si scivola). Ogni zona si sblocca pulendo la precedente e producendo materiali con l’impianto, e si pulisce solo con i suoi mezzi: per cambiare mezzo al volo premi <kbd>V</kbd>. Le zone bloccate appaiono grigie, con un bordo rosso.</p></div>
         <button class="sec sub" data-sec="g2" aria-expanded="false">🚗 Veicoli</button><div class="secb" id="sec-g2" hidden><p class="note">Ogni zona ha due mezzi allo stesso prezzo: ⚡ veloce e stretto, oppure ↔️ largo e lento (che rallenta su pendii e bordi dei crateri).</p></div>
-        <button class="sec sub" data-sec="g3" aria-expanded="false">🤖 Robot e droni</button><div class="secb" id="sec-g3" hidden><p class="note">Il robot aspirapolvere (da terra) è lento ma pulisce a fondo e ha un serbatoio grande; il drone spazzino vola veloce su un raggio ampio ma pulisce più leggero. Il drone corriere ti svuota il contenitore e porta il carico a destinazione; il drone di rifinitura finisce da solo gli esagoni vicini quasi completati.</p></div>
+        <button class="sec sub" data-sec="g3" aria-expanded="false">🤖 Robot e droni</button><div class="secb" id="sec-g3" hidden><p class="note">Il robot aspirapolvere (da terra) è lento ma pulisce a fondo e ha un serbatoio grande; il drone spazzino vola veloce su un raggio ampio ma pulisce più leggero. Il drone corriere ti svuota il contenitore e porta il carico a destinazione; il drone di rifinitura finisce da solo gli esagoni vicini quasi completati. Le T.E.R.E.S.A. lavorano nelle zone già sbloccate quando compri la prima; per farle andare nelle zone successive compri il potenziamento della zona, sotto la T.E.R.E.S.A. nella scheda Macchine. Sul bordo di una zona che non conoscono puliscono la loro parte dell’esagono e passano oltre.</p></div>
         <button class="sec sub" data-sec="g4" aria-expanded="false">🎒 Sacca e potenziamenti</button><div class="secb" id="sec-g4" hidden><p class="note">Alla stazione, nella scheda Mezzi e sacca, migliori la sacca (è tua, non del mezzo: tiene la stessa sabbia con ogni attrezzo e veicolo) e compri lo zaino a razzo. Accanto a ogni veicolo comprato c’è <b>Potenzia</b>: un solo pulsante che migliora insieme velocità, larghezza e pulizia, fino a 3 volte.</p></div>
         <button class="sec sub" data-sec="g5" aria-expanded="false">🔬 Ricerca</button><div class="secb" id="sec-g5" hidden><p class="note">Cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta). Ogni ricerca ne sblocca altre: alcune chiedono un livello preciso, altre uno qualsiasi fra due requisiti. In fondo ai rami ci sono la Passata finale (esagoni completi al 97%), l’Impacchettatore (capsule automatiche) e le Suole aderenti.</p></div>
         <button class="sec sub" data-sec="g6" aria-expanded="false">💾 Salvataggi</button><div class="secb" id="sec-g6" hidden><p class="note">La partita si salva da sola ogni 10 secondi. In più il gioco tiene 6 backup per partita nella memoria del browser (il primo dopo un minuto, poi ogni 10 minuti) e puoi esportare la partita in un file da tenere al sicuro o da aprire su un altro dispositivo. Nelle stanze co-op ogni giocatore tiene una copia della stanza con i suoi backup.</p></div>
@@ -719,9 +719,15 @@ const UNITS={
   dronecargo:{name:'Drone corriere',price:900,grow:2.5,max:2,drone:1,desc:'Ti segue in volo. Quando il tuo contenitore è pieno al 70% lo svuota al volo e porta il carico al ricevitore, all’autocisterna o al deposito più vicini.'},
   dronerif:{name:'Drone di rifinitura',price:3500,grow:2.2,max:2,drone:1,desc:'Ti segue e ripulisce da solo gli esagoni vicini quasi finiti (oltre l’85%): niente più caccia agli ultimi granelli.'},
   garage:{name:'Garage',price:200,once:1,desc:'Serve per comprare e guidare i veicoli e le autocisterne.'},
-  teresa:{name:'T.E.R.E.S.A.',price:8000,grow:1.55,max:5,desc:'Tecnologia di Rimozione Estesa Senza Assistenza. Pulisce un esagono alla volta e spara capsule al ricevitore o all’autocisterna più vicini (entro 90 m). Fino a 5, ognuna su un esagono diverso.'},
+  teresa:{name:'T.E.R.E.S.A.',price:9000,grow:1.55,max:5,desc:'Tecnologia di Rimozione Estesa Senza Assistenza. Pulisce un esagono alla volta e spara capsule al ricevitore o all’autocisterna più vicini (entro 90 m). Fino a 5, ognuna su un esagono diverso. Lavora nelle zone già sbloccate quando compri la prima; per le zone successive serve il suo potenziamento qui sotto.'},
   camion:{name:'Autocisterna',price:6000,grow:1.7,max:3,need:'garage',cap:5000,desc:'Camion con cisterna da 5 tonnellate. Segue le T.E.R.E.S.A. (o te) e raccoglie le loro capsule; puoi scaricarci anche tu. Quando è piena torna da sola al deposito.'}
 };
+// T.E.R.E.S.A. per zona: la prima comprata lavora nelle zone già sbloccate; le zone successive vanno insegnate con un potenziamento (vale per tutte)
+const TER_Z_COST=[0,6000,13000,24000];
+const terOK=z=>z===0||!!(S.terZ&&S.terZ[z]);
+const terZCost=z=>Math.round(TER_Z_COST[z]*disc());
+const terMul=new Float32Array(7);
+function syncTerMul(){for(let r=0;r<7;r++)terMul[r]=specMul[r]&&terOK(ZONE_OF[r])?1:0;}
 const UNIT_ORDER=['ricevitore','robot','dronesp','dronecargo','dronerif','garage','teresa','camion'];
 const TIERS=[{n:'Polvere',m:1},{n:'Sabbia lunare',m:3},{n:'Pietra lunare',m:7},{n:'Cristallo',m:16},{n:'Diamante',m:40}];
 const solarKW=n=>n?10*n*(1+.3*(n-1)):0;
@@ -977,15 +983,15 @@ function gatherNear(c,rm){
   return listN;
 }
 const CLR={kg:0,val:0}, touched=new Set();
-function cleanArea(c,r,rate,dt,maxKg,lim,limR){
-  CLR.kg=0;CLR.val=0; if(maxKg<=1e-6)return CLR;
+function cleanArea(c,r,rate,dt,maxKg,lim,limR,mulR){
+  const sm=mulR||specMul;CLR.kg=0;CLR.val=0; if(maxKg<=1e-6)return CLR;
   const R=r+.3; const n=gatherNear(c,R); if(!n)return CLR;
   let pot=0;
-  for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0)continue;if(lim&&Math.hypot(cellDir[i*3]-lim[0],cellDir[i*3+1]-lim[1],cellDir[i*3+2]-lim[2])*RAD>limR){listD[k]=-1;continue;}const q=listD[k]/R;pot+=Math.min(v,rate*specMul[regionOf[i]]*dt*(1-q*q*q*q));}
+  for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0)continue;if(lim&&Math.hypot(cellDir[i*3]-lim[0],cellDir[i*3+1]-lim[1],cellDir[i*3+2]-lim[2])*RAD>limR){listD[k]=-1;continue;}const q=listD[k]/R;pot+=Math.min(v,rate*sm[regionOf[i]]*dt*(1-q*q*q*q));}
   if(pot<=0)return CLR;
   const sc=Math.min(1,maxKg/(pot*KG_UNIT));
   for(let k=0;k<n;k++){const i=listI[k],v=dust[i];if(v<=0||listD[k]<0)continue;const q=listD[k]/R;
-    let amt=Math.min(v,rate*specMul[regionOf[i]]*dt*(1-q*q*q*q))*sc,nv=v-amt;if(nv<.03){amt=v;nv=0;}
+    let amt=Math.min(v,rate*sm[regionOf[i]]*dt*(1-q*q*q*q))*sc,nv=v-amt;if(nv<.03){amt=v;nv=0;}
     dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);if(NET.role)netMark(i);
     const g=regionOf[i],h=hexOf[i],kg=amt*KG_UNIT;CLR.kg+=kg;CLR.val+=kg*REG[g].mult;
     hexRemain[h]-=amt;regRemain[g]-=amt;totalRemain-=amt;touched.add(h);}
@@ -1965,14 +1971,14 @@ function pickInCircle(c,rad,from){
   return best;
 }
 function areaPct(c,rad){const n=gatherNear(c,rad);let rem=0,ini=0;for(let k=0;k<n;k++){const i=listI[k];rem+=dust[i];ini+=dust0[i];}return ini>0?1-rem/ini:1;}
-function pickInHex(h,from){
-  const c=hexV(h),[e1,e2]=perp(c);let best=null,bs=-1e9;
-  for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*7;const d=offsetDir(c,e1,e2,Math.cos(a)*r,Math.sin(a)*r);const i=cellIdx(d[0],d[1],d[2]);if(hexOf[i]!==h)continue;const v=dust[i];if(v<.08)continue;const s=v-dist(d,from)*.04;if(s>bs){bs=s;best=d;}}
+function pickInHex(h,from,mulR){
+  const mm=mulR||null,c=hexV(h),[e1,e2]=perp(c);let best=null,bs=-1e9;
+  for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*7;const d=offsetDir(c,e1,e2,Math.cos(a)*r,Math.sin(a)*r);const i=cellIdx(d[0],d[1],d[2]);if(hexOf[i]!==h||(mm&&!mm[regionOf[i]]))continue;const v=dust[i];if(v<.08)continue;const s=v-dist(d,from)*.04;if(s>bs){bs=s;best=d;}}
   if(best)return best;
-  const n=gatherNear(c,9);let bd=1e9;for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]!==h||dust[i]<=0)continue;const d=[cellDir[i*3],cellDir[i*3+1],cellDir[i*3+2]];const dd=dist(d,from);if(dd<bd){bd=dd;best=d;}}
+  const n=gatherNear(c,9);let bd=1e9;for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]!==h||dust[i]<=0||(mm&&!mm[regionOf[i]]))continue;const d=[cellDir[i*3],cellDir[i*3+1],cellDir[i*3+2]];const dd=dist(d,from);if(dd<bd){bd=dd;best=d;}}
   return best;
 }
-function nearestOpenHex(p,skip){let b=-1,bd=1e18;for(let h=0;h<NH;h++){if(hexDone[h]||hexInit[h]<.5||skip.has(h)||!specMul[regionOf[cellIdx(hexDir[h*3],hexDir[h*3+1],hexDir[h*3+2])]])continue;const d=-(p[0]*hexDir[h*3]+p[1]*hexDir[h*3+1]+p[2]*hexDir[h*3+2]);if(d<bd){bd=d;b=h;}}return b;}
+function nearestOpenHex(p,skip,mulR){const mm=mulR||specMul;let b=-1,bd=1e18;for(let h=0;h<NH;h++){if(hexDone[h]||hexInit[h]<.5||skip.has(h)||!mm[regionOf[cellIdx(hexDir[h*3],hexDir[h*3+1],hexDir[h*3+2])]])continue;const d=-(p[0]*hexDir[h*3]+p[1]*hexDir[h*3+1]+p[2]*hexDir[h*3+2]);if(d<bd){bd=d;b=h;}}return b;}
 
 function updateDock(R,dt){
   if(R.state==='idle'){R.idle-=dt;if(R.idle<=0)R.state='pick';}
@@ -1994,7 +2000,13 @@ function nearestDrop(p,range,forTeresa){
   truckRT.forEach((t,i)=>{if(t.state==='home'||t.inv>=truckCap()*.95)return;const d=dist(t.p,p);if(d<bd){bd=d;best={type:'truck',i,d:t.p};}});
   return best;
 }
+// Esagoni che una T.E.R.E.S.A. ha lasciato perché la polvere rimasta è in una zona dove non può lavorare
+// (bordo con una zona bloccata o non ancora insegnata): non si ferma, passa oltre e li riprova fra 2 minuti.
+const terSkip=new Map();
+function terHexDusty(h){const n=gatherNear(hexV(h),9);for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]===h&&dust[i]>0&&!terMul[regionOf[i]])return true;}return false;} // polvere rimasta solo dove non può lavorare
 function updateTeresas(dt){
+  syncTerMul();
+  for(const [h,t] of terSkip)if(t<=S.time||hexDone[h])terSkip.delete(h);
   const claimed=new Set(teresaRT.map(t=>t.hex).filter(h=>h>=0));
   teresaRT.forEach((T,ti)=>{
     const cap=300,spd=6*botMul();
@@ -2002,15 +2014,18 @@ function updateTeresas(dt){
     if(T.state==='home'){T.f=headTo(T.p,POLE);if(dist(T.p,POLE)<5||moveToward(T.p,POLE,spd*dt)){toSilo(T.inv,T.val);T.inv=0;T.val=0;T.state='pick';}}
     if(T.state==='idle'){T.cool-=dt;if(T.cool<=0)T.state='pick';}
     if(T.state==='pick'){
-      if(T.hex<0||hexDone[T.hex]){claimed.delete(T.hex);T.hex=nearestOpenHex(T.p,claimed);if(T.hex>=0)claimed.add(T.hex);}
+      if(T.hex>=0&&!hexDone[T.hex]&&!terMul[regionAt(hexV(T.hex))]){claimed.delete(T.hex);T.hex=-1;}
+      if(T.hex<0||hexDone[T.hex]){claimed.delete(T.hex);const sk=new Set(claimed);for(const h of terSkip.keys())sk.add(h);T.hex=nearestOpenHex(T.p,sk,terMul);if(T.hex>=0)claimed.add(T.hex);}
       if(T.hex<0){T.state='idle';T.cool=5;}
-      else{const t=pickInHex(T.hex,T.p);if(t){T.t=t;T.state='go';}else{if(!hexDone[T.hex])completeHex(T.hex);T.hex=-1;}}
+      else{const t=pickInHex(T.hex,T.p,terMul);
+        if(t){T.t=t;T.go=0;T.state='go';}
+        else{if(!hexDone[T.hex]){if(terHexDusty(T.hex))terSkip.set(T.hex,S.time+120);else completeHex(T.hex);}claimed.delete(T.hex);T.hex=-1;}}
     }
     if(T.state==='go'){
       if(dist(T.p,T.t)>.05)T.f=headTo(T.p,T.t);
-      if(moveToward(T.p,T.t,spd*dt))T.state='pick';
+      T.go+=dt;if(moveToward(T.p,T.t,spd*dt)||T.go>25)T.state='pick';
       const c0=nrm([T.p[0]+T.f[0]*1.2/RAD,T.p[1]+T.f[1]*1.2/RAD,T.p[2]+T.f[2]*1.2/RAD]);
-      const c=cleanArea(c0,1.9,6.5,dt,cap-T.inv);T.inv+=c.kg;T.val+=c.val;if(c.kg>0&&Math.random()<.5)spawnDust(c0,1);
+      const c=cleanArea(c0,1.9,6.5,dt,cap-T.inv,null,0,terMul);T.inv+=c.kg;T.val+=c.val;if(c.kg>0&&Math.random()<.5)spawnDust(c0,1);
     }
     place(T.mesh,T.p,T.f);
     S.teresas[ti]=T.p.slice();
@@ -2262,7 +2277,11 @@ function renderShop(){
       if(id==='teresa'){meta=`Operative: ${S.teresas.length} di ${d.max}`;if(S.teresas.length>=d.max){label='Al completo';dis=true;}}
       if(d.drone){const n=S.drones[id]||0;meta=`In volo: ${n} di ${d.max}`;if(n>=d.max){label='Al completo';dis=true;}}
       if(id==='camion'){meta=`In servizio: ${S.trucks.length} di ${d.max}`;if(!U('garage')){label='Serve il garage';dis=true;}else if(S.trucks.length>=d.max){label='Al completo';dis=true;}}
-      h+=itemHTML(d.name,d.desc,meta,[{key:'unit:'+id,label,dis}]);});
+      if(id==='teresa'&&!S.teresas.length&&!S.terZ)meta+=' · La prima lavorerà in: '+ZONES.filter((Z,z)=>zoneOpen(z)).map(Z=>Z.n).join(', ');
+      h+=itemHTML(d.name,d.desc,meta,[{key:'unit:'+id,label,dis}]);
+      if(id==='teresa')ZONES.forEach((Z,z)=>{if(!z)return;const ok=terOK(z),c=terZCost(z);let lb,ds=true;
+        if(ok)lb='Insegnata';else if(!zoneOpen(z))lb='Zona bloccata';else if(!S.teresas.length)lb='Serve una T.E.R.E.S.A.';else{lb='Insegna '+fmtM(c);ds=S.money<c;}
+        h+=itemHTML('⤷ T.E.R.E.S.A. in '+Z.icon+' '+Z.n,'Insegna a tutte le T.E.R.E.S.A. a pulire la polvere '+Z.dust+': da adesso lavorano anche in questa zona. Senza, sul bordo della zona puliscono la loro parte e passano oltre.',ok?'Tutte le T.E.R.E.S.A. lavorano qui':(zoneOpen(z)?'Zona sbloccata':'Prima va sbloccata la zona'),[{key:'terz:'+z,label:lb,dis:ds}]);});});
     h+=`<p class="note">Ricevitori, robot e droni spazzini si piazzano, si spostano, si ritirano e si smontano (con rimborso completo) dal menu Strutture: ${K('<kbd>B</kbd> o <kbd>L1</kbd>','pulsante 🏗️')}, ovunque tu sia.</p>`;
   } else if(tab==='ordini'){
     if(!S.ordersOn){h+=`<p class="note st">📡 Houston non ti conosce ancora. Inizierà a mandarti ordini quando la Luna sarà pulita al ${Math.round(ORD_UNLOCK*100)}% (ora ${fmtPct(100*lunaPct())}).</p>`;}
@@ -2323,12 +2342,13 @@ function shopAction(key,remote){
   if(kind==='tool'){const t=TOOL[id];if(S.owned.includes(id)){if(!remote){S.equip=id;equipVisual();}}else{const c=toolCost(t);if(S.money<c||!toolUnlocked(t)||(t.veh&&!U('garage')))return;S.money-=c;S.owned.push(id);if(!remote){S.equip=id;equipVisual();}sfx('buy');toast(t.name+' acquistato.');}if(S.inv>capacity())S.inv=capacity();}
   else if(kind==='mat'){const m=MATRIX.find(x=>x.id===id),c=matCost(m);if(S.money<c||L(id)>=m.max)return;S.money-=c;S.mat[id]=L(id)+1;sfx('buy');if(id==='teste')equipVisual();}
   else if(kind==='unit'){const c=unitCost(id);if(S.money<c)return;
-    if(id==='teresa'){if(S.teresas.length>=UNITS.teresa.max)return;S.money-=c;const d=baseDir(-2+S.teresas.length*2.5,9);S.teresas.push(d);makeTeresaRT(d,S.teresas.length-1);toast('T.E.R.E.S.A. '+S.teresas.length+' è operativa.',true);}
+    if(id==='teresa'){if(S.teresas.length>=UNITS.teresa.max)return;S.money-=c;if(!S.terZ)S.terZ=ZONES.map((Z,z)=>zoneOpen(z));const d=baseDir(-2+S.teresas.length*2.5,9);S.teresas.push(d);makeTeresaRT(d,S.teresas.length-1);toast('T.E.R.E.S.A. '+S.teresas.length+' è operativa.',true);}
     else if(id==='camion'){if(S.trucks.length>=3||!U('garage'))return;S.money-=c;const d=baseDir(-8,-2+S.trucks.length*3.5);S.trucks.push({d,inv:0,val:0});makeTruckRT(S.trucks[S.trucks.length-1],S.trucks.length-1);toast('Autocisterna in servizio.',true);}
     else if(UNITS[id].drone){const n=S.drones[id]||0;if(n>=UNITS[id].max)return;S.money-=c;S.drones[id]=n+1;makeDroneRT(id,n);toast(UNITS[id].name+' in volo: ti seguirà ovunque.',true);}
     else if(UNITS[id].field){S.money-=c;S.pend[id]=(S.pend[id]||0)+1;S.pendPaid=S.pendPaid||{};(S.pendPaid[id]=S.pendPaid[id]||[]).push(c);toast(UNITS[id].name+' pronto: '+K('premi B','tocca 🏗️')+' dove vuoi piazzarlo.');}
     else{S.money-=c;S.u[id]=1;syncBase();}
     sfx('buy');}
+  else if(kind==='terz'){const z=+id;if(!(z>0&&z<ZONES.length)||terOK(z)||!zoneOpen(z)||!S.teresas.length)return;const c=terZCost(z);if(S.money<c)return;S.money-=c;S.terZ=ZONES.map((Z,k)=>terOK(k)||k===z);sfx('buy');toast('🤖 Le T.E.R.E.S.A. ora lavorano anche in '+ZONES[z].n+'.',true);statLog('teresaZona',z,c);}
   else if(kind==='reroll'){const i=+id;if(S.ordReroll>0||!S.orders)return;S.orders[i]=genOrder(ordTypes(i));S.ordReroll=90;sfx('buy');stat('ordini.cambiati');}
   else if(kind==='plant'){const pt=PL[id],c=plantCost(id);if(S.money<c||LV(id)>=pt.max||(pt.req&&!LV(pt.req)))return;S.money-=c;S.lv[id]=LV(id)+1;syncBase();sfx('buy');}
   else if(kind==='sell'){earn(S.silo.val*PRICE*sellMult(),false,'vendite');S.silo.kg=0;S.silo.val=0;}
@@ -2917,6 +2937,7 @@ function startGame(name,preset){
   if(!S.debris)S.debris=[];if(!S.prod)S.prod={};
   ['cont','vup','vlv','gear','res','pendPaid'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={};});
   migrateSacca();
+  if(!S.terZ&&S.teresas&&S.teresas.length)S.terZ=ZONES.map((Z,z)=>zoneOpen(z));
   bkNext=S.time+60;bkFull=false;protectStorage();
   if(!S.zones){S.zones=[true,false,false,false];const a=S.att||{};if(a.magnete)S.zones[1]=true;if(a.raschietto)S.zones[2]=true;if(a.polare)S.zones[3]=true;}
   syncSpec();

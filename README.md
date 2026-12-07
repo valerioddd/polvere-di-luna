@@ -76,6 +76,13 @@ A schermo resta solo quello che serve mentre si pulisce; il resto sta in sottome
 - **Strutture:** ricevitori, robot e droni spazzini si spostano dove sei (*Sposta qui*). Smontandoli si riottiene tutto quello che si era speso, nastro compreso.
 - Tutti i prezzi nuovi passano da `disc()`, quindi nelle stanze co-op sono doppi. Rete fornitori sconta attrezzi, mezzi, sacca, potenziamenti dei mezzi e zaino a razzo.
 
+## T.E.R.E.S.A. e zone
+
+- Costa $9.000 (×1,55 per ognuna in più, fino a 5).
+- **La prima T.E.R.E.S.A. comprata lavora nelle zone già sbloccate in quel momento.** Per le zone successive c'è un potenziamento per zona, nella scheda 🤖 Macchine sotto la T.E.R.E.S.A.: Altopiani di Tycho $6.000, Oceano delle Tempeste $13.000, Polo Sud $24.000 (doppi nelle stanze). Vale per tutte le T.E.R.E.S.A.; si compra con la zona sbloccata e almeno una T.E.R.E.S.A.
+- **Bordi:** una T.E.R.E.S.A. pulisce solo le celle delle zone che conosce (`terMul`). Se in un esagono resta polvere solo dove non può lavorare, non si ferma: lo salta per 2 minuti (`terSkip`) e passa all'esagono successivo. Se un punto non si raggiunge in 25 secondi ne sceglie un altro.
+- Nei vecchi salvataggi con T.E.R.E.S.A. già comprate, le zone sbloccate al momento del caricamento valgono come insegnate.
+
 ## Salvataggi e backup (gratis, senza server)
 
 - **Salvataggio automatico** ogni 10 secondi in `localStorage`, come prima.
