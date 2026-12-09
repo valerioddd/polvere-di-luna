@@ -1277,7 +1277,7 @@ function netTick(dt){
     if(NET.raise.length){netSend(Object.assign({t:'raise'},packCells(NET.raise)));NET.raise.length=0;}}
   NET.poseT+=dt;if(NET.poseT>.1){NET.poseT=0;netSend({t:'pose',p:P.p,f:P.f,e:S.equip,c:P.cleaning?1:0,i:S.inv,k:capacity(),n:NET.role==='host'?account:NET.myName});}
   if(NET.role==='host'){
-    NET.stT+=dt;if(NET.stT>1){NET.stT=0;netSend({t:'st',s:JSON.stringify(stateForNet())});}
+    NET.stT+=dt;if(NET.stT>1){NET.stT=0;netSend({t:'st',s:JSON.stringify(stateForNet()),pi:plantInfo});}
     NET.mT+=dt;if(NET.mT>.16){NET.mT=0;netSend({t:'m',T:teresaRT.map(T=>[T.p,T.f]),K:truckRT.map(K=>[K.p,K.f]),D:docksRT.map(R=>[R.p,R.f,R.alt||.02]),R:droneRT.map(D=>[D.p,D.f,D.alt])});}}
 }
 // ---- avatar dell'amico ----
@@ -1306,7 +1306,7 @@ function guestRebuildStructs(){
   S.recv.forEach(r=>makeRecvRT(r));S.docks.forEach(d=>makeDockRT(d));rebuildBelts();
 }
 function guestState(ns){
-  const keep={p:S.p,inv:S.inv,invVal:S.invVal,equip:S.equip,hand:S.hand,auto:S.auto,hideTools:S.hideTools||[],stats:null},old=S;S=Object.assign(ns,keep);
+  const keep={p:S.p,inv:S.inv,invVal:S.invVal,equip:S.equip,hand:S.hand,auto:S.auto,hideTools:S.hideTools||[],stats:S.stats},old=S; // le statistiche sono di ciascun giocatore: l'ospite tiene le sueS=Object.assign(ns,keep);
   // il mezzo su cui sei è tuo: la sua batteria la tieni tu, e non può risultare parcheggiato
   if(isVeh(S.equip)){S.vbat=Object.assign({},S.vbat);S.vbat[S.equip]=old.vbat&&old.vbat[S.equip]!==undefined?old.vbat[S.equip]:1;if(S.vpos&&S.vpos[S.equip]){S.vpos=Object.assign({},S.vpos);delete S.vpos[S.equip];}}
   if(NET.wantEquip&&S.owned.includes(NET.wantEquip)){S.equip=NET.wantEquip;NET.wantEquip=null;}
@@ -1344,7 +1344,7 @@ function netRecv(m){
     case 'reload':if(NET.role==='guest'){NET.noSave=true;setTimeout(reloadRoom,2500);}break;
     case 'full':$('#joinErr').textContent='La stanza è già piena (massimo 2 giocatori).';break;
     case 'init':guestInit(m);break;
-    case 'st':if(NET.role==='guest'&&started)guestState(JSON.parse(m.s));break;
+    case 'st':if(NET.role==='guest'&&started){guestState(JSON.parse(m.s));if(m.pi&&Array.isArray(m.pi.out))plantInfo=m.pi;}break;
     case 'cells':if(started)applyCells(m,false);break;
     case 'raise':if(started)applyCells(m,true);break;
     case 'pose':netPose(m);break;
@@ -3567,6 +3567,11 @@ function droneDeliver(D){const g=D.tg;if(D.inv>0){if(g&&g.type==='recv'&&recvRT[
 function droneTgPos(g){return g.type==='truck'&&truckRT[g.i]?truckRT[g.i].p:g.d;}
 function updateDrones(dt){
   const dk=UNITS.dronecargo;
+  // anche quando guidi un mezzo: il drone accelera per starti dietro e prende la sacca dal bordo del mezzo
+  const ps=Math.hypot(P.v[0],P.v[1],P.v[2]),A0=NET.friend,fVeh=!!(A0&&isVeh(A0.equip));
+  const followSpd=w=>w==='amico'?(fVeh?CARGO_SPD*2.4:CARGO_SPD*1.3):Math.max(CARGO_SPD*1.3,ps*1.3+3);
+  const pickSpd=w=>w==='amico'?(fVeh?CARGO_SPD*2.6:CARGO_SPD*1.5):Math.max(CARGO_SPD*1.5,ps*1.5+5);
+  const reach=w=>(w==='amico'?fVeh:isVeh(S.equip))?3.4:1.8;
   droneRT.forEach((D,i)=>{
     if(D.bat===undefined)D.bat=1;
     if(D.state!=='charge')D.bat=Math.max(0,D.bat-dt/dk.aut);
@@ -3574,18 +3579,18 @@ function updateDrones(dt){
     if(D.bat<.15&&D.state==='follow'){D.ch=nearestCharger(D.p);D.state='tocharge';}
     if(D.state==='tocharge'){if(droneFly(D,D.ch,CARGO_SPD,dt,5)||dist(D.p,D.ch)<1.5)D.state='charge';}
     else if(D.state==='charge'){D.alt+=(.6-D.alt)*Math.min(1,dt*2);if(chargeStep(D,dk.kw,dk.aut,dt))D.state='follow';}
-    else if(D.state==='follow'){droneFly(D,droneSpot(i),CARGO_SPD*1.3,dt,4.5);
+    else if(D.state==='follow'){droneFly(D,droneSpot(i),followSpd(droneOwner(i)?'amico':'te'),dt,4.5);
       const busy=new Set(droneRT.filter(o=>o!==D&&(o.state==='pick'||o.state==='await')).map(o=>o.who));
       const tgt=cargoTargets().find(t=>!busy.has(t.who));if(tgt){D.state='pick';D.who=tgt.who;}}
     else if(D.state==='pick'){const A=NET.friend,friend=D.who==='amico';
       if(friend&&!(A&&A.p)){D.state='follow';}
-      else{const tp=friend?A.p:P.p;droneFly(D,tp,CARGO_SPD*1.5,dt,2.6);
+      else{const tp=friend?A.p:P.p;droneFly(D,tp,pickSpd(D.who),dt,2.6);
         if(!friend&&S.inv<=1e-5)D.state='follow';
         else if(friend&&A.inv<=1e-5)D.state='follow';
-        else if(dist(D.p,tp)<1.8){
+        else if(dist(D.p,tp)<reach(D.who)){
           if(friend){netSend({t:'take',k:i});D.state='await';D.aw=3;}
           else{D.inv=S.inv;D.val=S.invVal;S.inv=0;S.invVal=0;sfx('sell');D.tg=nearestDrop(D.p,1e9);D.state=D.tg?'deliver':'follow';if(!D.tg)droneDeliver(D);}}}}
-    else if(D.state==='await'){D.aw-=dt;const A=NET.friend;if(A&&A.p)droneFly(D,A.p,CARGO_SPD,dt,2.6);if(D.aw<=0)D.state='follow';}
+    else if(D.state==='await'){D.aw-=dt;const A=NET.friend;if(A&&A.p)droneFly(D,A.p,pickSpd('amico'),dt,2.6);if(D.aw<=0)D.state='follow';}
     else if(D.state==='deliver'){const tp=droneTgPos(D.tg);if(droneFly(D,tp,CARGO_SPD,dt,6)||dist(D.p,tp)<2){droneDeliver(D);D.state='follow';}}
     place(D.mesh,D.p,D.f,D.alt);D.rotors.forEach(r=>r.rotation.y+=dt*(D.state==='charge'?6:45));
   });
