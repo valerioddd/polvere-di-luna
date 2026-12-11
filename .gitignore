@@ -31,3 +31,7 @@ polvere-di-luna-*.json
 
 # Dipendenze installate da Netlify per la funzione delle stanze
 node_modules/
+
+# Segreti per le prove locali con netlify dev (accesso con Google): MAI committare
+.env
+.env.*

@@ -87,6 +87,7 @@ Sezione `/* ===== OFFICINA LUNARE 2 ===== */` in fondo allo stile. Tutto quello 
 - **Notifiche:** placca con barra colorata a sinistra e una sottile barra in basso che si consuma con la durata.
 - **Pannelli:** carta da progetto (griglia leggera), testata zigrinata con emblema tondo e rivetti; le voci acquistabili hanno il bordo sinistro senape; schede con sottolineatura senape; ✕ che ruota.
 - **Schermata iniziale:** badge con emblema, titolo a cinque strati (ruggine, senape, antracite), scheda di missione con rivetti, ingresso a cascata.
+- **Accesso con Google:** nella scheda di missione, un pulsante senape come gli altri con il logo "G" a colori in un tondo bianco (l'unico colore esterno ammesso, perché è il marchio di Google). Il giocatore collegato appare in una striscia tratteggiata con un gettone tondo senape bordato di antracite (l'iniziale in Barlow Condensed), nome ed email. Il riquadro *Porta nel mio account* è una nota con fondo senape trasparente e bordo senape. Niente foto del profilo: non si caricano immagini da Google.
 - **Vignettatura** leggera sul bordo della scena, raggi lenti dietro "Luna pulita!".
 - Emblema SVG `#i-emblem` (falce di Luna con scopa e stellina), nota `#i-note`.
 - Ogni animazione nuova si spegne con `prefers-reduced-motion`.

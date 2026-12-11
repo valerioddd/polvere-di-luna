@@ -1,16 +1,22 @@
 POLVERE DI LUNA
 
-Mac: doppio clic su "Gioca (Mac).command".
-La prima volta macOS potrebbe bloccarlo: tasto destro sul file > Apri > Apri.
+Si gioca dal sito del gioco (su Netlify), accedendo con il proprio account Google.
+Le partite stanno nell'account, non nel browser: accedi con lo stesso account da un
+altro computer, telefono o browser e le ritrovi tutte. L'accesso resta valido 60 giorni.
+La pagina di Google si usa con mouse, tastiera o touch (il controller lì non funziona).
 
-Windows: doppio clic su "Gioca (Windows).bat".
-Se compare "Windows ha protetto il PC": Ulteriori informazioni > Esegui comunque.
+Partite giocate prima dell'accesso con Google: al primo accesso, dallo stesso browser,
+premi "Porta nel mio account". Anche il codice di una vecchia partita salvata online
+si può scrivere nella casella del codice.
 
-In alternativa, su entrambi: doppio clic su "Polvere di Luna.html".
+Senza rete si continua a giocare con la copia del dispositivo: va nell'account appena
+torna la connessione. Per uscire dall'account: "Esci" nella schermata iniziale o
+Menu > Salvataggi.
 
-Al primo avvio serve internet per scaricare il motore 3D nella cartella lib.
-Dopo funziona anche offline.
-Browser consigliato: Chrome o Edge. I salvataggi restano nel browser usato.
+I file "Gioca (Mac).command", "Gioca (Windows).bat" e "Polvere di Luna.html" aprono il
+gioco come file del computer: così l'accesso con Google non funziona e il gioco chiede
+di aprirlo dal sito.
+Browser consigliato: Chrome o Edge.
 
 Smartphone e tablet: i comandi su schermo compaiono da soli al primo tocco.
 Pollice sinistro per muoverti, destro per la visuale (due dita per lo zoom),

@@ -47,6 +47,30 @@ Il file `netlify.toml` dice già a Netlify cosa fare:
 
 Da quel momento **ogni push sul ramo `main` pubblica in automatico la nuova versione**. Il repository può restare privato: Netlify lo legge grazie all'autorizzazione GitHub. Il sito pubblicato invece è visibile a chiunque abbia il link.
 
+## Accesso con Google e partite nell'account
+
+Per giocare si accede con un account Google: **le partite stanno nell'account, non nel browser**. Accedendo con lo stesso account da un altro browser o dispositivo si ritrovano tutte. Tutto è gratuito e gira su Netlify, senza servizi esterni oltre a Google.
+
+- **Come funziona l'accesso** (`netlify/functions/auth.mjs`): flusso OAuth 2.0 di Google "authorization code + PKCE". Il pulsante *Accedi con Google* è un pulsante del gioco, quindi funziona con tastiera, mouse, controller e touch; la pagina di Google invece si usa con mouse, tastiera o touch. Al ritorno da Google la funzione crea una sessione: un cookie `pdl_sess` HttpOnly, firmato HMAC con `SESSION_SECRET`, valido 60 giorni. Dentro ci sono solo l'identificativo Google (`sub`), il nome e l'email. Indirizzi: `/api/auth/login`, `/api/auth/callback`, `/api/auth/me`, `/api/auth/logout`. Netlify Identity non si usa perché è deprecato.
+- **Dove stanno le partite** (`netlify/functions/saves.mjs`): Netlify Blobs, archivio `giocatori`, chiave `u/<sub>/<id>`, compresse come le stanze. Indirizzi: `GET /api/saves` (elenco), `GET`/`PUT`/`DELETE /api/saves/ID`. Le regole su `?base=rev` e `409` sono le stesse delle stanze. Limite: 30 partite per account. Senza sessione ogni richiesta, anche a `/api/room`, riceve `401`.
+- **Nel gioco:**
+  - ogni partita da solo ha `S.cloud={id,rev}` e va nell'account dopo 4 secondi, poi ogni 30 secondi, quando la scheda va in secondo piano e quando si esce;
+  - il browser tiene una copia per giocatore (chiavi `pdl2-u:<sub>:…`) e i backup, separati per giocatore. All'avvio vince la versione dell'account; quella del browser si usa se è più nuova (giocata senza rete) o se il servizio non risponde;
+  - se due dispositivi giocano la stessa partita vale l'ultima salvata: l'altra copia finisce nei backup;
+  - le stanze compaiono fra le partite dell'account (voce `R<CODICE>`, con posizione, sacca e attrezzi di chi gioca); il mondo comune resta in `/api/room/CODICE`.
+- **Partite di prima dell'accesso:** al primo accesso la schermata iniziale propone *Porta nel mio account*. Le partite col vecchio codice ☁️ prendono la versione più nuova fra dispositivo e online. Anche un vecchio codice scritto nella casella del codice diventa una partita dell'account.
+- **Uscire dall'account** (schermata iniziale o Menu → 💾): dal dispositivo si tolgono le copie già salvate online; quelle non ancora salvate restano per il prossimo accesso.
+- **Sessione scaduta mentre si gioca:** la partita continua sul dispositivo. In Menu → 💾 compare *Accedi di nuovo*, che al ritorno riapre la stessa partita.
+- **Aperto da file** (doppio clic su `Polvere di Luna.html`) l'accesso non è possibile: il gioco chiede di aprirlo dal sito.
+
+**Da fare una volta sola** (gratis):
+1. [Google Cloud Console](https://console.cloud.google.com/) → nuovo progetto → **APIs & Services → OAuth consent screen**: tipo *External*, nome del gioco, email di contatto, scope `openid`, `email` e `profile`. Poi **Publish app**: con questi scope di base Google non chiede verifiche; in modalità *Testing* invece possono accedere solo gli utenti di prova aggiunti a mano.
+2. **Credentials → Create credentials → OAuth client ID**, tipo *Web application*. In *Authorized redirect URIs* aggiungi `https://<il-tuo-sito>.netlify.app/api/auth/callback` (e `http://localhost:8888/api/auth/callback` per le prove locali). Copia *Client ID* e *Client secret*.
+3. Netlify → **Site configuration → Environment variables**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `SESSION_SECRET`, una stringa casuale lunga, per esempio il risultato di `openssl rand -base64 48`. Poi rifai il deploy. Se `SESSION_SECRET` cambia, tutti devono rifare l'accesso; le partite restano.
+4. Nessun segreto va nel repository. Per provare in locale si usa `netlify dev` (porta 8888) con le stesse variabili in un file `.env`, che è in `.gitignore`.
+
+**Costi:** Google OAuth con questi scope è gratuito. Funzioni e Blobs rientrano nel piano free di Netlify: ogni giocatore fa circa 120 salvataggi all'ora. Se un giorno servisse risparmiare, si alza `CLOUD_EVERY`.
+
 ## Telefono e tablet: schermo intero
 
 Il gioco è un'app installabile: ha un file `manifest.webmanifest`, le icone e un service worker `sw.js`.
@@ -83,10 +107,10 @@ Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti 
 - **Progressi condivisi:** serie di esagoni, ordini (anche quelli con un mezzo specifico e con le capsule), scavi del Museo e vittoria valgono per entrambi.
 - **Uscita:** chi chiude la pagina o va su un altro sito esce subito dalla stanza, e l'altro giocatore viene avvisato. Se dall'altro giocatore non arriva nulla per 15 secondi (browser chiuso di colpo, rete persa, app lasciata in background), esce comunque. La stanza dell'host resta aperta per un nuovo ingresso.
 - **Tecnologia, in diretta:** i due browser si collegano direttamente fra loro con WebRTC, tramite [PeerJS](https://peerjs.com/). Il servizio gratuito di PeerJS mette in contatto i due giocatori e, sulle reti difficili, fa passare i dati da un server di inoltro. L'identità PeerJS `pdl-CODICE` fa da "chiave": può averla un solo host alla volta.
-- **Tecnologia, salvataggio online:** una funzione Netlify (`netlify/functions/room.mjs`, indirizzo `/api/room/CODICE`) tiene il mondo della stanza in Netlify Blobs, compresso (circa 320 KB). Gratis nel piano free di Netlify. Ogni salvataggio dichiara la versione da cui parte (`?base=N`): se online ce n'è una più nuova (`409`), il gioco mette la propria copia nei backup e carica quella online, così nessuno sovrascrive i progressi dell'altro. La versione sta in `S.room.rev`. Il codice della stanza è la chiave: chi lo conosce può entrare.
+- **Tecnologia, salvataggio online:** una funzione Netlify (`netlify/functions/room.mjs`, indirizzo `/api/room/CODICE`, solo per chi ha fatto l'accesso con Google) tiene il mondo della stanza in Netlify Blobs, compresso (circa 320 KB). Gratis nel piano free di Netlify. Ogni salvataggio dichiara la versione da cui parte (`?base=N`): se online ce n'è una più nuova (`409`), il gioco mette la propria copia nei backup e carica quella online, così nessuno sovrascrive i progressi dell'altro. La versione sta in `S.room.rev`. Il codice della stanza è la chiave: chi lo conosce può entrare.
   - `package.json` serve solo a Netlify per installare `@netlify/blobs`. Il service worker non mette mai in cache `/api/`.
-  - Aperto da file (doppio clic) il gioco non ha il salvataggio online: la stanza resta solo sul dispositivo e il riquadro Amico lo dice.
-  - Per provarlo in locale senza Netlify basta un piccolo server che risponda come la funzione (stesse regole su `rev` e `409`).
+  - Aperto da file (doppio clic) non si gioca: serve l'accesso con Google, quindi il sito.
+  - Per provarlo in locale senza Netlify basta un piccolo server che risponda come le funzioni: stesse regole su `rev`, `409` e `401`, e un `/api/auth/login` finto che imposta il cookie.
 - Serve una pagina in HTTPS (Netlify lo è) e una connessione a internet.
 - **Ruoli:** chi ospita tiene lo stato ufficiale della partita (soldi, acquisti, macchine, impianto, ordini, tempeste). La polvere si sincronizza cella per cella in entrambe le direzioni.
 

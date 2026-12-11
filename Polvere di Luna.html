@@ -3455,7 +3455,13 @@ function toggleAuto(){if(!has(AUTO_K)){S.auto=false;toast('🔒 La pulizia autom
 $('#helpClose').addEventListener('click',closeAll);
 $('#ordBox').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();vib(8);toggleOrders();});
 $('#statsBtn').addEventListener('click',exportStats);
-$('#resetBtn').addEventListener('click',()=>{const b=$('#resetBtn');if(b.dataset.armed){try{localStorage.removeItem(SAVE_PRE+account);localStorage.setItem(AUTO_KEY,account);}catch(e){}started=false;location.reload();}else{b.dataset.armed='1';b.textContent='Premi di nuovo per cancellare';}});
+// ricomincia: una partita da solo va cancellata anche dall'account, altrimenti al riavvio tornerebbe quella salvata online
+$('#resetBtn').addEventListener('click',async()=>{const b=$('#resetBtn');if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Premi di nuovo per cancellare';return;}
+  if(b.disabled)return;b.disabled=true;
+  const id=!isRoomAcc(account)&&S.cloud&&S.cloud.rev?S.cloud.id:null;
+  if(id&&API&&USER){let ok=false;try{const r=await fetchT(API+'saves/'+id,{method:'DELETE'});ok=r.ok;if(r.status===401)authLost();}catch(_){}
+    if(!ok){b.disabled=false;toast('⚠️ Non riesco a cancellare la partita dal tuo account adesso: riprova quando c’è la rete.',true);return;}}
+  NET.noSave=true;try{localStorage.removeItem(SAVE_PRE+account);setAccounts(accounts().filter(a=>a.name!==account));localStorage.setItem(AUTO_KEY,account);}catch(e){}started=false;location.reload();});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.tab;$('#shopList').scrollTop=0;renderShop();});
 function switchTab(d){const ts=['ordini','attrezzi','ricerca','costruzioni','impianto','museo'];tab=ts[(ts.indexOf(tab)+d+ts.length)%ts.length];sfx('tab');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();document.querySelectorAll('.navsel').forEach(x=>x.classList.remove('navsel'));renderShop();$('#shopList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
 function itemHTML(title,desc,meta,btns){return `<div class="item"><div><h3>${title}</h3><p${/^<span class="bar"/.test(desc)?' class="keep"':''}>${desc}</p>${meta?`<div class="meta">${meta}</div>`:''}</div><div class="btns">${btns.map(b=>`<button class="btn${b.small?' small':''}${b.ghost?' ghost':''}" data-key="${b.key}" ${b.dis?'aria-disabled="true"':''}>${b.label}</button>`).join('')}</div></div>`;}
