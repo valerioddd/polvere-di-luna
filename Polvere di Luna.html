@@ -619,6 +619,17 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
 #packTxt{font-size:12px;margin-top:2px}#packTxt:empty{display:none}
 #objTxt{font-size:12px;font-weight:700;color:#e2a93b;margin:2px 0 4px}#objTxt[hidden]{display:none}
 body.touch #survRow{font-size:11px}body.touch #clockTxt,body.touch #objTxt,body.touch #packTxt{font-size:10px}body.touch .bars2 .bar{height:6px}
+/* touch: pannello centrale su 3 righe. Salute, fame e ora in una riga; sacca e obiettivo fuori (il cibo ha il pulsante Mangia, l'obiettivo passa nel suggerimento e resta nella radio) */
+body.touch #loadBox{display:grid;grid-template-columns:auto 1fr auto 1fr auto;column-gap:6px;align-items:center;padding:5px 10px 6px}
+body.touch #survRow,body.touch .bars2{display:contents}
+body.touch #hpTxt{order:1}body.touch .bars2 .bar.hp{order:2}body.touch #foodTxt{order:3}body.touch .bars2 .bar.food{order:4}
+body.touch #clockTxt{order:5;font-size:11px;white-space:nowrap}
+body.touch .bars2 .bar{margin:0;min-width:24px}
+body.touch #hpTxt,body.touch #foodTxt{font-size:11px;white-space:nowrap}
+body.touch #loadBox>.row{order:6;grid-column:1/-1;margin-top:4px}
+body.touch #loadBox>#loadBar{order:7;grid-column:1/-1;height:7px}
+body.touch #autoTag{order:8;grid-column:1/-1}
+body.touch #packTxt,body.touch #objTxt{display:none}
 #tEat{right:calc(env(safe-area-inset-right,0px) + 212px);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);width:60px;height:60px;background:#86ddb0;color:#13303f}
 #tFire{right:calc(env(safe-area-inset-right,0px) + 128px);bottom:calc(env(safe-area-inset-bottom,0px) + 176px);width:68px;height:68px;background:#d2553a;color:#fff}
 #tFire.down{background:#a83a24}
@@ -4130,6 +4141,7 @@ function updateHUD(){
     else if(atStation())p=K('<kbd>E</kbd> o <kbd>✕</kbd> apri la stazione','Tocca 🛰️ per aprire la stazione')+(U('garage')&&TOOLS.some(x=>x.veh&&vehInGarage(x.id))?' · I veicoli si prendono davanti al portone del garage.':'');
     else if(!t.veh&&parkedNear(P.p,4.5)){const id=parkedNear(P.p,4.5);p='🅿️ '+TOOL[id].name+' ('+batTxt(id)+'): '+K('premi <kbd>V</kbd> (controller: croce <kbd>←</kbd> <kbd>→</kbd>) per salire.','tocca 🚗 per salire.');}
     else if(S.inv>=cap-1e-4)p='Contenitore pieno: torna al deposito, a un ricevitore o a un’autocisterna'+(L('lancio')?K(', oppure <kbd>Q</kbd> per lanciarlo',', oppure 🚀 per lanciarlo'):'');
+    else if(isTouch&&objShow>0&&$('#objTxt').textContent){p=$('#objTxt').textContent;objShow-=.12;}
     else if(S.time<40&&S.earned<1)p=K('Tieni premuto <kbd>Spazio</kbd> o <kbd>R2</kbd> per pulire. <kbd>H</kbd> apre il menu.','Tieni premuto 🧹 per pulire.');
     else if((S.pend.ricevitore||0)+(S.pend.robot||0)+(S.pend.dronesp||0)>0)p=K('<kbd>B</kbd> o <kbd>L1</kbd> piazza le strutture acquistate','Tocca 🏗️ per piazzare le strutture acquistate');
     if(!p){const hh=hexOf[cellIdx(P.p[0],P.p[1],P.p[2])];const fk=flagRT.findIndex((f,k)=>!perk(k)&&f.hex===hh);if(fk>=0)p=hexDone[hh]?'La bandiera è emersa: raggiungila!':'Sotto questo esagono c’è una bandiera sepolta: puliscilo al 95% per farla emergere ('+fmtPct(100*(1-hexRemain[hh]/hexInit[hh]))+').';}
@@ -4856,13 +4868,14 @@ function survPrompt(){
   if(S.food<25&&(S.pack||[]).length)return '🍽️ Hai fame: '+K('premi <kbd>R</kbd> per mangiare','tocca 🥫 per mangiare');
   if(raidActive()||(RAID.net&&((RAID.net.a||[]).length||(RAID.net.s||[]).length))){const W=wpn();if(W&&pickTarget(W.rng))return '👽 Alieno a tiro: '+K('<kbd>J</kbd>, clic o <kbd>□</kbd> per sparare','tocca 🎯 per sparare');}
   return'';}
+let objShow=0; // touch: secondi in cui il nuovo obiettivo resta nel suggerimento
 function survHUD(){
   const hp=Math.round(S.hp),fd=Math.round(S.food);$('#hpFill').style.width=hp+'%';$('#foodFill').style.width=fd+'%';
   $('#hpFill').parentNode.classList.toggle('full',hp<30);$('#foodFill').parentNode.classList.toggle('full',fd<25);
-  $('#hpTxt').textContent='❤️ '+hp;$('#foodTxt').textContent=(fd>=70?'😋 ':fd<25?'😫 ':'🍽️ ')+fd+'%'+(S.buff?' · '+BUFFS[S.buff.id].n:'');
-  const n=isNight(),c=n?'🌑 Notte '+(S.night||0)+' · alba '+fmtTime(toDawn()):(toDusk()<60?'🌇 Tramonto fra ':'☀️ Tramonto fra ')+fmtTime(toDusk());
+  $('#hpTxt').textContent='❤️ '+hp;$('#foodTxt').textContent=(fd>=70?'😋 ':fd<25?'😫 ':'🍽️ ')+fd+'%'+(S.buff&&!isTouch?' · '+BUFFS[S.buff.id].n:'');
+  const n=isNight(),c=isTouch?(n?'🌑 '+fmtTime(toDawn()):(toDusk()<60?'🌇 ':'☀️ ')+fmtTime(toDusk())):n?'🌑 Notte '+(S.night||0)+' · alba '+fmtTime(toDawn()):(toDusk()<60?'🌇 Tramonto fra ':'☀️ Tramonto fra ')+fmtTime(toDusk());
   const ce=$('#clockTxt');if(ce.textContent!==c)ce.textContent=c;ce.classList.toggle('warn',!n&&toDusk()<60||raidActive());
-  const o=objText();const oe=$('#objTxt');if(oe.textContent!==o)oe.textContent=o;oe.hidden=!o;
+  const o=objText();const oe=$('#objTxt');if(oe.textContent!==o){oe.textContent=o;objShow=o?8:0;}oe.hidden=!o;
   $('#packTxt').textContent=(S.pack||[]).length?'🎒 '+packHTML():'';
   // touch: pulsanti Mangia e Spara, e il pulsante azione per stazione, serra e riparazioni
   if(isTouch){$('#tEat').hidden=!(S.pack||[]).length||P.inside&&false;const W=wpn();$('#tFire').hidden=!(W&&!P.inside&&pickTarget(W.rng));
