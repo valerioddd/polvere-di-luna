@@ -119,12 +119,19 @@ Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti 
 
 - **Rete della base:** campo solare e banco batterie alimentano le macchine dell'impianto **e la ricarica** di veicoli, robot, droni, T.E.R.E.S.A. e autocisterne (`chargeStep`, `gridFrac`). Se la potenza non basta, tutto va più piano; di notte serve il banco batterie.
 - **Requisiti per comprare** (`PWR_REQ`, [campo solare, banco batterie]): monopattino e rullo [1,0], moto e trattore [3,1], mezzi di Tycho [5,3], dell'Oceano [7,5], del Polo [9,7]; robot [1,0], drone spazzino [2,1], drone corriere [3,2], autocisterna [4,2], T.E.R.E.S.A. [5,3].
-- **Sblocco delle zone:** zona precedente al 55%, prodotto dell'impianto e una macchina a un livello minimo: Tycho 400 kg di sabbia e compressore 5, Oceano 500 kg di pietra e pressa 6, Polo Sud 400 kg di cristallo e forno 6.
-- **Livelli e prezzi:** campo solare 12 livelli ($150 ×1,85), batterie 10 ($200 ×1,8), silo 12, compressore, pressa, forno e incudine 8 livelli ciascuno ($600 ×1,8, $2.500 ×1,75, $6.000 ×1,65, $30.000 ×1,7) con resa per livello più alta di prima.
+- **Sblocco delle zone:** zona precedente al 55%, un prodotto dell'impianto e **tutto l'impianto costruito fin lì** a un livello minimo (`ZONES[z].lv`), non una macchina sola:
+  - Tycho: 400 kg di sabbia, compressore 5, silo 3, campo solare 4, batterie 2 (circa $17.000 di impianto in tutto);
+  - Oceano: 600 kg di pietra, pressa 5, compressore 7, silo 6, campo solare 7, batterie 5 (circa $120.000);
+  - Polo Sud: 500 kg di cristallo, forno 5, incudine 2, pressa 7, compressore 8, silo 9, campo solare 9, batterie 7 (circa $450.000).
+  Le voci dell'impianto mostrano il livello che serve per la prossima zona; il messaggio di zona bloccata elenca solo quello che manca.
+- **Livelli e prezzi:** campo solare 12 livelli ($150 ×1,85), batterie 10 ($200 ×1,8), silo 12 ($250 ×1,6), compressore, pressa, forno e incudine 8 livelli ciascuno ($600 ×1,8, $2.500 ×1,75, $5.000 ×1,65, $12.000 ×1,7). L'impianto completo costa circa $2,45 milioni: è l'obiettivo lungo della fine partita.
+- **Valore dei materiali** (`TIERS`): sabbia ×3, pietra ×5, cristallo ×8, diamante ×13 rispetto alla polvere grezza (prima ×3, ×7, ×16, ×40). Il bonus di un esagono completato è il 35% del suo valore grezzo (`HEX_BONUS`, prima 50%).
 
 ## Ritmo della partita (modello di bilanciamento)
 
 Obiettivo: circa 2 ore, con le zone dopo i Mari di durata simile (circa 20 minuti l'una). Regole seguite, dalla matematica dei giochi incrementali: costi esponenziali con produzione lineare, prezzi di ogni zona proporzionali al guadagno atteso in quella zona, niente premi che crescono con tutto il guadagnato (gli ordini ora pagano un valore fisso per zona, `ORD_BASE`), bonus regionali dimezzati.
+
+**Partita "Astronauta" (dicembre 2026, 2 h 9 min, non finita):** zone a 75, 96, 111 minuti. Guadagnati $4,3 milioni, 13 volte il valore grezzo di tutta la Luna (circa $330.000): $3,36 milioni dall'impianto (78%) e $473.000 dai bonus degli esagoni, più del valore della Luna. A fine partita l'impianto rendeva circa $85.000 al minuto, così negli ultimi minuti si è comprato tutto. Il Polo si apriva con il silo ancora al livello 1. Correzioni: valori dei materiali più bassi (a impianto pieno circa $38.000 al minuto invece di $82.000), forno e incudine meno cari, ogni zona chiede tutto l'impianto, bonus esagoni al 35%. Stima per le fasi dopo i Mari: circa 20 minuti l'una, perché in ognuna serve circa il doppio del guadagno di 5–15 minuti per l'impianto obbligatorio.
 
 Nella partita "Valerio 2" (vecchio bilanciamento, 78 minuti) Tycho si sbloccava a 53 minuti, poi Oceano dopo 11, Polo dopo 6 e la vittoria dopo altri 8, con $2,1 milioni avanzati. Un modello semplificato (1 passo al secondo, rese dei mezzi tarate su quella partita) dà con i nuovi numeri: Tycho a circa 56 minuti, poi circa 20, 17 e 22 minuti per Tycho, Oceano e Polo, con pochi soldi avanzati. Il giocatore reale è più lento del modello (menu, scavi, viaggi), quindi la partita vera dovrebbe durare circa 2 ore o poco più.
 
@@ -142,7 +149,11 @@ Nella partita "Valerio 2" (vecchio bilanciamento, 78 minuti) Tycho si sbloccava 
 
 ## Statistiche
 
-Il gioco registra nel salvataggio cosa viene comprato, il tempo e i kg puliti per ogni mezzo, i guadagni per fonte, gli ordini, le tempeste, il dispositivo usato e altro. Dal Menu → ⚙️ Opzioni → **📊 Esporta statistiche** si scarica un file JSON con tutte le partite del browser.
+Il gioco registra nel salvataggio cosa viene comprato, il tempo e i kg puliti per ogni mezzo, i guadagni per fonte, gli ordini, le tempeste, il dispositivo usato e altro.
+
+Dalla versione 2 delle statistiche (`STATS_V`) c'è anche **`serie`**: un campione ogni minuto di gioco (`statSample`, al massimo 300; oltre, i più vecchi si diradano), per vedere quando arrivano i soldi e cosa li produce. Ogni campione ha `t` (secondi di gioco), `soldi`, `guadagnato`, `luna` (%), `esagoni`, `zona` (la più avanzata aperta), `zonaPct` (pulizia di ogni zona), `impianto` (livello di ogni voce), `prodotto` (kg di sabbia, pietra, cristallo e diamante), `kgAlDeposito`, `guadagni` e `spese` cumulati per fonte, `rete` (% di potenza), `mezzo`, `sacca`, `teresa`, `reperti`, `ricerca` (livelli in tutto). Nel `log`, lo sblocco di una zona riporta soldi, guadagnato, Luna e livelli dell'impianto in quel momento. Per il bilanciamento basta la differenza fra campioni: guadagno al minuto per fonte e fase.
+
+Dal Menu → ⚙️ Opzioni → **📊 Esporta statistiche** si scarica un file JSON con tutte le partite del browser.
 
 I file esportati (`polvere-di-luna-statistiche-*.json`) sono esclusi da Git: contengono dati personali delle partite.
 

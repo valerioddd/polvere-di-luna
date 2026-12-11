@@ -37,8 +37,9 @@ Ribilanciamento "Officina e garage" (partita di circa 2 ore):
   ricaricano alla stazione o vicino a un ricevitore con la corrente dell'impianto. Per
   comprarli servono campo solare e banco batterie al livello indicato.
 - In ogni zona nuova si riparte a piedi con i suoi attrezzi a mano; i veicoli della zona si
-  sbloccano con 8 esagoni completati lì. Le zone chiedono anche una macchina dell'impianto:
-  compressore liv. 5 per Tycho, pressa liv. 6 per l'Oceano, forno liv. 6 per il Polo Sud.
+  sbloccano con 8 esagoni completati lì. Le zone chiedono anche tutto l'impianto costruito
+  fin lì (silo, campo solare, batterie e macchine) al livello indicato nel menu Impianto.
+  Sabbia, pietra, cristallo e diamante valgono 3, 5, 8 e 13 volte la polvere.
 - T.E.R.E.S.A. al massimo 3, autocisterne più care; niente più droni di rifinitura (rimborsati).
 - Lanciacapsule a Tycho, gittata 30 m (60 m con la ricerca). Teletrasporto dal 60% di Luna
   pulita, e porta solo te. Premi degli ordini fissi per zona.
