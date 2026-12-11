@@ -2567,12 +2567,16 @@ function setupScene(){
   }
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(idx);
   dustTex=new THREE.DataTexture(tex,AW,2*N,THREE.RGFormat,THREE.UnsignedByteType); // 2 byte per cella: R = polvere, G = stato
-  dustTex.magFilter=THREE.NearestFilter;dustTex.minFilter=THREE.NearestFilter;dustTex.generateMipmaps=false;dustTex.needsUpdate=true;
+  dustTex.magFilter=dustTex.minFilter=THREE.LinearFilter;dustTex.generateMipmaps=false;dustTex.needsUpdate=true; // lineare: lo shader ricostruisce una superficie liscia
+  // bordi di esagoni (R) e di regioni (G), per disegnarli come linee lisce
+  const et=new Uint8Array(NC*2);for(let i=0;i<NC;i++){et[i*2]=(edge[i]&1)*255;et[i*2+1]=((edge[i]>>1)&1)*255;}
+  const edgeTex=new THREE.DataTexture(et,AW,2*N,THREE.RGFormat,THREE.UnsignedByteType);edgeTex.magFilter=edgeTex.minFilter=THREE.LinearFilter;edgeTex.generateMipmaps=false;edgeTex.needsUpdate=true;
   groundMat=new THREE.ShaderMaterial({
-    uniforms:{uDust:{value:dustTex},uLA:{value:new THREE.Vector4(0,0,0,0)},uLB:{value:new V3(1,1,1)},uSun:{value:new V3(0,1,0)},uLampPos:{value:new V3()},uLampDir:{value:new V3(0,-1,0)},uLamp:{value:0},uLamp2Pos:{value:new V3()},uLamp2Dir:{value:new V3(0,-1,0)},uLamp2:{value:0},uLampK:{value:new V3(1,.78,.02)},uDark:{value:0},uVis:{value:0}},
+    defines:{LOWQ:isTouch?1:0}, // telefoni e tablet: meno letture e meno rumore
+    uniforms:{uDust:{value:dustTex},uEdge:{value:edgeTex},uLA:{value:new THREE.Vector4(0,0,0,0)},uLB:{value:new V3(1,1,1)},uSun:{value:new V3(0,1,0)},uLampPos:{value:new V3()},uLampDir:{value:new V3(0,-1,0)},uLamp:{value:0},uLamp2Pos:{value:new V3()},uLamp2Dir:{value:new V3(0,-1,0)},uLamp2:{value:0},uLampK:{value:new V3(1,.78,.02)},uDark:{value:0},uVis:{value:0}},
     vertexShader:'varying vec3 vW;varying vec3 vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:`
-uniform sampler2D uDust;uniform vec3 uSun;uniform vec4 uLA;uniform vec3 uLB;uniform vec3 uLampPos;uniform vec3 uLampDir;uniform float uLamp;uniform vec3 uLamp2Pos;uniform vec3 uLamp2Dir;uniform float uLamp2;uniform vec3 uLampK;uniform float uDark;uniform float uVis;
+uniform sampler2D uDust;uniform sampler2D uEdge;uniform vec3 uSun;uniform vec4 uLA;uniform vec3 uLB;uniform vec3 uLampPos;uniform vec3 uLampDir;uniform float uLamp;uniform vec3 uLamp2Pos;uniform vec3 uLamp2Dir;uniform float uLamp2;uniform vec3 uLampK;uniform float uDark;uniform float uVis;
 varying vec3 vW;varying vec3 vN;
 const float NN=${N}.0;const float QQ=0.78539816;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -2580,6 +2584,24 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   float a=h21(i.xy+i.z*17.1),b=h21(i.xy+vec2(1.,0.)+i.z*17.1),c=h21(i.xy+vec2(0.,1.)+i.z*17.1),d=h21(i.xy+vec2(1.,1.)+i.z*17.1);
   float e=h21(i.xy+(i.z+1.)*17.1),g=h21(i.xy+vec2(1.,0.)+(i.z+1.)*17.1),k=h21(i.xy+vec2(0.,1.)+(i.z+1.)*17.1),l=h21(i.xy+vec2(1.,1.)+(i.z+1.)*17.1);
   return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(k,l,f.x),f.y),f.z);}
+float fbm3(vec3 p){return (vn(p)*.5+vn(p*2.03+17.1)*.25+vn(p*4.12+31.)*.125)/.875;}
+// faccia del cubo e coordinata continua della cella (centri a i+.5)
+void faceUV(vec3 d,out vec2 tile,out vec2 pc){vec3 ad=abs(d);float f;vec2 ab;
+  if(ad.x>=ad.y&&ad.x>=ad.z){if(d.x>0.){f=0.;ab=vec2(-d.z,d.y)/d.x;}else{f=1.;ab=vec2(d.z,d.y)/(-d.x);}}
+  else if(ad.y>=ad.z){if(d.y>0.){f=2.;ab=vec2(d.x,-d.z)/d.y;}else{f=3.;ab=vec2(d.x,d.z)/(-d.y);}}
+  else{if(d.z>0.){f=4.;ab=vec2(d.x,d.y)/d.z;}else{f=5.;ab=vec2(-d.x,d.y)/(-d.z);}}
+  vec2 uv=atan(ab)/QQ;tile=vec2(mod(f,3.),floor(f/3.));pc=(uv*.5+.5)*NN;}
+vec2 atl(vec2 tile,vec2 p){return (tile*NN+clamp(p,vec2(.5),vec2(NN-.5)))/vec2(3.*NN,2.*NN);}
+vec4 cubic(float v){vec4 n=vec4(1.,2.,3.,4.)-v;vec4 s=n*n*n;float x=s.x,y=s.y-4.*s.x,z=s.z-4.*s.y+6.*s.x;return vec4(x,y,z,6.-x-y-z)*(1./6.);}
+// B-spline bicubica con 4 letture bilineari: la griglia delle celle diventa una superficie liscia
+vec4 bicubic(sampler2D t,vec2 tile,vec2 p){p-=.5;vec2 fx=fract(p);p-=fx;vec4 xc=cubic(fx.x),yc=cubic(fx.y);
+  vec4 c=p.xxyy+vec2(-.5,1.5).xyxy;vec4 s=vec4(xc.xz+xc.yw,yc.xz+yc.yw);vec4 o=c+vec4(xc.yw,yc.yw)/s;
+  vec4 s0=texture2D(t,atl(tile,o.xz)),s1=texture2D(t,atl(tile,o.yz)),s2=texture2D(t,atl(tile,o.xw)),s3=texture2D(t,atl(tile,o.yw));
+  float sx=s.x/(s.x+s.y),sy=s.z/(s.z+s.w);return mix(mix(s3,s2,sx),mix(s1,s0,sx),sy);}
+float dustLin(vec3 d){vec2 tl,p;faceUV(d,tl,p);return texture2D(uDust,atl(tl,p)).r*3.;}
+// normale da un'altezza qualsiasi (come la bump map di three.js)
+vec3 bumpN(vec3 N,vec3 p,float h){vec3 dpx=dFdx(p),dpy=dFdy(p);float dhx=dFdx(h),dhy=dFdy(h);
+  vec3 r1=cross(dpy,N),r2=cross(N,dpx);float det=dot(dpx,r1);vec3 g=sign(det)*(dhx*r1+dhy*r2);return normalize(abs(det)*N-g);}
 void main(){
   vec3 d=normalize(vW);vec3 ad=abs(d);float f;vec2 ab;
   if(ad.x>=ad.y&&ad.x>=ad.z){if(d.x>0.){f=0.;ab=vec2(-d.z,d.y)/d.x;}else{f=1.;ab=vec2(d.z,d.y)/(-d.x);}}
@@ -2587,39 +2609,77 @@ void main(){
   else{if(d.z>0.){f=4.;ab=vec2(d.x,d.y)/d.z;}else{f=5.;ab=vec2(-d.x,d.y)/(-d.z);}}
   vec2 uv=atan(ab)/QQ;vec2 tile=vec2(mod(f,3.),floor(f/3.));
   vec2 cell=clamp(floor((uv*.5+.5)*NN),0.,NN-1.);
-  vec2 auv=(tile*NN+cell+.5)/vec2(3.*NN,2.*NN);
-  vec4 t=texture2D(uDust,auv);
-  float dust=t.r*3.;float k=floor(t.g*63.75+.5);float ed=mod(k,2.);float done=mod(floor(k/2.),2.);float rb=mod(floor(k/4.),2.);float rg=floor(k/8.);
-  float ph=h21(tile*NN+cell);
-  float big=vn(d*22.);
-  float grain=vn(vW*1.9)*.6+vn(vW*7.3)*.4;
-  vec3 rock=mix(vec3(.50,.49,.57),vec3(.56,.55,.63),big)*(.95+.08*grain)*(.97+.05*ph);
-  vec3 col;
-  if(dust<.02){col=rock;}
-  else if(dust<.9){col=vec3(.71,.70,.77);}
-  else if(dust<1.8){col=vec3(.77,.76,.82);}
-  else{col=vec3(.83,.82,.87);}
-  if(dust>=.02){col*=(.92+.12*grain)*(.97+.05*ph)*(.95+.08*big);col=mix(col,col*.72,step(.9,vn(vW*11.))*.8);}
-  if(dust>=.02){
-    if(rg>5.5)col=mix(col,vec3(.80,.93,1.),.62);
-    else if(rg>4.5)col=mix(col,vec3(.74,.53,.31),.55);
-    else if(rg>3.5){col=mix(col,vec3(.56,.60,.76),.6);col+=vec3(.28)*step(.94,h21(tile*NN+cell+7.3));}
-  }
+  // stato della cella (bit): letto al centro della cella, quindi esatto anche col filtro lineare
+  vec4 t=texture2D(uDust,(tile*NN+cell+.5)/vec2(3.*NN,2.*NN));
+  float k=floor(t.g*63.75+.5);float done=mod(floor(k/2.),2.);float rg=floor(k/8.);
   float lk=rg<3.5?(rg<.5?uLA.x:rg<1.5?uLA.y:rg<2.5?uLA.z:uLA.w):(rg<4.5?uLB.x:rg<5.5?uLB.y:uLB.z);
-  if(lk>.5)col=mix(col,vec3(dot(col,vec3(.33))),.6)*.72;
-  if(rb>.5)col=mix(col,lk>.5?vec3(.85,.32,.24):vec3(.3,.3,.32),.5);
-  if(ed>.5){col*=dust<.02?.88:.95;}
   vec3 N=normalize(vN);float df=dot(N,uSun);
-  float lt=clamp(df,0.,1.)*smoothstep(-.02,.08,df);
-  vec3 c=col*(vec3(.34,.35,.52)+vec3(.80,.77,.71)*lt);
-  if(done>.5&&ed>.5)c=mix(c,vec3(.89,.66,.23),.55);
+  vec3 wp=vW;vec3 V=normalize(cameraPosition-wp);
+  float fade=1.-smoothstep(14.,55.,length(cameraPosition-wp)); // dettagli fini solo da vicino (niente sfarfallio)
+  // strato di sabbia: bordo irregolare (posizione un po' deformata prima di leggere la polvere)
+  vec3 q=wp+(vec3(vn(wp*1.3),vn(wp*1.3+7.3),vn(wp*1.3+13.7))-.5)*.55;
+#if LOWQ==0
+  q+=(vec3(vn(wp*4.1),vn(wp*4.1+3.1),vn(wp*4.1+9.2))-.5)*.14;
+#endif
+  vec2 tq,pq;faceUV(normalize(q),tq,pq);
+  float ds=bicubic(uDust,tq,pq).r*3.; // polvere 0..3, liscia
+  const float th=.2;float w=max(fwidth(ds)*.9,.035);
+  float cover=smoothstep(th-w,th+w,ds);
+  float thick=clamp(ds/3.,0.,1.);
+  vec3 up=d;vec3 sT=uSun-up*dot(uSun,up);float sl=length(sT);sT=sl>1e-4?sT/sl:vec3(0.);
+  float el=max(dot(up,uSun),.1);
+  const float amp=.32; // spessore finto dello strato (m): solo per luce e ombre
+  // ombra portata dallo strato sul terreno pulito
+  float sh=min(amp*.9*sqrt(max(1.-el*el,0.))/el,.9);
+  float shd=clamp(smoothstep(th-.06,th+.06,dustLin(normalize(q+sT*sh)))-cover,0.,1.)*step(0.,dot(up,uSun));
+  // occlusione ai piedi dello strato
+  // (celle vicine lette direttamente: 0,8 celle = circa 50 cm)
+#if LOWQ==0
+  float around=(texture2D(uDust,atl(tq,pq+vec2(.8,0.))).r+texture2D(uDust,atl(tq,pq-vec2(.8,0.))).r+texture2D(uDust,atl(tq,pq+vec2(0.,.8))).r+texture2D(uDust,atl(tq,pq-vec2(0.,.8))).r)*.75;
+  float gR=fbm3(wp*2.7),mott=vn(wp*.55)*.65+vn(wp*1.2+5.)*.35;
+#else
+  float around=(texture2D(uDust,atl(tq,pq+vec2(.6,.6))).r+texture2D(uDust,atl(tq,pq-vec2(.6,.6))).r)*1.5;
+  float gR=vn(wp*2.7),mott=vn(wp*.55);
+#endif
+  // dettagli fini solo vicino alla telecamera
+  float gF=.5,rip=.5,rk1=.5,rk2=0.,brush=0.;
+  if(fade>0.){gF=vn(wp*11.)*.55+vn(wp*27.)*.45;rip=sin(dot(wp,vec3(1.9,.7,1.3))*4.+vn(wp*.7)*7.)*.5+.5;rk1=vn(wp*7.);rk2=smoothstep(.5,.8,vn(wp*5.3));brush=sin(dot(wp,vec3(3.,0.,4.))*9.+vn(wp*2.)*4.);}
+  float ao=1.-(1.-cover)*smoothstep(.05,.7,around)*.55;
+  float stones=smoothstep(.66,.8,vn(wp*2.2+vec3(3.)));
+  // bordi di esagoni e regioni: linee sottili e lisce
+  vec2 ev=bicubic(uEdge,tile,(uv*.5+.5)*NN).rg;float ew=smoothstep(.42,.58,ev.r);float rbs=smoothstep(.42,.58,ev.g);
+  // rilievo: muretto sul bordo del taglio, gradini dove la polvere è a metà, granelli e increspature
+  float hD=amp*smoothstep(th-.15,th+.55,ds)*(.4+.6*smoothstep(.7,2.6,ds))+cover*(gF*.007+rip*.006)*fade;
+  float hR=(1.-cover)*((gR-.5)*.035+stones*.03)*fade;
+  vec3 Nb=bumpN(N,wp,hD+hR);
+  vec3 rockC=mix(vec3(.34,.33,.40),vec3(.50,.49,.57),gR)*(.9+.14*rk1)*(1.-.22*stones*fade);
+  rockC=mix(rockC,rockC*1.12,rk2*fade);
+  rockC*=.96+.05*brush*fade; // righe fini della spazzola
+  vec3 dustC=mix(vec3(.62,.61,.68),vec3(.80,.79,.85),pow(thick,.7))*(.84+.16*gF*fade+.12*mott+.06*vn(wp*.13));
+  if(rg>5.5)dustC=mix(dustC,vec3(.80,.93,1.),.62);
+  else if(rg>4.5)dustC=mix(dustC,vec3(.74,.53,.31),.55);
+  else if(rg>3.5){dustC=mix(dustC,vec3(.56,.60,.76),.6);dustC+=vec3(.28)*smoothstep(.8,.9,vn(wp*6.))*(.4+.6*fade);}
+  vec3 col=mix(rockC,dustC,cover);
+  col*=1.-.5*(1.-cover)*smoothstep(.03,th,ds);                       // fessura scura al piede
+  col=mix(col,col*vec3(.84,.82,.9),cover*(1.-smoothstep(th+w,th+.5,ds))*.5); // parete del taglio
+  col=mix(col,vec3(.93,.92,.96),smoothstep(th+.25,th+.45,ds)*(1.-smoothstep(th+.5,th+.85,ds))*.45); // filo chiaro in cima
+  if(lk>.5)col=mix(col,vec3(dot(col,vec3(.33))),.6)*.72;
+  col=mix(col,lk>.5?vec3(.85,.32,.24):vec3(.3,.3,.32),.5*rbs);
+  col*=mix(1.,cover<.5?.88:.95,ew);
+  float mu0=dot(Nb,uSun),mu=max(dot(Nb,V),.05);
+  float ls=mu0>0.?min(2.*mu0/(mu0+mu),1.5)*.55:0.; // Lommel-Seeliger: la regolite rimanda la luce verso chi guarda
+  float lt=mix(clamp(mu0,0.,1.),ls,.3)*smoothstep(-.02,.08,df)*(1.-shd*.75);
+  vec3 c=col*(vec3(.34,.35,.52)*ao*(.85+.15*clamp(dot(Nb,up),0.,1.))+vec3(.82,.78,.71)*lt);
+  c=mix(c,vec3(.89,.66,.23),.55*ew*done);
   vec3 Lv=uLampPos-vW;float dl=length(Lv);Lv/=dl;
   float spot=smoothstep(uLampK.y,uLampK.y+.12,dot(-Lv,uLampDir));
+  float rl=.45+.55*clamp(dot(Nb,Lv)*1.6,0.,1.); // la torcia fa vedere il rilievo anche di notte
   float nt=1.-smoothstep(-.02,.06,df);c*=1.-uDark*nt;c=mix(c,col*vec3(.5,.82,.58),uVis*nt*.75);
-  c+=col*uLamp*uLampK.x*spot*.9/(1.+dl*dl*uLampK.z);
-  if(uLamp2>0.){vec3 L2=uLamp2Pos-vW;float d2=length(L2);L2/=d2;float sp2=smoothstep(.78,.9,dot(-L2,uLamp2Dir));c+=col*uLamp2*sp2*.9/(1.+d2*d2*.02);}
+  c+=col*uLamp*uLampK.x*spot*.9*rl/(1.+dl*dl*uLampK.z);
+  if(uLamp2>0.){vec3 L2=uLamp2Pos-vW;float d2=length(L2);L2/=d2;float sp2=smoothstep(.78,.9,dot(-L2,uLamp2Dir));c+=col*uLamp2*sp2*.9*(.45+.55*clamp(dot(Nb,L2)*1.6,0.,1.))/(1.+d2*d2*.02);}
   gl_FragColor=vec4(c,1.);
-}`});
+}
+`});
   scene.add(new THREE.Mesh(geo,groundMat));
 
 
