@@ -1,13 +1,14 @@
 // Salvataggio online delle stanze co-op (Netlify Functions + Netlify Blobs).
 // Ogni stanza è un file compresso nell'archivio "stanze", con chiave = codice di 6 caratteri.
 // I metadati tengono la versione (rev): si scrive solo partendo dalla versione attuale,
-// così due dispositivi non possono sovrascriversi a vicenda.
+// così due dispositivi non possono sovrascriversi a vicenda. Serve l'accesso con Google (cookie di sessione).
 //
 //   GET  /api/room/CODICE?meta=1   → metadati in JSON, oppure 404 se la stanza non esiste
 //   GET  /api/room/CODICE          → il mondo compresso; metadati nell'intestazione x-meta
 //   PUT  /api/room/CODICE?base=N   → salva partendo dalla versione N (0 = stanza nuova)
 //                                    200 con i nuovi metadati, 409 se online c'è un'altra versione
 import { getStore } from "@netlify/blobs";
+import { getUser } from "../lib/session.mjs";
 
 const MAX = 4 * 1024 * 1024; // 4 MB: una stanza compressa pesa molto meno
 const JSON_H = { "content-type": "application/json", "cache-control": "no-store" };
@@ -17,6 +18,7 @@ const txt = (v, n) => { try { return decodeURIComponent(String(v || "")).slice(0
 
 export default async (req, context) => {
   const code = String((context.params && context.params.code) || "").toUpperCase();
+  if (!(await getUser(req))) return out({ error: "accesso richiesto" }, 401);
   if (!/^[A-Z0-9]{6}$/.test(code)) return out({ error: "codice non valido" }, 400);
   const store = getStore({ name: "stanze", consistency: "strong" });
   const url = new URL(req.url);

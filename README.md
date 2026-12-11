@@ -17,6 +17,9 @@ Ogni modifica, anche piccola, può cambiare il ritmo del gioco. **Dopo ogni modi
 4. **Velocità di progresso.** Tempo per sbloccare ogni zona (percentuale della zona precedente e produzione dell'impianto), comparsa degli ordini di Houston (3%) e dei siti di scavo (5%), durata complessiva della partita.
 5. **Energia.** Il campo solare deve coprire l'impianto, e le batterie la notte lunare.
 6. **Co-op.** In due si pulisce più in fretta: le soglie devono reggere anche così.
+7. **Fame e cibo.** Le razioni iniziali (8 in dispensa più 2 in sacca, circa 40 minuti) devono bastare fino alla serra (secondo messaggio radio) più il primo raccolto. Quattro vasche devono nutrire un giocatore; in co-op ne servono di più. La morte non deve costare più di 1–2 minuti di entrate.
+8. **Serra.** Tempi delle colture, durata dell'acqua, prezzi dei semi e dei potenziamenti rispetto alle entrate della fase in cui servono.
+9. **Notti e alieni.** Budget per notte (`RAID_TAB`), danni e salute delle razze, armi che arrivano una notte prima della razza che le richiede, tetti ai danni (furti dal silo al 15%, al massimo 2 macchine in avaria e 2 piante mangiate per notte), consumo dello scudo di notte.
 
 Per verificare usa le statistiche (Menu → ⚙️ Opzioni → 📊 Esporta statistiche) e una partita di prova. Nel messaggio di commit scrivi cosa hai controllato.
 
@@ -28,7 +31,7 @@ Ogni salvataggio porta il numero dell'ultima migrazione applicata (`S.mig`). Qua
 3. gli `id` di attrezzi, mezzi e macchine non si rinominano: se serve, si aggiunge una conversione (`LEGACY_VEH` o una migrazione);
 4. cambiare prezzi o rese non richiede migrazioni; togliere o limitare qualcosa sì (rimborso al prezzo pagato).
 
-Migrazioni: **1** (dicembre 2026) le autocisterne oltre il numero di T.E.R.E.S.A. vengono rimborsate.
+Migrazioni: **1** (dicembre 2026) le autocisterne oltre il numero di T.E.R.E.S.A. vengono rimborsate; **2** (dicembre 2026) la stazione diventa abitabile e il ripostiglio si sposta dentro (stesso id `ripostiglio`, niente rimborso).
 
 ## Pubblicazione su Netlify (si aggiorna a ogni commit)
 
@@ -127,6 +130,21 @@ Tutto il suono è generato nel browser con Web Audio, senza file audio: effetti 
   Le voci dell'impianto mostrano il livello che serve per la prossima zona; il messaggio di zona bloccata elenca solo quello che manca.
 - **Livelli e prezzi:** campo solare 12 livelli ($150 ×1,85), batterie 10 ($200 ×1,8), silo 12 ($250 ×1,6), compressore, pressa, forno e incudine 8 livelli ciascuno ($600 ×1,8, $2.500 ×1,75, $5.000 ×1,65, $12.000 ×1,7). L'impianto completo costa circa $2,45 milioni: è l'obiettivo lungo della fine partita.
 - **Valore dei materiali** (`TIERS`): sabbia ×3, pietra ×5, cristallo ×8, diamante ×13 rispetto alla polvere grezza (prima ×3, ×7, ×16, ×40). Il bonus di un esagono completato è il 35% del suo valore grezzo (`HEX_BONUS`, prima 50%).
+
+## Sopravvivenza: fame, serra, notti e alieni
+
+La partita è anche una storia di sopravvivenza raccontata dalla radio di Houston (`STORY`, 9 capitoli, diario nel Menu e alla radio della stazione).
+
+- **Fame e salute** (personali, in `MINE`): la sazietà cala da 100 a 0 in circa 14 minuti fuori (×0,5 nella stazione, ×1,5 col razzo o i mezzi pesanti), ferma nei menu in solo e durante il sonno. Sopra il 70% "Ben nutrito" (+10% di pulizia, la salute si rigenera); sotto il 25% "Affamato" (−20% di velocità, niente razzo); a 0 si perde salute. A 0 di salute si sviene: rinasci nel letto, perdi la polvere in sacca e min(10% del denaro, max($100, 2 minuti di entrate)).
+- **Sacca viveri** (`S.pack`): 4 porzioni, fino a 8 col potenziamento in dispensa. Si mangia con `R`, Select o il pulsante 🥫; sceglie da sola il cibo più adatto.
+- **Stazione abitabile:** `E` sulla porta dell'habitat. Dentro (scena 3D a parte): letto, ripostiglio, dispensa e cucina, radio e diario, terminale della stazione, armeria. Gli alieni non entrano.
+- **Letto:** si dorme solo di notte e senza alieni vicini; in co-op servono tutti e due a letto. Il sonno porta all'alba: le batterie pagano la notte saltata, le piante crescono a metà ritmo, ci si sveglia con −15 di sazietà.
+- **Serra** (`UNITS.serra`, $150, dopo il secondo messaggio radio): 4 vasche (fino a 12). Lattuga 4 min, patata 8, pomodoro 6, fragola 9 (dalla notte 5), riso lunare 10 (dalla notte 9). L'acqua dura 2,5 minuti, a secco la crescita si ferma, dopo 3 minuti la pianta secca e il seme torna. Ha pannelli propri; solo LED (3 kW) e riscaldatore (4 kW di notte) prendono corrente dall'impianto. Regolite grezza −30% finché non si compra il compostatore; di notte ×0,25 senza riscaldatore.
+- **Notti** (`S.night`): le prime due tranquille, dalla terza un'incursione ogni notte. Avvisi: orologio arancione e radio prima del tramonto, disco esploratore al tramonto (abbatterlo dimezza l'ondata), coni di luce sui punti di atterraggio, banner. Budget `RAID_TAB[notte]` × zone aperte (fino a ×1,5) × co-op (×1,5) × 0,8 se la notte prima è andata male.
+- **Razze:** Verdini (notte 3, deboli), Cristallini (6, corazza: serve il laser), Ronzoni (9, e solo con Tycho aperta; volano: missili o antiaerea), Scudati (12, e solo con l'Oceano aperto; scudo: serve l'EMP), nave madre (capitolo 8, quattro torrette e poi il nucleo). Ogni arma si sblocca in armeria una notte prima della sua razza, con denaro e nuclei alieni.
+- **Danni degli alieni:** risporcano esagoni vicini alle navicelle, rubano dal silo (al massimo il 15% a notte), mettono in avaria macchine e serra (al massimo 2 a notte, si riparano con `E`), mangiano piante (al massimo 2 a notte, il seme torna). Difese: torrette, antiaeree, cupola scudo (25 kW di notte).
+- **Opzione** Menu → Opzioni → 👽 Alieni sì/no (solo l'host); senza alieni la storia salta i passi di combattimento.
+- **Co-op:** dispensa, serra, armeria, difese e incursioni stanno sull'host; l'ospite manda le azioni con `{t:'sv'}` e riceve gli alieni con `{t:'al'}` ogni 0,12 s.
 
 ## Ritmo della partita (modello di bilanciamento)
 

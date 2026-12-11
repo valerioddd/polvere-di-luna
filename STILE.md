@@ -53,6 +53,16 @@ Tutti i modelli sono stati rifatti con molti più particolari. Le forme restano 
 - **Prestazioni:** `bakeDeep` unisce i pezzi statici per materiale (pochi disegni per modello, geometrie in cache per chiave). Le parti che si muovono (`dyn`: ruote, spazzole, arti, rotori, pistone, gemma) restano separate e vengono unite al loro interno. Anelli, sfere e scatole arrotondate hanno una suddivisione proporzionale alla misura.
 - Materiali nuovi: `panel`, `plastic`, `seat`, `grip`, `glove`, `chrome`, `mesh`, luci `amber`, `tail`, `green`, `stat`. Restano le regole: mai metalness intermedia, niente contorni.
 
+## 3D: sopravvivenza (stazione, serra, alieni)
+
+Tutto disegnato da noi con il kit esistente, senza copiare alieni o navicelle di altri giochi o film.
+
+- **Interno della stazione:** stanza circolare con pavimento a tasselli, costole d'alluminio alle pareti, oblò che mostra il cielo vero (giorno, notte, Terra). Mobili con funzione leggibile: letto a cuccetta con coperta senape, armadietto del ripostiglio, dispensa con cucina a piastra, radio con quadranti, terminale, rastrelliera delle armi. Ogni postazione ha una targhetta come quelle esterne.
+- **Serra:** volta a botte di vetro con costole d'alluminio, vasche in ruggine con bordo senape, piante che crescono in 4 stadi (`plantMesh3`), lampade LED e riscaldatore visibili quando comprati.
+- **Navicelle (`mkSaucer`):** dischi retrò anni '60 in crema e ruggine, cupola di vetro con un nucleo verde luminoso, luci ambra sul bordo, tre zampe. Prima dell'atterraggio un cono di luce chiaro segna il punto. La nave madre è la stessa forma più grande e scura, con quattro torrette.
+- **Alieni (`mkAlien`):** sagome tonde e buffe, non spaventose: Verdini a goccia verde con antenna, Cristallini con placche sfaccettate, Ronzoni con ali trasparenti, Scudati con una bolla azzurra che si accende quando lo scudo regge. Barra della salute sopra la testa.
+- **Difese:** torrette su treppiede con canna corta senape, antiaerea a doppia canna, cupola scudo azzurra trasparente.
+
 ## Interfaccia
 
 - **HUD:** chip antracite semitrasparenti con angoli tondi (12px) e una doppia striscia ruggine-senape in alto. Numeri grandi in Barlow Condensed.

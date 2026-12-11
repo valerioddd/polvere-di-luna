@@ -546,6 +546,14 @@ body.touch #miniWrap::after{inset:5px}
 .accDel:hover,.accDel:focus-visible{background:var(--rust);border-color:#2c2f36;color:#fff;outline:none}
 .accDel:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .accDel.armed{background:var(--rust-g);border-color:#2c2f36;color:#fff;animation:pop .2s var(--bounce)}
+/* accesso con Google: giocatore collegato (schermata iniziale e Menu → 💾) */
+.userBar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;border-radius:12px;border:2px dashed currentColor;border-color:color-mix(in srgb,currentColor 35%,transparent)}
+.userBar .ava{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mustard);color:var(--char);border:2px solid var(--char);font:800 18px "Barlow Condensed",sans-serif;box-shadow:0 3px 0 var(--char)}
+.userBar .who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.userBar .who small{opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btnLogin{display:inline-flex;align-items:center;gap:10px;margin:4px 0 8px}
+#btnLogin .gg{width:22px;height:22px;flex:none;background:#fff;border-radius:50%;padding:2px}
+#migrateBox{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(226,169,59,.12);border:2px solid rgba(226,169,59,.5)}
 /* volumi */
 .audGrid{display:grid;gap:8px;margin:6px 0 12px}
 .audRow{display:grid;grid-template-columns:minmax(90px,auto) auto 1fr 52px auto;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:6px 10px;box-shadow:0 2px 0 rgba(44,47,54,.1)}
@@ -601,6 +609,24 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
   body.touch #toasts{right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 168px);max-width:40vw} /* top lo corregge stackPortrait() */
   body.touch #toasts .toast{-webkit-line-clamp:5;line-clamp:5}
 }
+/* ===== sopravvivenza: salute, fame, orologio, obiettivo, pulsanti touch, dissolvenza ===== */
+#survRow{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.bars2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.bars2 .bar{height:8px;margin-top:4px}
+.bars2 .bar.hp i{background:#e2553a}.bars2 .bar.food i{background:#86ddb0}
+.bars2 .bar.full i{animation:blink 1s steps(2) infinite}
+#clockTxt{font-size:12px;color:var(--ink-2);font-weight:700}#clockTxt.warn{color:#ffb43a}
+#packTxt{font-size:12px;margin-top:2px}#packTxt:empty{display:none}
+#objTxt{font-size:12px;font-weight:700;color:#e2a93b;margin:2px 0 4px}#objTxt[hidden]{display:none}
+body.touch #survRow{font-size:11px}body.touch #clockTxt,body.touch #objTxt,body.touch #packTxt{font-size:10px}body.touch .bars2 .bar{height:6px}
+#tEat{right:calc(env(safe-area-inset-right,0px) + 212px);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);width:60px;height:60px;background:#86ddb0;color:#13303f}
+#tFire{right:calc(env(safe-area-inset-right,0px) + 128px);bottom:calc(env(safe-area-inset-bottom,0px) + 176px);width:68px;height:68px;background:#d2553a;color:#fff}
+#tFire.down{background:#a83a24}
+@media (max-width:520px){#tEat{right:calc(env(safe-area-inset-right,0px) + 44px);bottom:calc(env(safe-area-inset-bottom,0px) + 226px);width:58px;height:58px}}
+#fade{position:fixed;inset:0;background:#05060a;opacity:0;pointer-events:none;transition:opacity .8s;z-index:40}
+#fade.on{opacity:1}
+body.hurt #vignette{background:radial-gradient(ellipse 120% 95% at 50% 46%,transparent 40%,rgba(210,85,58,.55) 100%)}
+@media (prefers-reduced-motion:reduce){#fade{transition:none}.bars2 .bar.full i{animation:none}}
 </style>
 </head>
 <body>
@@ -618,10 +644,13 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
   <symbol id="i-emblem" viewBox="0 0 24 24"><path d="M14.5 3.2a8.6 8.6 0 1 0 6.3 13.6A7.2 7.2 0 0 1 14.5 3.2z"/><path d="M21.2 2.8l-5.6 6.6"/><path d="M15.6 9.4c-1.7 0-3.1 1-3.6 2.6l1.9 1.9c1.6-.5 2.6-1.9 2.6-3.6z"/><path d="M5.5 8.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M6 9h12v9a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path d="M6 12h12"/><path d="M9 6c0-1.5 1-2 1-3M13 6c0-1.5 1-2 1-3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
   <symbol id="i-broom" viewBox="0 0 24 24"><path d="M19 3l-7 8"/><path d="M12 11c-3 0-6 2-7 5l-1 4c2 0 4-.5 6-2 1.5 1 3 .5 4-1l1-2.5c.5-1.5-1-3.5-3-3.5z"/><path d="M7 19l2-3M10 19l1.5-2.5"/></symbol>
 </svg>
 <canvas id="c"></canvas>
 <div id="vignette" aria-hidden="true"></div>
+<div id="fade" aria-hidden="true"></div>
 
 <div id="hud" hidden>
   <div id="topL" class="chip">
@@ -640,6 +669,9 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
     <div class="chip small" id="netTag" hidden></div>
   </div>
   <div id="loadBox" class="chip">
+    <div id="survRow"><span id="hpTxt">❤️ 100</span><span id="foodTxt">🍽️ 80%</span></div>
+    <div class="bars2"><div class="bar hp"><i id="hpFill"></i></div><div class="bar food"><i id="foodFill"></i></div></div>
+    <div id="clockTxt"></div><div id="packTxt"></div><div id="objTxt" hidden></div>
     <div class="row"><span id="toolName"></span><span id="loadTxt" class="num"></span></div>
     <div class="bar" id="loadBar"><i id="loadFill"></i></div>
     <div id="autoTag" hidden>Pulizia automatica attiva</div>
@@ -661,6 +693,8 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
   <button class="tb" id="tLaunch" hidden><svg class="ic"><use href="#i-rocket"/></svg>Lancia</button>
   <button class="tb" id="tBoost" hidden aria-label="Zaino a razzo"><svg class="ic"><use href="#i-boost"/></svg>Razzo</button>
   <button class="tb" id="tAuto" aria-pressed="false" hidden><svg class="ic"><use href="#i-auto"/></svg>Auto</button>
+  <button class="tb" id="tEat" hidden aria-label="Mangia"><svg class="ic"><use href="#i-food"/></svg>Mangia</button>
+  <button class="tb" id="tFire" hidden aria-label="Spara"><svg class="ic"><use href="#i-target"/></svg>Spara</button>
   <button class="tb" id="tClean"><svg class="ic"><use href="#i-broom"/></svg>Pulisci</button>
 </div>
 
@@ -708,11 +742,17 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
   <div class="pfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> o levetta per scegliere, <kbd>Invio</kbd> o <kbd>✕</kbd> conferma</span><span><kbd>Esc</kbd>, <kbd>E</kbd> o <kbd>◯</kbd> chiude</span></div>
 </div>
 
+<div id="survPanel" class="panel" hidden role="dialog" aria-label="Stazione abitabile">
+  <div class="phead"><svg class="ic emb" aria-hidden="true"><use href="#i-station"/></svg><h2 id="survTitle">Stazione</h2><span class="num grow" id="svInfo" style="text-align:right"></span><button class="x" data-close aria-label="Chiudi">✕</button></div>
+  <div class="pbody" id="survList"></div>
+  <div class="pfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> o levetta per scegliere, <kbd>Invio</kbd> o <kbd>✕</kbd> conferma</span><span><kbd>Esc</kbd>, <kbd>E</kbd> o <kbd>◯</kbd> chiude</span></div>
+</div>
+
 <div id="helpPanel" class="panel help" hidden role="dialog" aria-label="Menu">
   <div class="phead"><svg class="ic emb" aria-hidden="true"><use href="#i-emblem"/></svg><h2>Menu</h2><span class="num grow" id="accName" style="text-align:right"></span><button class="x" data-close aria-label="Chiudi">✕</button></div>
   <div class="pbody">
     <div class="mstat" id="menuStat"></div>
-    <div class="tp mtop"><button class="btn" id="helpClose">Torna a pulire</button><button class="btn ghost" id="menuPlace">🏗️ Strutture</button><button class="btn ghost" id="menuMap">🗺️ Mappa</button><button class="btn ghost" id="menuExit">🚪 Menu principale</button></div>
+    <div class="tp mtop"><button class="btn" id="helpClose">Torna a pulire</button><button class="btn ghost" id="menuPlace">🏗️ Strutture</button><button class="btn ghost" id="menuMap">🗺️ Mappa</button><button class="btn ghost" id="menuDiary">📻 Diario</button><button class="btn ghost" id="menuExit">🚪 Menu principale</button></div>
         <button class="sec" data-sec="amico" aria-expanded="false">🤝 Gioca con un amico</button>
     <div class="secb" id="sec-amico" hidden><div id="netBox"></div></div>
     <button class="sec" data-sec="partite" aria-expanded="false">👤 Partite</button>
@@ -733,6 +773,9 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
       <dt>🚗 Mezzo</dt><dd>Compare quando puoi cambiare attrezzo, salire su un veicolo vicino o in garage, o scendere: toccalo e scegli</dd>
       <dt>🏗️ Strutture</dt><dd>Compare quando hai strutture da piazzare</dd>
       <dt>📡 Ordini</dt><dd>Tocca la riga degli ordini in alto a sinistra per vederli tutti</dd>
+      <dt>🥫 Mangia</dt><dd>Mangia dalla sacca viveri (compare quando porti del cibo)</dd>
+      <dt>🎯 Spara</dt><dd>Compare quando un alieno è a tiro: tienilo premuto per sparare, la mira è automatica</dd>
+      <dt>🚪 Entra</dt><dd>Davanti alla porta dell’habitat: dentro la stazione ti muovi con la levetta e usi i mobili con lo stesso pulsante</dd>
     </dl>
     <dl class="no-touch">
       <dt><kbd>W A S D</kbd> o levetta sinistra</dt><dd>Muoviti (la Luna è rotonda: puoi farci il giro)</dd>
@@ -744,10 +787,13 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
       <dt><kbd>F</kbd> o <kbd>R1</kbd></dt><dd>Pulizia automatica sì/no (si sblocca con il Sismometro di Apollo 11 per il Museo)</dd>
       <dt><kbd>E</kbd> o <kbd>✕</kbd></dt><dd>Apri la stazione (vicino al deposito)</dd>
       <dt><kbd>Maiusc</kbd>, <kbd>L3</kbd>, o <kbd>✕</kbd> lontano dalla stazione</dt><dd>Zaino a razzo: uno scatto in avanti, a piedi o sui mezzi (si compra alla stazione, scheda Sacca)</dd>
-      <dt><kbd>Q</kbd> o <kbd>□</kbd></dt><dd>Lancia il carico in capsula (Lanciacapsule dal Museo)</dd>
+      <dt><kbd>Q</kbd> o <kbd>□</kbd></dt><dd>Lancia il carico in capsula (Lanciacapsule dal Museo); con un alieno a tiro <kbd>□</kbd> spara</dd>
       <dt><kbd>B</kbd> o <kbd>L1</kbd></dt><dd>Strutture: piazza, ritira o smonta ricevitori, robot e droni spazzini</dd>
       <dt><kbd>M</kbd> o <kbd>△</kbd></dt><dd>Mappa e teletrasporto</dd>
-      <dt><kbd>V</kbd>, croce <kbd>←</kbd> <kbd>→</kbd> o <kbd>Select</kbd></dt><dd>Cambia attrezzo a mano; sali sul veicolo parcheggiato vicino; se sei a bordo, scendi e lo parcheggi. Davanti al portone del garage apre il menu del garage</dd>
+      <dt><kbd>R</kbd> o <kbd>Select</kbd></dt><dd>Mangia dalla sacca viveri (sceglie da sola il cibo giusto)</dd>
+      <dt><kbd>J</kbd>, clic sinistro o <kbd>□</kbd> con un alieno a tiro</dt><dd>Spara con l’arma in mano (tieni premuto per continuare). La mira punta da sola l’alieno più vicino davanti a te</dd>
+      <dt><kbd>E</kbd> o <kbd>✕</kbd> alla porta dell’habitat</dt><dd>Entri nella stazione: letto, ripostiglio, dispensa e cucina, radio, armeria e terminale. Dentro usi i mobili con lo stesso tasto</dd>
+      <dt><kbd>V</kbd> o croce <kbd>←</kbd> <kbd>→</kbd></dt><dd>Cambia attrezzo a mano; sali sul veicolo parcheggiato vicino; se sei a bordo, scendi e lo parcheggi. Davanti al portone del garage apre il menu del garage</dd>
       <dt><kbd>O</kbd> o <kbd>◯</kbd></dt><dd>Ordini di Houston nell’HUD: mostra tutti o solo il più avanti (anche cliccandoci sopra)</dd>
       <dt><kbd>H</kbd> o <kbd>Options</kbd></dt><dd>Questo menu</dd>
       <dt><kbd>N</kbd></dt><dd>Musica sì/no (i volumi di musica, effetti e interfaccia sono in Opzioni)</dd>
@@ -761,13 +807,16 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
         <button class="sec sub" data-sec="g3" aria-expanded="false">🤖 Robot e droni</button><div class="secb" id="sec-g3" hidden><p class="note">Il robot aspirapolvere (da terra) è lento ma pulisce a fondo e ha un serbatoio grande; il drone spazzino vola veloce su un raggio ampio ma pulisce più leggero. Il drone corriere ti svuota la sacca e porta il carico a destinazione. Tutti hanno una batteria e si ricaricano alla loro base, alla stazione o a un ricevitore usando la corrente dell’impianto: senza campo solare e batterie si fermano. Si comprano solo con l’impianto abbastanza grande. Le T.E.R.E.S.A. (al massimo 3) lavorano nelle zone già sbloccate quando compri la prima; per farle andare nelle zone successive compri il potenziamento della zona, sotto la T.E.R.E.S.A. nella scheda Macchine. Sul bordo di una zona che non conoscono puliscono la loro parte dell’esagono e passano oltre.</p></div>
         <button class="sec sub" data-sec="g4" aria-expanded="false">🎒 Sacca e potenziamenti</button><div class="secb" id="sec-g4" hidden><p class="note">Alla stazione, nella scheda Sacca, migliori la sacca (è tua, non del mezzo: tiene la stessa sabbia con ogni attrezzo e veicolo) e compri lo zaino a razzo. Gli attrezzi a mano stanno al <b>ripostiglio</b> (si compra nella scheda Macchine): lì li compri, li potenzi (+8% larghezza e +10% pulizia per livello, fino a 3) e prendi quello da portare con te, uno solo. I veicoli stanno al <b>garage</b>: lì li compri, li potenzi (anche +12% velocità) e li prendi. Con la Luna pulita al 55% il garage vende il <b>drone recupera-veicoli</b>, che riporta in garage un mezzo lasciato lontano.</p></div>
         <button class="sec sub" data-sec="g5" aria-expanded="false">🔬 Ricerca</button><div class="secb" id="sec-g5" hidden><p class="note">Cinque rami (Pulizia, Contenitori, Logistica, Economia, Tuta). Ogni ricerca ne sblocca altre: alcune chiedono un livello preciso, altre uno qualsiasi fra due requisiti. In fondo ai rami ci sono la Passata finale (esagoni attivi al 92%), l’Impacchettatore (capsule automatiche) e le Suole aderenti.</p></div>
-        <button class="sec sub" data-sec="g6" aria-expanded="false">💾 Salvataggi</button><div class="secb" id="sec-g6" hidden><p class="note">La partita si salva da sola ogni 10 secondi. In più il gioco tiene 6 backup per partita nella memoria del browser (il primo dopo un minuto, poi ogni 10 minuti) e puoi esportare la partita in un file da tenere al sicuro o da aprire su un altro dispositivo. Anche le partite da solo sono salvate online, con un codice che trovi nel Menu → 💾: scrivendolo nella schermata iniziale di un altro dispositivo la ritrovi com’era. Le stanze co-op sono salvate anche online (ogni 30 secondi e quando esci): chi ha il codice le ritrova sempre, anche se l’altro giocatore non c’è. In più ognuno tiene sul suo dispositivo una copia della stanza con i suoi backup.</p></div>
+        <button class="sec sub" data-sec="g6" aria-expanded="false">💾 Salvataggi</button><div class="secb" id="sec-g6" hidden><p class="note">Per giocare si accede con il proprio account Google: le partite stanno lì, non nel browser. Ogni 30 secondi e quando esci la partita va nell’account, e la ritrovi su qualunque browser o dispositivo accedendo con lo stesso account. Il browser ne tiene una copia per continuare anche senza rete (va nell’account appena la connessione torna), più 6 backup per partita (il primo dopo un minuto, poi ogni 10 minuti). Se giochi la stessa partita su due dispositivi vale l’ultima salvata: l’altra copia finisce nei backup. Puoi anche esportare la partita in un file da tenere al sicuro. Le stanze co-op sono salvate online da chi le apre: chi ha il codice le ritrova sempre, anche se l’altro giocatore non c’è, e compaiono fra le partite del tuo account.</p></div>
         <button class="sec sub" data-sec="g7" aria-expanded="false">📡 Ordini da Houston</button><div class="secb" id="sec-g7" hidden><p class="note">Quando la Luna è pulita al 3%, Houston comincia a mandarti ordini: nella prima scheda della stazione ne trovi fino a tre (consegne, esagoni in una regione, serie, sfide a tempo, produzione dell’impianto…). Avanzano da soli mentre giochi e pagano bene; alcuni danno anche vendite ×1,5 per 3 minuti. Un ordine che non ti piace si può cambiare ogni 90 secondi.</p></div>
         <button class="sec sub" data-sec="g8" aria-expanded="false">☄️ Tempeste di meteoriti</button><div class="secb" id="sec-g8" hidden><p class="note">Ogni tanto una tempesta sporca di nuovo qualche esagono già pulito: ripuliscilo entro il tempo indicato per un premio.</p></div>
         <button class="sec sub" data-sec="g9" aria-expanded="false">🏛️ Museo e potenziamenti</button><div class="secb" id="sec-g9" hidden><p class="note">I potenziamenti arrivano dal Museo, compresa la pulizia automatica. Tredici reperti di sonde storiche sono sepolti nei siti di scavo ⛏️ (puntini viola sulla mappa), che compaiono quando la Luna è pulita al 5%: raggiungi il sito con il mezzo richiesto e tieni premuto Pulisci per 10 secondi. Ogni reperto sblocca un potenziamento forte: vendite, velocità, larghezza, contenitore, Lanciacapsule (a Tycho), teletrasporto libero (nell’Oceano, attivo dal 60% di Luna pulita), energia, impianto, macchine, bonus, sconti, premi.</p></div>
+        <button class="sec sub" data-sec="g10" aria-expanded="false">🍽️ Fame, salute e stazione</button><div class="secb" id="sec-g10" hidden><p class="note">Hai una barra della fame e una della salute. Fuori la fame cala in circa 14 minuti (dentro la stazione a metà, col razzo o i mezzi pesanti un po' più in fretta). Sopra il 70% sei «ben nutrito»: pulisci il 10% più in fretta e la salute si rigenera. Sotto il 25% vai più piano e il razzo non parte. A zero perdi salute: se arriva a zero svieni, ti risvegli nel letto e perdi il carico e un po' di fondi (il 10%, mai più di 2 minuti di ricavi). La sacca viveri porta da 4 a 8 porzioni: la riempi dalla dispensa e mangi ovunque con R. La stazione si apre dalla porta dell'habitat: dentro gli alieni non entrano, la salute si rigenera e trovi letto, ripostiglio, dispensa e cucina, radio, armeria e terminale. Di notte puoi dormire fino all'alba: ti svegli con un po' di fame, e la notte passa anche per batterie e piante.</p></div>
+        <button class="sec sub" data-sec="g11" aria-expanded="false">🌱 Serra e cucina</button><div class="secb" id="sec-g11" hidden><p class="note">Dopo il secondo messaggio radio puoi costruire la serra (stazione → Macchine). Semina nelle vasche, annaffiale (l'acqua dura 2 minuti e mezzo: a secco la crescita si ferma, e dopo 3 minuti la pianta secca e il seme torna nella cassetta) e raccogli: gli ortaggi vanno in dispensa con il seme e a volte un seme in più. La serra ha pannelli propri sul tetto; solo le lampade LED (3 kW) e il riscaldatore notturno (4 kW) prendono corrente dall'impianto, e senza corrente perdono il loro effetto. Di notte il freddo la rallenta (×0,25) se non hai il riscaldatore acceso, e la regolite grezza dà −30% finché non compri il compostatore. Potenziamenti: vasche in più, irrigatore, LED, riscaldatore e raccoglitore automatico. In dispensa la cucina trasforma due ingredienti in un piatto che sazia di più e dà un effetto per 5 minuti.</p></div>
+        <button class="sec sub" data-sec="g12" aria-expanded="false">👽 Notti e alieni</button><div class="secb" id="sec-g12" hidden><p class="note">Dalla terza notte gli alieni atterrano vicino alla base. Prima passa un disco esploratore (se lo abbatti l'incursione si dimezza), poi coni di luce mostrano dove scendono le navicelle, che sulla minimappa sono punti rossi. Se non li fermi rubano polvere dal silo, mettono in avaria le macchine (si riparano con E), mangiano le piante della serra e le navicelle risporcano gli esagoni puliti: niente viene distrutto per sempre. Le razze arrivano una dopo l'altra: Verdini (pistola), Cristallini corazzati (laser), Ronzoni volanti (missili o antiaerea, dalla notte 9 e solo con Tycho aperta), Scudati (EMP, dalla notte 12 e solo con l'Oceano aperto). Le armi e le torrette si comprano in armeria con fondi e nuclei alieni, una notte prima che servano. All'alba se ne vanno tutti. Non puoi dormire con alieni vicino alla base. Si possono disattivare in Menu → Opzioni.</p></div>
     </div>
     <button class="sec" data-sec="opzioni" aria-expanded="false">⚙️ Opzioni</button>
-    <div class="secb" id="sec-opzioni" hidden><div id="audioBox"></div><div class="tp" style="justify-content:flex-start"><button class="btn ghost" id="fullBtn" hidden>⛶ Schermo intero</button><button class="btn ghost" id="stormBtn">Tempeste: attive</button><button class="btn ghost" id="statsBtn">📊 Esporta statistiche</button><button class="btn ghost" id="resetBtn">Ricomincia questa partita</button></div></div>
+    <div class="secb" id="sec-opzioni" hidden><div id="audioBox"></div><div class="tp" style="justify-content:flex-start"><button class="btn ghost" id="fullBtn" hidden>⛶ Schermo intero</button><button class="btn ghost" id="stormBtn">Tempeste: attive</button><button class="btn ghost" id="alienBtn">Alieni: attivi</button><button class="btn ghost" id="statsBtn">📊 Esporta statistiche</button><button class="btn ghost" id="resetBtn">Ricomincia questa partita</button></div></div>
   </div>
 </div>
 
@@ -778,15 +827,19 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
     <p>Una Luna intera da spazzare, un esagono alla volta. Si parte con uno spazzolino; si finisce con droni, autocisterne e una fabbrica di diamanti.</p>
     <div id="loading">Preparazione della superficie…</div>
     <div id="startBox" hidden>
+      <div id="authBox"></div><div class="err" id="authErr"></div>
+      <div id="playBox" hidden>
+      <div id="migrateBox" class="note" hidden></div>
       <label for="nameIn" class="lbl">Con che nome giochi?</label>
       <div class="nameRow"><input id="nameIn" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Il tuo nome"><button class="btn" id="btnPlay">Gioca da solo</button><button class="btn ghost" id="btnHostStart" style="color:#fdf6e9">🤝 Nuova stanza</button></div>
       <div id="installBox" class="note" style="color:#e4dccb;margin-top:10px" hidden></div>
       <div class="err" id="nameErr"></div>
       <div class="accList" id="accList"></div>
       <div class="audStart"><button class="btn ghost small" id="musBtn">🎵 Musica: sì</button></div>
-      <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice di una stanza 🤝 o di una partita salvata online ☁️? (il codice non cambia mai)</label>
+      <div id="joinBox" style="margin-top:16px"><label for="codeIn" class="lbl">Hai il codice di una stanza 🤝? (vale anche il codice ☁️ di una vecchia partita salvata online)</label>
         <div class="nameRow"><input id="codeIn" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ES. K7QM2X" style="text-transform:uppercase;font:700 20px 'Nunito',sans-serif;padding:8px 14px;border-radius:14px;border:3px solid #2b2d42;background:#fff8ea;color:#2b2d42;width:min(220px,60vw);box-shadow:0 4px 0 #2b2d42"><button class="btn" id="btnJoin">Entra nella stanza</button></div>
         <div class="err" id="joinErr"></div></div>
+      </div>
     </div>
     <div class="keys no-touch"><kbd>W A S D</kbd> muoviti, <kbd>Spazio</kbd> pulisci, <kbd>E</kbd> stazione, <kbd>H</kbd> menu. Il controller funziona.</div>
     <div class="keys only-touch">Pollice sinistro per muoverti, destro per la visuale, 🧹 per pulire. Meglio in orizzontale e a schermo intero.</div>
@@ -943,7 +996,8 @@ const UNITS={
   robot:{name:'Robot aspirapolvere',price:350,field:1,desc:'Robot da terra: lento e con un raggio piccolo (14 m), ma pulisce a fondo e ha un serbatoio capiente, quindi torna di rado alla base. La polvere arriva al deposito via nastro.'},
   dronesp:{name:'Drone spazzino',price:700,field:1,desc:'Vola veloce su un raggio ampio (24 m) e pulisce dall’alto con il getto dei rotori. Pulisce più leggero e ha un serbatoio piccolo: ideale per sgrossare zone grandi.'},
   dronecargo:{name:'Drone corriere',price:2500,grow:2.5,max:2,drone:1,aut:180,kw:4,desc:'Ti segue in volo. Quando la tua sacca è piena al 70% la svuota al volo e porta il carico al ricevitore, all’autocisterna o al deposito più vicini. Quando la batteria è scarica va a ricaricarsi alla stazione o a un ricevitore.'},
-  ripostiglio:{name:'Ripostiglio',price:8,once:1,desc:'Il deposito degli attrezzi a mano, accanto alla stazione: lì compri, potenzi e prendi spazzole e scope. Ne porti in giro uno solo per volta.'},
+  ripostiglio:{name:'Ripostiglio',price:8,once:1,desc:'Il deposito degli attrezzi a mano, dentro la stazione (porta dell’habitat): lì compri, potenzi e prendi spazzole e scope. Ne porti in giro uno solo per volta.'},
+  serra:{name:'Serra',price:150,once:1,desc:'Una serra a botte con quattro vasche, accanto alla stazione: semina, annaffia e raccogli il tuo cibo. Ha pannelli propri sul tetto; solo LED e riscaldatore prendono corrente dall’impianto.'},
   garage:{name:'Garage',price:200,once:1,desc:'Serve per comprare e guidare i veicoli e le autocisterne.'},
   teresa:{name:'T.E.R.E.S.A.',price:15000,grow:1.8,max:3,aut:240,kw:15,desc:'Tecnologia di Rimozione Estesa Senza Assistenza. Pulisce un esagono alla volta e spara capsule al ricevitore o all’autocisterna più vicini (entro 90 m). Fino a 3, ognuna su un esagono diverso. Ha una batteria da 4 minuti: quando è scarica va a ricaricarsi alla stazione o a un ricevitore. Lavora nelle zone già sbloccate quando compri la prima; per le zone successive serve il suo potenziamento qui sotto.'},
   camion:{name:'Autocisterna',price:15000,grow:1.8,max:3,need:'garage',cap:5000,aut:360,kw:10,desc:'Ultimo potenziamento di una T.E.R.E.S.A.: le dà un camion con cisterna da 5 tonnellate che la segue ovunque e raccoglie le sue capsule. Una per ogni T.E.R.E.S.A. Puoi scaricarci anche tu quando ci passi vicino. Quando è piena o scarica torna da sola al deposito e si ricarica.'}
@@ -954,7 +1008,7 @@ const terOK=z=>z===0||!!(S.terZ&&S.terZ[z]);
 const terZCost=z=>Math.round(TER_Z_COST[z]*disc());
 const terMul=new Float32Array(7);
 function syncTerMul(){for(let r=0;r<7;r++)terMul[r]=specMul[r]&&terOK(ZONE_OF[r])?1:0;}
-const UNIT_ORDER=['ripostiglio','ricevitore','robot','dronesp','dronecargo','garage','teresa']; // l'autocisterna si compra sotto la T.E.R.E.S.A.
+const UNIT_ORDER=['ripostiglio','serra','ricevitore','robot','dronesp','dronecargo','garage','teresa']; // l'autocisterna si compra sotto la T.E.R.E.S.A.
 // valore dei materiali rispetto alla polvere grezza. Dicembre 2026: erano ×3, ×7, ×16, ×40 e a fine partita l'impianto
 // rendeva circa $85.000 al minuto (78% di tutti i guadagni, 13 volte il valore grezzo della Luna). Ora la crescita è più dolce.
 const TIERS=[{n:'Polvere',m:1},{n:'Sabbia lunare',m:3},{n:'Pietra lunare',m:5},{n:'Cristallo',m:8},{n:'Diamante',m:13}];
@@ -974,7 +1028,9 @@ const PL=Object.fromEntries(PLANT.map(p=>[p.id,p]));
 const MACH=['compressore','pressa','forno','incudine'];
 
 // ================= stato e account =================
-const ACC_KEY='pdl2-accounts', SAVE_PRE='pdl2-save:', AUTO_KEY='pdl2-autostart';
+// le partite di ogni giocatore stanno in chiavi sue (vedi setUser); quelle senza prefisso sono di prima dell'accesso con Google
+const ANON_ACC='pdl2-accounts', ANON_SAVE='pdl2-save:', AUTO_KEY='pdl2-autostart';
+let ACC_KEY=ANON_ACC, SAVE_PRE=ANON_SAVE;
 let account='';
 // elenco delle migrazioni dei salvataggi: vedi "compatibilità dei salvataggi" più sotto
 const MIGRATIONS=[
@@ -983,9 +1039,13 @@ const MIGRATIONS=[
     for(let k=nt;k<tr.length;k++){refund+=UNITS.camion.price*Math.pow(UNITS.camion.grow,k);const t=tr[k]||{};if(t.inv>0){S.silo.kg+=t.inv;S.silo.val+=t.val||0;}}
     refund=Math.round(refund*disc());S.trucks=tr.slice(0,nt);S.money+=refund;
     note('🚚 Le autocisterne ora sono il potenziamento delle T.E.R.E.S.A., una per ognuna: '+(tr.length-nt)+(tr.length-nt===1?' autocisterna in più è stata restituita':' autocisterne in più sono state restituite')+' ('+fmtM(refund)+'); il carico è andato al deposito.');}},
+  // 2 · dicembre 2026: sopravvivenza. Il ripostiglio si sposta dentro la stazione (niente da rimborsare); fame, serra e alieni sono nuovi
+  {v:2,run(note){note('🏠 Novità: la stazione ora è abitabile. Entra dalla porta dell’habitat: dentro trovi letto, ripostiglio, dispensa, radio e armeria. Da adesso hai fame, puoi coltivare una serra e di notte possono arrivare gli alieni.');}},
 ];
 const MIG_LAST=MIGRATIONS[MIGRATIONS.length-1].v;
-function newState(){return{v:2,mig:MIG_LAST,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,hideTools:[],zones:[true,false,false,false],prod:{},ordersOn:false,digOn:false,orders:null,ordCool:[0,0,0],ordReroll:0,boost:null,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false};}
+function newState(){return{v:2,mig:MIG_LAST,money:0,owned:['spazzolino'],equip:'spazzolino',mat:{},u:{},lv:{},pend:{ricevitore:0,robot:0,dronesp:0},recv:[],docks:[],teresas:[],trucks:[],flags:[],time:0,day:CYCLE*.1,silo:{kg:0,val:0},buf:[null,{kg:0,val:0},{kg:0,val:0},{kg:0,val:0}],batt:0,p:[0.02,1,0.08],inv:0,invVal:0,earned:0,regDone:[],won:false,auto:false,hideTools:[],zones:[true,false,false,false],prod:{},ordersOn:false,digOn:false,orders:null,ordCool:[0,0,0],ordReroll:0,boost:null,drones:{},hexBest:0,att:{},attSeen:[],debris:[],storm:null,nextStorm:0,noStorm:false,
+  // sopravvivenza (vedi la sezione SOPRAVVIVENZA): salute, fame e sacca viveri sono di ciascun giocatore
+  hp:100,food:80,pack:['razione','razione'],packLv:0,buff:null,wpn:null,pantry:{razione:8},seeds:{lattuga:3,patata:2},garden:null,arms:{},def:{},cores:0,broken:{},night:0,noAliens:false,story:{c:0,s:0,on:0,log:[]},ev:{},razBought:0,raidBad:false,bossDone:false};}
 let S=newState();
 const L=id=>id==='lancio'&&has(4)?5:0; // il Lanciacapsule arriva dal Museo, dagli Altopiani di Tycho (gittata 30 m, fino a 60 m con la ricerca)
 const U=id=>S.u[id]||0;
@@ -1307,7 +1367,7 @@ function netTick(dt){
   NET.cellT+=dt;if(NET.cellT>.15){NET.cellT=0;
     if(NET.dirty.length){netSend(Object.assign({t:'cells'},packCells(NET.dirty)));for(const i of NET.dirty)NET.dirtyF[i]=0;NET.dirty.length=0;}
     if(NET.raise.length){netSend(Object.assign({t:'raise'},packCells(NET.raise)));NET.raise.length=0;}}
-  NET.poseT+=dt;if(NET.poseT>.1){NET.poseT=0;netSend({t:'pose',p:P.p,f:P.f,e:S.equip,c:P.cleaning?1:0,i:S.inv,k:capacity(),n:NET.role==='host'?account:NET.myName});}
+  NET.poseT+=dt;if(NET.poseT>.1){NET.poseT=0;netSend({t:'pose',p:P.p,f:P.f,e:S.equip,c:P.cleaning?1:0,i:S.inv,k:capacity(),n:NET.role==='host'?account:NET.myName,in:P.inside?1:0,ip:P.ip,ia:P.ia,sl:P.sleep?1:0});}
   if(NET.role==='host'){
     NET.stT+=dt;if(NET.stT>1){NET.stT=0;netSend({t:'st',s:JSON.stringify(stateForNet()),pi:plantInfo});}
     NET.mT+=dt;if(NET.mT>.16){NET.mT=0;netSend({t:'m',T:teresaRT.map(T=>[T.p,T.f]),K:truckRT.map(K=>[K.p,K.f]),D:docksRT.map(R=>[R.p,R.f,R.alt||.02]),R:droneRT.map(D=>[D.p,D.f,D.alt])});}}
@@ -1315,12 +1375,12 @@ function netTick(dt){
 // ---- avatar dell'amico ----
 function netPose(m){
   if(!started)return;if(!NET.friend){NET.friend=makeAvatar(m.n);NET.friendName=m.n||NET.friendName;}
-  const A=NET.friend;A.tp=m.p;A.tf=m.f;A.c=m.c;A.inv=m.i||0;A.cap=m.k||1;if(!A.p)A.p=m.p.slice();if(A.equip!==m.e)avatarEquip(A,m.e);
+  const A=NET.friend;A.tp=m.p;A.tf=m.f;A.c=m.c;A.inv=m.i||0;A.cap=m.k||1;A.in=!!m.in;A.ip=m.ip;A.ia=m.ia;A.sl=!!m.sl;if(!A.p)A.p=m.p.slice();if(A.equip!==m.e)avatarEquip(A,m.e);
 }
 function netRenderFriend(dt){
   const A=NET.friend;if(!A||!A.p||!A.tp)return;slerp(A.p,A.tp,Math.min(1,dt*10),A.p);nrm(A.p);
   A.f=nrm(tang([A.f[0]+(A.tf[0]-A.f[0])*Math.min(1,dt*10),A.f[1]+(A.tf[1]-A.f[1])*Math.min(1,dt*10),A.f[2]+(A.tf[2]-A.f[2])*Math.min(1,dt*10)],A.p));
-  place(A.g,A.p,A.f);if(A.c&&Math.random()<.3){const t=TOOL[A.equip]||TOOLS[0],off=t.veh?(t.front||1.5):.9;spawnDust(nrm([A.p[0]+A.f[0]*off/RAD,A.p[1]+A.f[1]*off/RAD,A.p[2]+A.f[2]*off/RAD]),1);}
+  place(A.g,A.p,A.f);A.g.visible=!A.in;if(A.c&&!A.in&&Math.random()<.3){const t=TOOL[A.equip]||TOOLS[0],off=t.veh?(t.front||1.5):.9;spawnDust(nrm([A.p[0]+A.f[0]*off/RAD,A.p[1]+A.f[1]*off/RAD,A.p[2]+A.f[2]*off/RAD]),1);}
 }
 // ---- l'ospite mostra le macchine dell'host ----
 function netGuestMachines(dt){
@@ -1338,7 +1398,8 @@ function guestRebuildStructs(){
   S.recv.forEach(r=>makeRecvRT(r));S.docks.forEach(d=>makeDockRT(d));rebuildBelts();
 }
 function guestState(ns){
-  const keep={p:S.p,inv:S.inv,invVal:S.invVal,equip:S.equip,hand:S.hand,auto:S.auto,hideTools:S.hideTools||[],stats:S.stats},old=S; // le statistiche sono di ciascun giocatore: l'ospite tiene le sueS=Object.assign(ns,keep);
+  const keep={p:S.p,inv:S.inv,invVal:S.invVal,equip:S.equip,hand:S.hand,auto:S.auto,hideTools:S.hideTools||[],stats:S.stats,hp:S.hp,food:S.food,pack:S.pack,buff:S.buff,wpn:S.wpn},old=S; // le statistiche, la fame e la salute sono di ciascun giocatore: l'ospite tiene le sue
+  S=Object.assign(ns,keep);
   // il mezzo su cui sei è tuo: la sua batteria la tieni tu, e non può risultare parcheggiato
   if(isVeh(S.equip)){S.vbat=Object.assign({},S.vbat);S.vbat[S.equip]=old.vbat&&old.vbat[S.equip]!==undefined?old.vbat[S.equip]:1;if(S.vpos&&S.vpos[S.equip]){S.vpos=Object.assign({},S.vpos);delete S.vpos[S.equip];}}
   if(NET.wantEquip&&S.owned.includes(NET.wantEquip)){S.equip=NET.wantEquip;NET.wantEquip=null;}
@@ -1354,12 +1415,13 @@ function guestState(ns){
   syncSpec();stormSet=new Set(S.storm?S.storm.hexes:[]);if(S.storm)placeStormMark();else stormMark.visible=false;
   if(!has(AUTO_K))S.auto=false;$('#autoTag').hidden=!S.auto;
   if(!old.won&&S.won)showWin();
-  if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();
+  if(JSON.stringify([old.def,old.broken,old.u&&old.u.serra])!==JSON.stringify([S.def,S.broken,S.u.serra]))syncSurvBase();
+  if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();renderSurv();
 }
 function guestInit(m){
   if(started)return;$('#joinErr').textContent='';
   startGame(roomAcc(NET.code),{s:JSON.parse(m.s),g:m.g});S.room={code:NET.code};
-  S.stats=null;S.inv=0;S.invVal=0;S.auto=false;S.equip='spazzolino';S.hideTools=[];equipVisual();
+  S.stats=null;S.inv=0;S.invVal=0;S.auto=false;S.equip='spazzolino';S.hideTools=[];S.hp=100;S.food=80;S.pack=['razione','razione'];S.buff=null;S.wpn=null;equipVisual();
   P.p=baseDir(3,6);P.v=[0,0,0];P.f=headTo(P.p,POLE);NET.friendName=m.host||'';
   toast('🤝 Sei nella stanza '+NET.code+' con '+(m.host||'un amico')+'. Soldi, edifici e macchine sono in comune.',true);renderNet();save();
 }
@@ -1390,6 +1452,7 @@ function netRecv(m){
     case 'veh':if(NET.role==='host'&&TOOL[m.id]){S.vpos=Object.assign({},S.vpos);S.vbat=Object.assign({},S.vbat);
       if(m.a==='park')S.vpos[m.id]={d:m.d,f:m.f};else delete S.vpos[m.id];if(m.b!==undefined)S.vbat[m.id]=m.b;syncParked();}break;
     case 'dig':if(NET.role==='host'){const D=debrisRT[m.k];if(D&&!S.debris.includes(m.k))collectDebris(D);}break;
+    case 'sv':case 'al':if(started)survRecv(m);break;
   }
 }
 function netWire(c){NET.lastRx=Date.now();c.on('data',netRecv);c.on('close',netLost);c.on('error',netLost);}
@@ -1412,21 +1475,25 @@ const reloadRoom=()=>{location.href=location.pathname+'?stanza='+NET.code+'&auto
 // ---- stanza salvata online (funzione Netlify /api/room/CODICE, vedi netlify/functions/room.mjs) ----
 // Il mondo comune della stanza sta online: chi ha il codice lo ritrova anche quando l'altro giocatore è offline.
 // Lo salva solo chi ha aperto la stanza (l'host). rev = versione online: si salva solo partendo dall'ultima, così nessuno sovrascrive l'altro.
-const CLOUD=/^https?:$/.test(location.protocol)?location.origin+'/api/room/':null;
+const API=/^https?:$/.test(location.protocol)?location.origin+'/api/':null; // funzioni Netlify: accesso, partite, stanze
+const CLOUD=API?API+'room/':null;
 const CLOUD_EVERY=30000,ROOM_FORCE='pdl2-roomforce';
-const MINE=['p','inv','invVal','equip','hand','auto','hideTools','stats']; // di ciascun giocatore, non del mondo comune
+const MINE=['p','inv','invVal','equip','hand','auto','hideTools','stats','hp','food','pack','buff','wpn']; // di ciascun giocatore, non del mondo comune
 NET.cloud={ok:null,at:0,busy:false,t:-1,last:0,conflict:false};
 function fetchT(url,opt,ms){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||12000);return fetch(url,Object.assign({cache:'no-store',signal:ac.signal},opt)).finally(()=>clearTimeout(to));}
 async function gzBytes(str){const raw=new TextEncoder().encode(str);if(!window.CompressionStream)return{b:raw,enc:'raw'};
   try{return{b:new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()),enc:'gzip'};}catch(_){return{b:raw,enc:'raw'};}}
 async function gzText(buf,enc){if(enc!=='gzip')return new TextDecoder().decode(buf);return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
 // legge la stanza online: {meta,sv}; 'none' se online non esiste; null se il servizio non risponde (o il gioco è aperto da file)
-async function cloudGet(code){if(!CLOUD)return null;
-  try{const r=await fetchT(CLOUD+code),json=/json/.test(r.headers.get('content-type')||'');
+// legge una partita o una stanza online: 'auth' se serve rifare l'accesso
+async function blobGet(url){if(!API)return null;
+  try{const r=await fetchT(url),json=/json/.test(r.headers.get('content-type')||'');
+    if(r.status===401)return'auth';
     if(r.status===404)return json?'none':null;if(!r.ok)return null;
     const meta=JSON.parse(decodeURIComponent(r.headers.get('x-meta')||'%7B%7D'));const sv=JSON.parse(await gzText(await r.arrayBuffer(),meta.enc));
     return sv&&sv.s&&sv.g?{meta,sv}:null;}catch(e){return null;}}
 const revOf=sv=>sv&&sv.s&&sv.s.room&&+sv.s.room.rev||0;
+const cloudGet=code=>blobGet(CLOUD+code);
 // fra la copia online e quella del dispositivo vince la versione più nuova; a parità di versione, quella con più tempo di gioco
 function pickRoom(cl,local){if(!cl||!cl.sv)return local;if(!local)return cl.sv;
   const lr=revOf(local),cr=+cl.meta.rev||0;return lr>cr||lr===cr&&(local.s.time||0)>(cl.meta.time||0)+1?local:cl.sv;}
@@ -1453,7 +1520,7 @@ async function cloudPut(why){const C=NET.cloud;
       headers:{'content-type':'application/octet-stream','x-enc':z.enc,'x-time':String(Math.round(t)),'x-pct':String(Math.round(1000*lunaPct())/10),'x-by':encodeURIComponent(NET.myName||'')}});
     if(r.ok){const m=await r.json();if(S.room&&S.room.code===code)S.room.rev=m.rev;C.ok=true;C.at=Date.now();C.t=t;ok=true;C.busy=false;save();}
     else if(r.status===409){let m=null;try{m=(await r.json()).meta;}catch(_){}cloudConflict(m);}
-    else C.ok=false;
+    else{C.ok=false;if(r.status===401)authLost();}
   }catch(e){C.ok=false;}
   C.busy=false;cloudShow();return ok;}
 // online c'è una versione più nuova (l'altro giocatore ha aperto la stanza da un altro dispositivo): si passa a quella, la propria copia resta nei backup
@@ -1475,62 +1542,184 @@ function cloudLine(){if(!S.room)return'';const C=NET.cloud;
   if(C.at)return'☁️ Stanza salvata online alle '+new Date(C.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+': il tuo amico può entrare e giocare anche quando tu non ci sei.';
   return'☁️ Salvo la stanza online…';}
 function cloudShow(){const el=$('#netCloud');if(el)el.textContent=cloudLine();}
-// ---- partite da solo salvate online: stesso servizio delle stanze, con un codice tutto loro (S.solo={code,rev,name}) ----
-// Una partita da solo si riconosce dal contenuto: ha S.solo con lo stesso codice e nessuna S.room.
+// ---- partite nell'account Google: ogni partita da solo sta online in /api/saves/ID (vedi netlify/functions/saves.mjs) ----
+// S.cloud={id,rev}: id della partita nell'account e versione online. Il browser ne tiene solo una copia (cache e riserva senza rete).
+// rev = versione online: si salva solo partendo dall'ultima, così due dispositivi non si sovrascrivono a vicenda.
 const SOLO_FORCE='pdl2-soloforce';
-NET.solo={busy:false,last:0,t:-1,ok:null,at:0,conflict:false,fresh:false};
-const soloOn=()=>!!(CLOUD&&started&&account&&!isRoomAcc(account)&&!S.room&&!NET.role&&!NET.noSave);
+NET.solo={busy:false,last:0,t:-1,ok:null,at:0,conflict:false,auth:true,full:false};
+const soloOn=()=>!!(API&&USER&&started&&account&&!isRoomAcc(account)&&!S.room&&!NET.role&&!NET.noSave);
+// vecchie partite da solo salvate con un codice (prima dell'accesso con Google): si riconoscono da S.solo con lo stesso codice
 const isSoloSave=(sv,code)=>!!(sv&&sv.s&&sv.s.solo&&sv.s.solo.code===code&&!sv.s.room);
+const newSaveId=()=>'P'+genCode()+genCode();
+const saveGet=id=>blobGet(API+'saves/'+id);
 function soloRaw(){const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];return JSON.stringify({s:S,g:b64enc(q)});}
-async function soloNewCode(){for(let k=0;k<5;k++){const c=genCode(),r=await cloudGet(c);if(r==='none')return c;if(r===null)return null;}return null;}
-async function soloPut(why){const C=NET.solo;if(!soloOn()||C.busy||C.conflict)return false;
-  if(why!=='force'&&C.t===S.time&&S.solo&&S.solo.code)return true; // niente di nuovo da salvare
-  C.busy=true;C.last=Date.now();let ok=false;
-  try{if(!S.solo||!S.solo.code){const c=await soloNewCode();if(!c||!soloOn()){C.ok=false;C.busy=false;return false;}S.solo={code:c,rev:0,name:account};C.fresh=true;}
-    S.solo.name=account;const code=S.solo.code,base=+S.solo.rev||0,t=S.time,z=await gzBytes(soloRaw());
-    const r=await fetchT(CLOUD+code+'?base='+base,{method:'PUT',body:z.b,keepalive:why==='exit'&&z.b.length<60000,
-      headers:{'content-type':'application/octet-stream','x-enc':z.enc,'x-time':String(Math.round(t)),'x-pct':String(Math.round(1000*lunaPct())/10),'x-by':encodeURIComponent(account)}});
-    if(r.ok){const m=await r.json();if(S.solo&&S.solo.code===code)S.solo.rev=m.rev;C.ok=true;C.at=Date.now();C.t=t;ok=true;C.busy=false;save();
-      if(C.fresh){C.fresh=false;toast('☁️ La partita è salvata online con il codice '+code+'. Per continuarla su un altro dispositivo scrivi il codice nella schermata iniziale (lo ritrovi nel Menu → 💾).',true);}}
-    else if(r.status===409){let m=null;try{m=(await r.json()).meta;}catch(_){}C.busy=false;soloConflict(m);}
+// manda una partita nell'account: base = versione da cui parte, h = intestazioni con nome e avanzamento
+async function putSave(id,base,raw,h,exit){const z=await gzBytes(raw);
+  return fetchT(API+'saves/'+id+'?base='+base,{method:'PUT',body:z.b,keepalive:!!exit&&z.b.length<60000,
+    headers:Object.assign({'content-type':'application/octet-stream','x-enc':z.enc},h)});}
+const saveHdr=(name,kind,s,pct)=>({'x-name':encodeURIComponent(name),'x-kind':kind,'x-time':String(Math.round(s&&s.time||0)),'x-pct':String(Math.round(10*(pct||0))/10),'x-money':String(Math.round(s&&s.money||0))});
+async function soloPut(why){const C=NET.solo;if(!soloOn()||C.busy||C.conflict||!C.auth)return false;
+  if(!S.cloud||!S.cloud.id)S.cloud={id:newSaveId(),rev:0};
+  if(why!=='force'&&C.t===S.time)return true; // niente di nuovo da salvare
+  C.busy=true;C.last=Date.now();let ok=false;const id=S.cloud.id,base=+S.cloud.rev||0,t=S.time;
+  try{const r=await putSave(id,base,soloRaw(),saveHdr(account,'solo',S,100*lunaPct()),why==='exit');
+    if(r.ok){const m=await r.json();if(S.cloud&&S.cloud.id===id)S.cloud.rev=m.rev;C.ok=true;C.full=false;C.at=Date.now();C.t=t;ok=true;C.busy=false;save();}
+    else if(r.status===409){let m=null;try{m=(await r.json()).meta;}catch(_){}C.busy=false;await soloConflict(m);}
+    else if(r.status===401){C.ok=false;authLost();}
+    else if(r.status===403){C.ok=false;C.full=true;}
     else C.ok=false;
   }catch(e){C.ok=false;}
   C.busy=false;if(!$('#helpPanel').hidden)renderSaves();return ok;}
-// online c'è una versione più nuova (hai giocato la stessa partita su un altro dispositivo): si passa a quella, la copia di qui va nei backup
-async function soloConflict(m){const C=NET.solo,code=S.solo.code;
-  if(!m){S.solo.rev=0;C.ok=false;return;} // online non c'è più: al prossimo salvataggio si ricrea con lo stesso codice
+// nell'account c'è una versione più nuova (hai giocato la stessa partita su un altro dispositivo): si passa a quella, la copia di qui va nei backup
+async function soloConflict(m){const C=NET.solo,id=S.cloud.id;
+  if(!m){S.cloud.rev=0;C.ok=false;return;} // online non c'è più: al prossimo salvataggio si ricrea
   C.conflict=true;save();try{const raw=localStorage.getItem(SAVE_PRE+account);if(raw)await bkPut(account,raw,'prima della versione online');}catch(_){}
-  const cl=await cloudGet(code);
+  const cl=await saveGet(id);
   if(!cl||!cl.sv){C.conflict=false;C.ok=false;return;} // il servizio non risponde: si riprova più tardi
-  cl.sv.s.solo={code,rev:+cl.meta.rev||0,name:account};
+  cl.sv.s.cloud={id,rev:+cl.meta.rev||0};
   writeAndSwitch(account,JSON.stringify(cl.sv),'☁️ Su un altro dispositivo hai salvato una versione più nuova di questa partita: la carico. La copia di questo dispositivo resta nei backup (Menu → 💾).');}
 async function soloFlush(){if(!soloOn())return;const t0=Date.now(),w=()=>new Promise(r=>setTimeout(r,100));
   while(NET.solo.busy&&Date.now()-t0<4000)await w();await Promise.race([soloPut(),new Promise(r=>setTimeout(r,Math.max(0,4000-(Date.now()-t0))))]);}
 setInterval(()=>{if(soloOn()&&Date.now()-NET.solo.last>(NET.solo.last?CLOUD_EVERY:4000))soloPut();},2000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&soloOn())soloPut();});
 window.addEventListener('pagehide',()=>{if(soloOn())soloPut('exit');});
-// avvio di una partita da solo: se online c'è una versione più nuova (giocata su un altro dispositivo) parte da quella
+// avvio di una partita da solo: vince la versione dell'account; la copia del browser serve solo se è più nuova (giocata senza rete) o se manca la rete
 async function startSolo(name){if(started)return;const local=loadSave(name);let force=false;
   try{force=localStorage.getItem(SOLO_FORCE)===name;localStorage.removeItem(SOLO_FORCE);}catch(_){}
-  const code=local&&local.s&&local.s.solo&&local.s.solo.code;
-  if(!code||!CLOUD){startGame(name);return;}
-  const err=$('#nameErr');err.textContent='☁️ Controllo la copia online della partita…';
-  const cl=await Promise.race([cloudGet(code),new Promise(r=>setTimeout(()=>r(null),6000))]);
+  if(local&&local.s)delete local.s.solo;
+  const ent=accounts().find(a=>a.name===name)||{},id=local&&local.s&&local.s.cloud&&local.s.cloud.id||ent.id;
+  if(!id||!API||!USER){startGame(name,local);return;} // partita nuova: va nell'account al primo salvataggio
+  const err=$('#nameErr');err.textContent='☁️ Carico la partita dal tuo account…';
+  const cl=await Promise.race([saveGet(id),new Promise(r=>setTimeout(()=>r(null),8000))]);
   err.textContent='';if(started)return;let pick=local;
-  if(cl&&cl.sv&&isSoloSave(cl.sv,code)){const cr=+cl.meta.rev||0,lr=+local.s.solo.rev||0;
-    if(force)local.s.solo.rev=cr; // backup ripristinato o partita importata: vince questa copia e al prossimo salvataggio va online
-    else if(cr>lr){await bkPut(name,JSON.stringify(local),'prima della versione online');pick=cl.sv;pick.s.solo={code,rev:cr,name};
-      setTimeout(()=>toast('☁️ Ho caricato la versione online della partita'+(cl.meta.at?', salvata il '+fmtDate(cl.meta.at):'')+' su un altro dispositivo. La copia di questo dispositivo resta nei backup.',true),1500);}}
-  else if(cl==='none')local.s.solo.rev=0; // online non c'è più: si ricrea con lo stesso codice
+  if(cl==='auth'){authLost();return;}
+  if(cl&&cl.sv){const cr=+cl.meta.rev||0,lr=local&&local.s.cloud?+local.s.cloud.rev||0:-1;delete cl.sv.s.solo;
+    if(force&&local)local.s.cloud={id,rev:cr}; // backup ripristinato o partita importata: vince questa copia e al prossimo salvataggio va online
+    else if(!local||cr>lr){if(local)await bkPut(name,JSON.stringify(local),'prima della versione online');pick=cl.sv;pick.s.cloud={id,rev:cr};
+      if(local)setTimeout(()=>toast('☁️ Ho caricato la versione della partita salvata'+(cl.meta.at?' il '+fmtDate(cl.meta.at):'')+' su un altro dispositivo. La copia di questo dispositivo resta nei backup.',true),1500);}}
+  else if(cl==='none'){if(!local){err.textContent='⚠️ La partita «'+name+'» non c’è più nel tuo account: forse l’hai cancellata da un altro dispositivo.';setAccounts(accounts().filter(a=>a.name!==name));renderStartAcc();return;}
+    local.s.cloud={id,rev:0};} // online non c'è più: si ricrea con questa copia
+  else{if(!local){err.textContent='⚠️ Non riesco a raggiungere il tuo account e questa partita non è su questo dispositivo. Riprova quando c’è la rete.';return;}
+    NET.solo.ok=false;setTimeout(()=>toast('⚠️ Senza rete: gioco con la copia di questo dispositivo e la mando nell’account appena torna la connessione.',true),1500);}
   startGame(name,pick);}
-// codice di una partita da solo scritto nella schermata iniziale (per esempio su un dispositivo nuovo)
-function openSoloCode(code,cl){let name=String(cl.sv.s.solo.name||cl.meta.by||'Astronauta').slice(0,24);
-  const mine=n=>{const l=loadSave(n);return l&&l.s&&l.s.solo&&l.s.solo.code===code;};
-  if(!mine(name)&&loadSave(name)){let k=2;while(loadSave(name+' '+k)&&!mine(name+' '+k))k++;name=(name.slice(0,20)+' '+k);} // c'è già un'altra partita con questo nome
-  $('#joinErr').textContent='';
-  if(mine(name)){startSolo(name);return;}
-  const sv=cl.sv;sv.s.solo={code,rev:+cl.meta.rev||0,name};startGame(name,sv);
-  setTimeout(()=>toast('☁️ Ho ritrovato la partita «'+name+'» salvata online con il codice '+code+': continua da qui.',true),1200);}
+// codice di una vecchia partita da solo (salvata online prima dell'accesso con Google): diventa una partita dell'account
+function openSoloCode(code,cl){let name=String(cl.sv.s.solo.name||cl.meta.by||'Astronauta').slice(0,24);name=freeName(name);
+  $('#joinErr').textContent='';const sv=cl.sv;delete sv.s.solo;delete sv.s.cloud;startGame(name,sv);
+  setTimeout(()=>toast('☁️ Ho ritrovato la partita salvata con il codice '+code+': ora è nel tuo account come «'+name+'».',true),1200);}
+// nome libero fra le partite dell'account (se c'è già, aggiunge un numero)
+function freeName(name){const has=n=>accounts().some(a=>a.name===n);if(!has(name))return name;let k=2;while(has(name.slice(0,20)+' '+k))k++;return name.slice(0,20)+' '+k;}
+// ---- stanze nell'elenco dell'account: dati personali (posizione, sacca, attrezzi) in /api/saves/R<CODICE> ----
+// Così la stanza compare fra le partite su ogni dispositivo e chi l'ha aperta ritrova le sue cose.
+NET.mine={busy:false,last:0,t:-1,rev:0};
+async function minePut(code,s,why){const M=NET.mine;if(!API||!USER||M.busy||!code)return false;
+  if(why!=='force'&&M.t===s.time)return true;
+  M.busy=true;M.last=Date.now();let ok=false;const o={};MINE.forEach(k=>{if(s[k]!==undefined)o[k]=s[k];});o.time=s.time;o.money=s.money;
+  try{const r=await putSave('R'+code,M.rev,JSON.stringify({s:o,g:'mine'}),saveHdr(roomAcc(code),'room',s,started&&s===S?100*lunaPct():(accounts().find(a=>a.name===roomAcc(code))||{}).pct),why==='exit');
+    if(r.ok){M.rev=(await r.json()).rev;M.t=s.time;ok=true;}
+    else if(r.status===409){let m=null;try{m=(await r.json()).meta;}catch(_){}M.rev=m?+m.rev||0:0;} // vale l'ultima: si riprova dalla versione attuale
+  }catch(_){}
+  M.busy=false;return ok;}
+const mineOn=()=>!!(API&&USER&&started&&S.room&&isRoomAcc(account)&&!NET.noSave);
+setInterval(()=>{if(mineOn()&&Date.now()-NET.mine.last>CLOUD_EVERY)minePut(S.room.code,S);},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mineOn())minePut(S.room.code,S);});
+// ---- accesso con Google (vedi netlify/functions/auth.mjs): obbligatorio, le partite stanno nell'account ----
+// USER={sub,name,email}. Il browser tiene le copie delle partite separate per giocatore (chiavi pdl2-u:<sub>:...).
+let USER=null,cloudIdx=null;
+const USER_KEY='pdl2-user';
+function setUser(u){USER={sub:String(u.sub),name:String(u.name||'Astronauta').slice(0,40),email:String(u.email||'').slice(0,120)};
+  ACC_KEY='pdl2-u:'+USER.sub+':accounts';SAVE_PRE='pdl2-u:'+USER.sub+':save:';
+  try{localStorage.setItem(USER_KEY,JSON.stringify(USER));}catch(_){}}
+const knownUser=()=>{try{const u=JSON.parse(localStorage.getItem(USER_KEY)||'null');return u&&u.sub?u:null;}catch(_){return null;}};
+const AUTH_MSG={annullato:'Accesso annullato. Quando vuoi, riprova.',errore:'⚠️ L’accesso con Google non è andato a buon fine. Riprova.',config:'⚠️ L’accesso con Google non è ancora configurato sul sito (vedi README, «Accesso con Google»).'};
+// pannello in alto nella schermata iniziale: accesso, attesa o giocatore collegato
+function showAuth(mode,msg){const b=$('#authBox');$('#playBox').hidden=mode!=='in';
+  if(mode==='wait')b.innerHTML='<p class="note">☁️ Controllo l’accesso…</p>';
+  else if(mode==='file')b.innerHTML='<p class="note">⚠️ Il gioco è aperto come file del computer. Le partite stanno nel tuo account Google: apri il gioco dal suo sito per accedere e giocare.</p>';
+  else if(mode==='offline')b.innerHTML='<p class="note">⚠️ Non riesco a raggiungere il servizio di accesso: serve una connessione a internet.</p><button class="btn" id="btnAuthRetry">Riprova</button>';
+  else if(mode==='login')b.innerHTML=`<p class="note">Accedi con il tuo account Google: le partite si salvano lì e le ritrovi su ogni browser e dispositivo.</p>
+    <button class="btn" id="btnLogin"><svg class="ic gg" aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>Accedi con Google</button>
+    <p class="note">La pagina di Google si usa con mouse, tastiera o touch: il controller lì non funziona. L’accesso resta valido 60 giorni su questo dispositivo.</p>`;
+  else if(mode==='in')b.innerHTML=`<div class="userBar"><span class="ava" aria-hidden="true">${esc((USER.name||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="who"><b>${esc(USER.name)}</b>${USER.email?'<small>'+esc(USER.email)+'</small>':''}</span><button class="btn ghost small" id="btnLogout">Esci</button></div>${USER.offline?'<p class="note">⚠️ Senza rete: vedi solo le partite già su questo dispositivo. Si salvano nell’account appena torna la connessione.</p>':''}`;
+  $('#authErr').textContent=msg||'';}
+// all'avvio: chi ha già fatto l'accesso va avanti; senza rete vale l'ultimo giocatore di questo dispositivo
+async function authBoot(){
+  const q=new URLSearchParams(location.search),res=q.get('accesso');
+  if(res){q.delete('accesso');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));}
+  if(!API){showAuth('file');return false;}
+  showAuth('wait');let r=null;
+  try{r=await fetchT(API+'auth/me',{},8000);}catch(_){}
+  if(r&&r.ok){try{setUser(await r.json());return true;}catch(_){}}
+  if(r&&r.status===401){try{localStorage.removeItem(USER_KEY);}catch(_){}showAuth('login',AUTH_MSG[res]||'');setTimeout(()=>focusStart('#btnLogin'),0);return false;}
+  const k=knownUser();if(k){setUser(k);USER.offline=true;return true;}
+  showAuth('offline');setTimeout(()=>focusStart('#btnAuthRetry'),0);return false;}
+function focusStart(sel){const el=$(sel);if(el)el.focus();}
+function goLogin(){try{if(started){save();if(account)localStorage.setItem(AUTO_KEY,account);}}catch(_){}NET.noSave=true;location.href=API+'auth/login';}
+// la sessione è scaduta mentre giochi: la partita resta sul dispositivo, si chiede di rifare l'accesso
+function authLost(){if(!NET.solo.auth)return;NET.solo.auth=false;NET.solo.ok=false;
+  if(started){toast('🔑 L’accesso a Google è scaduto: la partita resta su questo dispositivo. Rifai l’accesso dal Menu → 💾 per salvarla nell’account.',true);if(!$('#helpPanel').hidden)renderSaves();}
+  else showAuth('login','🔑 L’accesso è scaduto: accedi di nuovo.');}
+// elenco delle partite: quello dell'account, più le partite di questo dispositivo non ancora salvate online
+async function syncList(){if(!API||!USER||USER.offline)return false;let r;
+  try{r=await fetchT(API+'saves');}catch(_){return false;}
+  if(r.status===401){authLost();return false;}if(!r.ok)return false;
+  let saves=[];try{saves=(await r.json()).saves||[];}catch(_){return false;}
+  cloudIdx=saves;const loc=accounts(),list=[];
+  saves.forEach(m=>{const name=String(m.name||'Astronauta'),l=loc.find(a=>a.name===name)||{};
+    list.push({name,id:m.id,kind:m.kind,pct:m.pct||0,money:m.money||0,last:Math.max(m.at||0,l.last||0)});});
+  loc.forEach(a=>{if(list.some(o=>o.name===a.name))return;
+    if(a.id){try{localStorage.removeItem(SAVE_PRE+a.name);}catch(_){}return;} // era nell'account ed è stata cancellata da un altro dispositivo
+    list.push(Object.assign({},a,{local:true}));});
+  list.sort((a,b)=>(b.last||0)-(a.last||0));setAccounts(list);return true;}
+// copia di questo dispositivo già uguale a quella dell'account?
+function inSync(a){if(isRoomAcc(a.name))return true; // il mondo della stanza è online: lo tiene chi l'ha aperta
+  const o=loadSave(a.name),c=o&&o.s&&o.s.cloud,m=c&&cloudIdx&&cloudIdx.find(x=>x.id===c.id);
+  return !o||!!(m&&+m.rev===+c.rev&&(o.s.time||0)<=(m.time||0)+1);}
+// esci dall'account: si tolgono dal dispositivo le copie già salvate online; quelle non ancora salvate restano per il prossimo accesso
+async function logout(){if(!API)return;
+  if(started){save();await cloudFlush();await soloFlush();}
+  NET.noSave=true;await syncList();
+  const keep=cloudIdx?accounts().filter(a=>!inSync(a)):accounts();
+  if(cloudIdx){accounts().forEach(a=>{if(!keep.includes(a)){try{localStorage.removeItem(SAVE_PRE+a.name);}catch(_){}}});setAccounts(keep);}
+  try{await fetchT(API+'auth/logout',{method:'POST'},6000);}catch(_){}
+  try{localStorage.removeItem(USER_KEY);localStorage.removeItem(AUTO_KEY);}catch(_){}
+  netBye();started=false;location.href=location.pathname;}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#btnLogin')||t.closest('#reLoginBtn'))goLogin();
+  else if(t.closest('#btnAuthRetry'))location.reload();
+  else if(t.closest('#btnLogout')||t.closest('#logoutBtn')){const b=t.closest('button');if(b.dataset.armed||!started){b.disabled=true;logout();}
+    else{b.dataset.armed='1';b.textContent='Premi di nuovo per uscire';}}
+  else if(t.closest('#btnMigrate'))migrateAnon();
+  else if(t.closest('#btnMigrateLater')){$('#migrateBox').hidden=true;focusStart('#accList .acc, #nameIn');}});
+// ---- partite giocate su questo dispositivo prima dell'accesso con Google: con un tasto si portano nell'account ----
+const anonList=()=>{try{return(JSON.parse(localStorage.getItem(ANON_ACC)||'[]')||[]).filter(a=>a&&a.name&&localStorage.getItem(ANON_SAVE+a.name));}catch(_){return[];}};
+function renderMigrate(){const b=$('#migrateBox'),l=anonList();if(!b)return;
+  if(!l.length||!USER||USER.offline){b.hidden=true;return;}b.hidden=false;
+  b.innerHTML=`<p class="note">📦 Su questo dispositivo ci sono ${l.length===1?'una partita giocata':l.length+' partite giocate'} prima dell’accesso: ${l.map(a=>'<b>'+esc(a.name)+'</b>').join(', ')}. Portale nel tuo account per ritrovarle ovunque.</p>
+    <div class="nameRow"><button class="btn" id="btnMigrate">Porta nel mio account</button><button class="btn ghost small" id="btnMigrateLater">Non ora</button></div><div class="err" id="migrateErr"></div>`;}
+async function migrateAnon(){const btn=$('#btnMigrate'),err=$('#migrateErr');if(!btn||btn.disabled)return;btn.disabled=true;
+  let done=0,fail=0;const l=anonList();
+  for(const a of l){err.textContent='☁️ Porto «'+a.name+'» nel tuo account… ('+(done+fail+1)+' di '+l.length+')';
+    let o=null;try{o=JSON.parse(localStorage.getItem(ANON_SAVE+a.name));}catch(_){}
+    if(!o||!o.s||!o.g){fail++;continue;}
+    const drop=()=>{try{localStorage.removeItem(ANON_SAVE+a.name);localStorage.setItem(ANON_ACC,JSON.stringify((JSON.parse(localStorage.getItem(ANON_ACC)||'[]')||[]).filter(x=>x.name!==a.name)));}catch(_){}};
+    const keepHere=(name,sv,ent)=>{try{localStorage.setItem(SAVE_PRE+name,JSON.stringify(sv));}catch(_){} // se il browser è pieno basta la copia nell'account
+      setAccounts([ent].concat(accounts().filter(x=>x.name!==name)));};
+    if(isRoomAcc(a.name)){const code=a.name.slice(2);
+      if(await minePut(code,o.s,'force')){keepHere(a.name,o,{name:a.name,id:'R'+code,kind:'room',pct:a.pct||0,money:o.s.money||0,last:a.last||Date.now()});drop();done++;}else fail++;
+      continue;}
+    // vecchia partita salvata anche online con un codice: si prende la versione più nuova
+    const code=o.s.solo&&o.s.solo.code;
+    if(code){const cl=await cloudGet(code);if(cl&&cl.sv&&isSoloSave(cl.sv,code)&&(+cl.meta.rev||0)>(+o.s.solo.rev||0))o=cl.sv;}
+    delete o.s.solo;const name=freeName(String(a.name).slice(0,24)),id=newSaveId();o.s.cloud={id,rev:0};
+    try{const r=await putSave(id,0,JSON.stringify(o),saveHdr(name,'solo',o.s,a.pct));
+      if(r.status===401){authLost();break;}
+      if(!r.ok){fail++;if(r.status===403){err.textContent='⚠️ Il tuo account ha già il numero massimo di partite: cancellane qualcuna.';break;}continue;}
+      o.s.cloud.rev=(await r.json()).rev;keepHere(name,o,{name,id,kind:'solo',pct:a.pct||0,money:o.s.money||0,last:a.last||Date.now()});drop();done++;
+      bkMove(a.name,bkK(name)); // i backup di questo browser seguono la partita
+    }catch(_){fail++;}}
+  renderStartAcc();renderMigrate();const e2=$('#nameErr');
+  e2.textContent=fail?'⚠️ '+(done?'Ho portato nell’account '+done+(done===1?' partita':' partite')+'. ':'')+'Non sono riuscito a portare '+fail+(fail===1?' partita':' partite')+': riprova più tardi (restano su questo dispositivo).':'☁️ Fatto: '+(done===1?'la partita ora è':'le '+done+' partite ora sono')+' nel tuo account.';
+  setTimeout(()=>focusStart(anonList().length?'#btnMigrate':'#accList .acc'),0);}
 // ---- stanze permanenti: il codice non cambia mai; chi arriva per primo apre la stanza, chi arriva dopo entra ----
 const roomAcc=c=>'🤝 '+c;
 const isRoomAcc=n=>typeof n==='string'&&n.startsWith('🤝 ');
@@ -1551,12 +1740,14 @@ async function enterRoom(code,create){
   const peer=new Peer('pdl-'+code);NET.peer=peer;
   peer.on('open',async()=>{
     const acc=roomAcc(code),local=create?null:loadSave(acc),cl=await cloudP;
+    // su un dispositivo nuovo: posizione, sacca e attrezzi li tiene l'account
+    let mineL=null;if(!local&&!create&&cl&&cl.sv){const mi=await saveGet('R'+code);if(mi&&mi.sv){mineL={s:mi.sv.s};NET.mine.rev=+mi.meta.rev||0;}}
     if(NET.peer!==peer||started)return;
     if(create&&cl&&cl.sv){try{peer.destroy();}catch(_){}NET.peer=null;NET.role=null;enterRoom(genCode(),true);return;} // codice già usato: ne prende un altro
     if(!local&&!(cl&&cl.sv)&&!create){try{peer.destroy();}catch(_){}NET.peer=null;NET.role='waiting';roomEmpty(code,cl);return;}
     let force=false;try{force=localStorage.getItem(ROOM_FORCE)===acc;localStorage.removeItem(ROOM_FORCE);}catch(_){}
     const pick=force&&local?local:pickRoom(cl,local),fromCloud=!!(cl&&cl.sv&&pick===cl.sv);
-    NET.role='host';hostListen(peer);startGame(acc,pick?withMine(pick,local):null);
+    NET.role='host';hostListen(peer);startGame(acc,pick?withMine(pick,local||mineL):null);
     S.room={code,rev:cl&&cl.meta?+cl.meta.rev||0:cl==='none'?0:revOf(local)};renderNet();save();err.textContent='';
     toast(fromCloud&&local?'☁️ Ho caricato la stanza '+code+' salvata online'+(cl.meta.by?' da '+cl.meta.by:'')+(cl.meta.at?' il '+fmtDate(cl.meta.at):'')+'. Quando entra il tuo amico giocate insieme.':'🤝 Sei nella stanza '+code+'. Quando entra il tuo amico giocate insieme; intanto puoi giocare.',true);statLog('coop','stanza aperta');
     cloudPut('force');});
@@ -1566,6 +1757,7 @@ async function enterRoom(code,create){
   peer.on('disconnected',()=>{try{peer.reconnect();}catch(_){}});
 }
 function roomEmpty(code,cl){
+  if(cl==='auth'){NET.role=null;authLost();return;}
   const why=cl==='none'?'Non trovo la stanza '+code+' online: controlla il codice. Se il tuo amico l’ha creata con una versione vecchia del gioco, la stanza va online appena lui rientra.'
     :'Non riesco a leggere le stanze online'+(CLOUD?'':' (il gioco è aperto da file)')+' e su questo dispositivo la stanza '+code+' non c’è ancora. Aspetto che entri il tuo amico.';
   $('#joinErr').innerHTML=esc(why)+' Riprovo ogni 5 secondi… <button class="btn small ghost" id="btnRoomCancel">Annulla</button>';
@@ -1737,16 +1929,16 @@ function nearestCharger(p){let best=POLE,bd=dist(p,POLE);recvRT.forEach(q=>{cons
 function chargeStep(o,kw,aut,dt,k){k=k||CH_K;if(NET.role!=='guest')chargeAcc+=kw*k;const g=NET.role==='guest'?(S.grid===undefined?1:S.grid):gridFrac;o.bat=Math.min(1,(o.bat||0)+dt*k/aut*g);return o.bat>=.999;}
 let sunDir=[0,1,0], baseSunI=1, localSunI=1;
 function updatePlant(dt){
-  const gen=solarKW(LV('solare'))*baseSunI*(has(6)?2:1), battMax=battKJ(LV('batteria')), pm=PRICE*sellMult();
+  const gen=solarKW(LV('solare'))*baseSunI*(has(6)?2:1)*(brk('solare')?.3:1), battMax=battKJ(LV('batteria')), pm=PRICE*sellMult();
   const out=[0,0,0,0,0];
   const chg=chargeAcc;chargeAcc=0;
   const src=[S.silo,S.buf[1],S.buf[2],S.buf[3]];
-  let need=chg; MACH.forEach((id,k)=>{if(LV(id)&&src[k].kg>.001)need+=PL[id].kw(LV(id));});
-  let avail=gen,bu=0; if(need>avail){bu=Math.min(S.batt/dt,need-avail);avail+=bu;}
+  let need=chg+survKW(); MACH.forEach((id,k)=>{if(LV(id)&&!brk(id)&&src[k].kg>.001)need+=PL[id].kw(LV(id));});
+  let avail=gen,bu=0; if(need>avail&&!brk('batteria')){bu=Math.min(S.batt/dt,need-avail);avail+=bu;}
   S.batt=clamp(S.batt-bu*dt+Math.max(0,gen-need)*dt,0,battMax);
   const frac=need>0?Math.min(1,avail/need):1;gridFrac=frac;S.grid=Math.round(frac*100)/100;
   if(!LV('compressore')){ if(S.silo.kg>0){earn(S.silo.val*pm,false,'vendite');S.silo.kg=0;S.silo.val=0;} plantInfo={gen,need,frac,chg,out}; return; }
-  for(let k=3;k>=0;k--){const id=MACH[k],l=LV(id);if(!l)continue;const from=src[k];if(from.kg<=1e-6)continue;
+  for(let k=3;k>=0;k--){const id=MACH[k],l=LV(id);if(!l||brk(id))continue;const from=src[k];if(from.kg<=1e-6)continue;
     const amt=Math.min(from.kg,PL[id].rate(l)*(has(7)?1.5:1)*frac*dt),avg=from.val/from.kg;from.kg-=amt;from.val=Math.max(0,from.val-amt*avg);
     const tier=k+1,next=MACH[k+1];
     if(next&&LV(next)){S.buf[tier].kg+=amt;S.buf[tier].val+=amt*avg;} else earn(amt*avg*TIERS[tier].m*pm,true,'impianto');
@@ -2460,10 +2652,8 @@ function syncBase(){
     const g=mkGarage();placeBase(g,'garage');garageMesh=g;addCol(SLOT.garage[0],SLOT.garage[1],3.4);g.updateMatrixWorld(true);const dv=g.localToWorld(new THREE.Vector3(4.0,0,0)).normalize();garageDoor=[dv.x,dv.y,dv.z];
     const gl=makeLabel('Garage',1);gl.position.set(0,4.3,0);g.add(gl);
   }
-  if(U('ripostiglio')&&!shedMesh){
-    const g=mkShed();placeBase(g,'ripostiglio');shedMesh=g;addCol(SLOT.ripostiglio[0],SLOT.ripostiglio[1],1.9);g.updateMatrixWorld(true);const dv=g.localToWorld(new THREE.Vector3(0,0,2.6)).normalize();shedDoor=[dv.x,dv.y,dv.z];
-    const gl=makeLabel('Ripostiglio',.9);gl.position.set(0,3.6,0);g.add(gl);
-  }
+  // il ripostiglio ora è dentro la stazione (mkShed resta per riferimento); al suo posto, fuori, c'è la serra
+  syncSurvBase();
 }
 // ================= astronauta =================
 let legL,legR,armL,armR,toolHead=null,brushes=[],wheelsRT=[],riderY=0,riderStand=false,riderZ=-.25;
@@ -3020,19 +3210,19 @@ function audioTick(dt){if(!audio)return;const t=audio.ctx.currentTime,k=Math.min
 window.addEventListener('keydown',e=>{
   ensureAudio();
   if(!started)return;
-  if(e.repeat&&['KeyE','KeyM','KeyB','KeyQ','KeyF','KeyH','KeyV','KeyO','Escape','ShiftLeft','ShiftRight'].includes(e.code))return;
+  if(e.repeat&&['KeyE','KeyM','KeyB','KeyQ','KeyF','KeyH','KeyV','KeyO','KeyR','Escape','ShiftLeft','ShiftRight'].includes(e.code))return;
   if(e.code==='Escape'){closeAll();return;}
   const open=openPanel();
   if(open){
     if(open==='station'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){switchTab(e.code==='ArrowRight'?1:-1);e.preventDefault();}
     if(e.code==='ArrowUp'||e.code==='ArrowDown'){moveFocus(e.code==='ArrowDown'?1:-1);e.preventDefault();}
-    if((open==='map'&&e.code==='KeyM')||(open==='help'&&e.code==='KeyH')||(open==='place'&&e.code==='KeyB')||((open==='garage'||open==='shed')&&(e.code==='KeyE'||e.code==='KeyV')))closeAll();
+    if((open==='map'&&e.code==='KeyM')||(open==='help'&&e.code==='KeyH')||(open==='place'&&e.code==='KeyB')||((open==='garage'||open==='shed'||open==='surv')&&(e.code==='KeyE'||e.code==='KeyV')))closeAll();
     return;
   }
   keys.add(e.code);if(e.code==='Space')e.preventDefault();
   if(e.code==='Equal'||e.code==='NumpadAdd'||e.code==='BracketRight')zoom=clamp(zoom*.88,.45,3);
   if(e.code==='Minus'||e.code==='NumpadSubtract'||e.code==='Slash')zoom=clamp(zoom/.88,.45,3);
-  if(e.code==='KeyE')interact();if(e.code==='KeyM')openMap();if(e.code==='KeyB')openPlace();if(e.code==='KeyQ')playerLaunch();if(e.code==='KeyF')toggleAuto();if(e.code==='KeyV')switchVehicle();if(e.code==='KeyH')openHelp();if(e.code==='KeyN')toggleMusic();if(e.code==='KeyO')toggleOrders();if(e.code==='ShiftLeft'||e.code==='ShiftRight')boost();
+  if(e.code==='KeyE')interact();if(e.code==='KeyR')survEat();if(e.code==='KeyJ')survFire();if(e.code==='KeyM')openMap();if(e.code==='KeyB')openPlace();if(e.code==='KeyQ')playerLaunch();if(e.code==='KeyF')toggleAuto();if(e.code==='KeyV')switchVehicle();if(e.code==='KeyH')openHelp();if(e.code==='KeyN')toggleMusic();if(e.code==='KeyO')toggleOrders();if(e.code==='ShiftLeft'||e.code==='ShiftRight')boost();
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();drag=null;});
@@ -3119,7 +3309,7 @@ function pollGamepad(dt){
   const open=openPanel();
   if(osk){const h=navRep(navXs,dx,dt,.35,.12),v=navRep(navYs,dy,dt,.35,.14);if(h)osk.idx=clamp(osk.idx+h,0,OSK_KEYS.length-1);if(v)osk.idx=clamp(osk.idx+v*10,0,OSK_KEYS.length-1);if(h||v)oskRender();
     if(pr(0))oskKey(OSK_KEYS[osk.idx]);if(pr(2))oskKey('⌫');if(pr(9))oskDone();if(pr(1)){osk=null;oskRender();}gpPrev=gp.buttons.map(b=>b.pressed);return;}
-  if(!started){const bs=[...document.querySelectorAll('#startBox input, #startBox button')];if(bs.length&&!$('#startBox').hidden){const i=bs.indexOf(document.activeElement);const v=navRep(navYs,dy||dx,dt,.35,.14);
+  if(!started){const bs=[...document.querySelectorAll('#startBox input, #startBox button')].filter(x=>x.offsetParent!==null&&!x.disabled);if(bs.length&&!$('#startBox').hidden){const i=bs.indexOf(document.activeElement);const v=navRep(navYs,dy||dx,dt,.35,.14);
       if(v>0)bs[(i+1)%bs.length].focus();if(v<0)bs[(i-1+bs.length)%bs.length].focus();if(pr(0)){if(i<0)bs[0].focus();else if(bs[i].tagName==='INPUT')oskOpen(bs[i]);else bs[i].click();}}}
   else if(!$('#win').hidden){if(pr(0)||pr(1))$('#winClose').click();}
   else if(open){
@@ -3131,8 +3321,8 @@ function pollGamepad(dt){
     const ry=dzn(gp.axes[3]||0);if(ry){const pb=$(panels[open]).querySelector('.pbody');if(pb)pb.scrollTop+=ry*dt*900;}
     if((open==='map'&&pr(3))||(open==='help'&&pr(9))||(open==='place'&&pr(4)))closeAll();
   } else {
-    navYs.d=dy;navXs.d=dx;
-    if(pr(0)){if(!atStation()&&!nearGarage()&&!nearShed()&&gearLv('razzo'))boost();else interact();}if(pr(10))boost();if(pr(2))playerLaunch();if(pr(3))openMap();if(pr(4))openPlace();if(pr(5))toggleAuto();if(pr(9))openHelp();if(pr(1))toggleOrders();if(pr(8)||pr(15))switchVehicle(1);if(pr(14))switchVehicle(-1);
+    navYs.d=dy;navXs.d=dx;gpFire=false;
+    if(pr(0)){if(!atStation()&&!nearGarage()&&!nearShed()&&!survNear()&&gearLv('razzo'))boost();else interact();}if(pr(10))boost();if(pr(2)){if(survCanFire())survFire();else playerLaunch();}gpFire=btn(2);if(pr(3))openMap();if(pr(4))openPlace();if(pr(5))toggleAuto();if(pr(9))openHelp();if(pr(1))toggleOrders();if(pr(8))survEat();if(pr(15))switchVehicle(1);if(pr(14))switchVehicle(-1);
     // zoom: croce su/giù (o L2/R1 non usati: L2 = zoom indietro), R3 ripristina la visuale
     if(btn(12)||hatY<0)zoom=clamp(zoom*(1-dt*1.3),.45,3);
     if(btn(13)||hatY>0||(gp.buttons[6]&&gp.buttons[6].value>.25))zoom=clamp(zoom*(1+dt*1.3),.45,3);
@@ -3143,7 +3333,7 @@ function pollGamepad(dt){
 
 // ================= UI =================
 let started=false,tab='attrezzi',hintT=0;
-const panels={station:'#station',map:'#mapPanel',place:'#placePanel',help:'#helpPanel',garage:'#garagePanel',shed:'#shedPanel'};
+const panels={station:'#station',map:'#mapPanel',place:'#placePanel',help:'#helpPanel',garage:'#garagePanel',shed:'#shedPanel',surv:'#survPanel'};
 function openPanel(){for(const k in panels)if(!$(panels[k]).hidden)return k;return null;}
 function closeAll(){if(openPanel())sfx('close');for(const k in panels)$(panels[k]).hidden=true;document.querySelectorAll('.navsel').forEach(x=>x.classList.remove('navsel'));}
 // elementi raggiungibili: tutti i pulsanti (anche quelli non acquistabili) e le voci senza pulsante
@@ -3240,8 +3430,8 @@ function updateRecall(dt){const R=S.recall;
   recRT.rot.forEach(r=>r.rotation.y+=dt*24);
   if(R.t>=R.dur&&NET.role!=='guest'){const n=TOOL[R.id].name;S.recall=null;updateRecall(0);toast('🚁 '+n+' è tornato in garage: si ricarica lì.',true);sfx('equip');renderGarage();}}
 function nearGarage(){return !!(garageDoor&&U('garage')&&dist(P.p,garageDoor)<4.5);}
-function nearShed(){return !!(shedDoor&&U('ripostiglio')&&dist(P.p,shedDoor)<4);}
-function interact(){if(nearGarage()){openGarage();return;}if(nearShed()){openShed();return;}if(atStation()){$('#station').hidden=false;sfx('open');renderShop();setTimeout(()=>moveFocus(0),0);}else toast('La stazione è al polo nord, nel Mare della Tranquillità. Usa la mappa '+K('(M)','🗺️')+' per tornare.');}
+function nearShed(){return !!(P.inside&&U('ripostiglio')&&inNear()==='locker');}
+function interact(){if(survInteract())return;if(nearGarage()){openGarage();return;}if(nearShed()){openShed();return;}if(atStation()){$('#station').hidden=false;sfx('open');renderShop();setTimeout(()=>moveFocus(0),0);}else toast('La stazione è al polo nord, nel Mare della Tranquillità. Usa la mappa '+K('(M)','🗺️')+' per tornare.');}
 function openMap(){$('#mapPanel').hidden=false;sfx('open');drawBigMap();renderTp();setTimeout(()=>moveFocus(0),0);}
 function openHelp(){closeVehPick();$('#helpPanel').hidden=false;sfx('open');renderAudioBox();bkArm=null;openSec(null);renderMenuStat();renderAccounts();renderNet();renderQuick();renderSaves();syncFullBtn();$('#helpPanel .pbody').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
 // sezioni del Menu: una aperta alla volta (le sottosezioni della guida si aprono dentro la guida)
@@ -3253,7 +3443,7 @@ $('#helpPanel').addEventListener('click',e=>{const b=e.target.closest('.sec');if
 $('#menuPlace').addEventListener('click',()=>{closeAll();openPlace();});
 $('#menuMap').addEventListener('click',()=>{closeAll();openMap();});
 // esce al menu principale: salva, lascia la stanza (se c'è) e ricarica la schermata iniziale
-async function exitToMenu(){save();await cloudFlush();await soloFlush();NET.noSave=true;try{localStorage.removeItem(AUTO_KEY);}catch(_){}netBye();started=false;location.href=location.pathname;}
+async function exitToMenu(){save();await cloudFlush();await soloFlush();if(mineOn())await Promise.race([minePut(S.room.code,S),new Promise(r=>setTimeout(r,3000))]);NET.noSave=true;try{localStorage.removeItem(AUTO_KEY);}catch(_){}netBye();started=false;location.href=location.pathname;}
 $('#menuExit').addEventListener('click',exitToMenu);
 // riepilogo nel Menu: le informazioni tolte dall'HUD
 function renderMenuStat(){const reg=regionAt(P.p),pc=v=>fmtPct(Math.max(0,v));
@@ -3300,7 +3490,8 @@ function renderShop(){
   } else if(tab==='costruzioni'){
     UNIT_ORDER.forEach(id=>{const d=UNITS[id],c=unitCost(id);let meta='',label='Compra '+fmtM(c),dis=S.money<c;const pw=!pwrOK(id);
       if(d.field)meta=`Da piazzare: ${S.pend[id]||0}. Sul campo: ${id==='ricevitore'?S.recv.length:S.docks.filter(k=>(k.type||'robot')===id).length}.`;
-      if((id==='garage'||id==='ripostiglio')&&U(id)){label='Acquistato';dis=true;}
+      if((id==='garage'||id==='ripostiglio'||id==='serra')&&U(id)){label='Acquistato';dis=true;}
+      if(id==='serra'&&!U(id)&&S.story&&S.story.c<1){label='Dopo il messaggio radio';dis=true;}
       if(id==='teresa'){meta=`Operative: ${S.teresas.length} di ${d.max}`;if(S.teresas.length>=d.max){label='Al completo';dis=true;}}
       if(d.drone){const n=S.drones[id]||0;meta=`In volo: ${n} di ${d.max}`;if(n>=d.max){label='Al completo';dis=true;}}
       if(id==='camion'){meta=`In servizio: ${S.trucks.length} di ${d.max}`;if(!U('garage')){label='Serve il garage';dis=true;}else if(S.trucks.length>=d.max){label='Al completo';dis=true;}}
@@ -3476,7 +3667,7 @@ function mapPos(d){const R=MW/2-2;if(d[1]>=0)return[MW/2+d[0]*R,MW/2+d[2]*R];ret
 function drawBigMap(){
   rebuildMap();const c=$('#bigmap'),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(mapC,0,0);
   const dot2=(d,col,r)=>{const [x,y]=mapPos(d);ctx.fillStyle=col;ctx.strokeStyle='#2b2d42';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();};
-  dot2(POLE,'#35d0ba',5);recvRT.forEach(r=>dot2(r.d,'#ffc93c',3.5));docksRT.forEach(r=>dot2(r.p,r.type==='robot'?'#ff9b80':'#6cb4ff',2.5));teresaRT.forEach(t=>dot2(t.p,'#ff7a59',4));truckRT.forEach(t=>dot2(t.p,'#fff1d6',4));flagRT.forEach((f,k)=>{if(!perk(k))dot2(f.d,hexDone[f.hex]?'#ffffff':'#ff5fa2',3.5);});debrisRT.forEach(D=>{if(D.g.visible)dot2(D.d,'#c9a7ff',4);});if(S.storm)dot2(S.storm.c,'#ff7a59',6);for(const id in (S.vpos||{}))if(S.vpos[id]&&id!==S.equip)dot2(S.vpos[id].d,'#6cbf5a',4);if(NET.friend&&NET.friend.p)dot2(NET.friend.p,'#ff9b80',4.5);dot2(P.p,'#ffffff',4.5);
+  dot2(POLE,'#35d0ba',5);recvRT.forEach(r=>dot2(r.d,'#ffc93c',3.5));docksRT.forEach(r=>dot2(r.p,r.type==='robot'?'#ff9b80':'#6cb4ff',2.5));teresaRT.forEach(t=>dot2(t.p,'#ff7a59',4));truckRT.forEach(t=>dot2(t.p,'#fff1d6',4));flagRT.forEach((f,k)=>{if(!perk(k))dot2(f.d,hexDone[f.hex]?'#ffffff':'#ff5fa2',3.5);});debrisRT.forEach(D=>{if(D.g.visible)dot2(D.d,'#c9a7ff',4);});if(S.storm)dot2(S.storm.c,'#ff7a59',6);for(const id in (S.vpos||{}))if(S.vpos[id]&&id!==S.equip)dot2(S.vpos[id].d,'#6cbf5a',4);if(NET.friend&&NET.friend.p)dot2(NET.friend.p,'#ff9b80',4.5);survMini((q,c,r)=>dot2(q,c,r*.8));dot2(P.p,'#ffffff',4.5);
   $('#mapPct').textContent='Luna pulita: '+fmtPct(100*(1-totalRemain/totalInit));
 }
 $('#bigmap').addEventListener('click',e=>{const rc=e.target.getBoundingClientRect();const px=(e.clientX-rc.left)/rc.width*2*MW,py=(e.clientY-rc.top)/rc.height*MW;
@@ -3490,6 +3681,7 @@ function drawMini(){
   ctx.putImageData(miniImg,0,0);
   const mark=(q,col,s)=>{const dx=q[0]-up[0],dy=q[1]-up[1],dz=q[2]-up[2];const x=(dx*rt[0]+dy*rt[1]+dz*rt[2])*RAD,y=(dx*fw[0]+dy*fw[1]+dz*fw[2])*RAD;if(Math.abs(x)>span||Math.abs(y)>span||dot(q,up)<0)return;ctx.fillStyle=col;ctx.fillRect(Math.round(31.5+x/span*32)-s/2,Math.round(31.5-y/span*32)-s/2,s,s);};
   mark(POLE,'#35d0ba',4);recvRT.forEach(r=>mark(r.d,'#ffc93c',3));docksRT.forEach(r=>mark(r.p,r.type==='robot'?'#ff9b80':'#6cb4ff',2));teresaRT.forEach(t=>mark(t.p,'#ff7a59',3));truckRT.forEach(t=>mark(t.p,'#fff1d6',3));droneRT.forEach(D=>mark(D.p,'#9ff3ff',2));if(NET.friend&&NET.friend.p)mark(NET.friend.p,'#ff9b80',5);flagRT.forEach((f,k)=>{if(!perk(k))mark(f.d,'#ff5fa2',4);});debrisRT.forEach(D=>{if(D.g.visible)mark(D.d,'#c9a7ff',4);});for(const id in (S.vpos||{}))if(S.vpos[id]&&id!==S.equip)mark(S.vpos[id].d,'#6cbf5a',4);if(S.storm)mark(S.storm.c,'#ff7a59',6);
+  survMini(mark);
   const a=Math.atan2(dot(P.f,rt),dot(P.f,fw));ctx.save();ctx.translate(32,32);ctx.rotate(a);ctx.fillStyle='#fff';ctx.fillRect(-1,-4,2,6);ctx.fillRect(-2,-2,4,2);ctx.restore();
 }
 
@@ -3499,6 +3691,7 @@ let camFwd=[0,0,-1];
 function collide(){for(const c of colliders){const d=dist(P.p,c.d),r=c.r+.5;if(d<r&&d>1e-4){const away=nrm(tang([P.p[0]-c.d[0],P.p[1]-c.d[1],P.p[2]-c.d[2]],P.p));P.p[0]+=away[0]*(r-d)/RAD;P.p[1]+=away[1]*(r-d)/RAD;P.p[2]+=away[2]*(r-d)/RAD;nrm(P.p);}}}
 let activity=0;
 function updatePlayer(dt,ui){
+  if(survFreeze(dt,ui))return;
   P.boostT=Math.max(0,(P.boostT||0)-dt);P.boostCd=Math.max(0,(P.boostCd||0)-dt);
   const up=P.p;tang(camFwd,up);if(Math.hypot(camFwd[0],camFwd[1],camFwd[2])<1e-3)camFwd=perp(up)[0];nrm(camFwd);
   let ix=0,iy=0;
@@ -3517,7 +3710,7 @@ function updatePlayer(dt,ui){
   // mezzi veloci: rallentano solo quando stanno davvero raccogliendo polvere (activity è quella del fotogramma prima)
   {const cm=t.style==='fast'&&P.cleaning&&activity>0?FAST_CLEAN:1;P.cmul=(P.cmul===undefined?1:P.cmul)+(cm-(P.cmul===undefined?1:P.cmul))*Math.min(1,dt*(cm<1?6:2.5));}
   const flat=t.veh&&vehBat(t.id)<=0; // batteria scarica: il mezzo va in riserva, piano e con la spazzola debole
-  const spd=3.6*(has(1)?1.3:1)*t.spd*P.tmul*(t.style==='fast'?P.cmul:1)*(flat?.35:1)*(t.veh?1+VLV_SPD*vehLv(t.id):1+.08*RS('passo'))*(P.boostT>0?boostMul():1),k0=1-Math.exp(-dt*(onIce?1.4:9*grip)),k=P.boostT>0?Math.max(k0,1-Math.exp(-dt*9)):k0;
+  const spd=3.6*(has(1)?1.3:1)*t.spd*P.tmul*(t.style==='fast'?P.cmul:1)*(flat?.35:1)*(t.veh?1+VLV_SPD*vehLv(t.id):1+.08*RS('passo'))*(P.boostT>0?boostMul():1)*survSpd(),k0=1-Math.exp(-dt*(onIce?1.4:9*grip)),k=P.boostT>0?Math.max(k0,1-Math.exp(-dt*9)):k0;
   const bf=P.boostT>0&&Math.hypot(ix,iy)<.2;
   for(let a=0;a<3;a++)P.v[a]+=((bf?P.f[a]:rt[a]*ix+camFwd[a]*iy)*spd-P.v[a])*k;
   tang(P.v,up);
@@ -3542,7 +3735,7 @@ function updatePlayer(dt,ui){
   zoneMsg=zm&&zoneMsgT<4?zm:'';const zoneBlock=!!zm;
   if(want&&!zoneBlock){const cap=capacity();if(S.inv<cap-1e-6){const r=radius();const off=t.veh?t.front:.6+r*.45,sw=t.veh?0:Math.sin(performance.now()*.011)*r*.3;const rr=cross(P.f,P.p);
     const c=nrm([P.p[0]+(P.f[0]*off+rr[0]*sw)/RAD,P.p[1]+(P.f[1]*off+rr[1]*sw)/RAD,P.p[2]+(P.f[2]*off+rr[2]*sw)/RAD]);
-    const res=cleanArea(c,r,t.rate*rateMul()*(flat?.35:1),dt,cap-S.inv);S.inv=Math.min(cap,S.inv+res.kg);S.invVal+=res.val;activity=res.kg/dt;stat('kgPerMezzo.'+t.id,res.kg);
+    const res=cleanArea(c,r,t.rate*rateMul()*(flat?.35:1)*survClean(),dt,cap-S.inv);S.inv=Math.min(cap,S.inv+res.kg);S.invVal+=res.val;activity=res.kg/dt;stat('kgPerMezzo.'+t.id,res.kg);
     if(res.kg>0&&Math.random()<Math.min(1,.4+activity))spawnDust(c,t.veh?3:1);}}
   if(S.inv>1e-5){
     let done=false;
@@ -3644,7 +3837,8 @@ function autoPack(dt){packT-=dt;if(packT>0||!RS('autopack')||S.inv<capacity()-1e
   S.inv=0;S.invVal=0;sfx('buy');stat('capsuleAutomatiche');}
 // Zaino a razzo (scheda Sacca): scatto in avanti con balzo, personale per ogni giocatore
 const boostMul=()=>tool().veh?1.6:2.1;
-function boost(){if(!gearLv('razzo')){toast('🔒 Lo zaino a razzo si compra alla stazione, scheda Sacca.');return;}
+function boost(){if(P.inside)return;if(!gearLv('razzo')){toast('🔒 Lo zaino a razzo si compra alla stazione, scheda Sacca.');return;}
+  if(!canBoost()){toast('🍽️ Hai troppa fame per il razzo: mangia qualcosa ('+K('<kbd>R</kbd>','🥫')+').');return;}
   if(P.boostCd>0){toast('💨 Razzo in ricarica: ancora '+Math.ceil(P.boostCd)+' s.');return;}
   P.boostT=1.2;P.boostCd=gearLv('razzo')>=2?6:9;sfx('boost');vib(20);stat('razzo');spawnDust(P.p,6);}
 function playerLaunch(){
@@ -3806,7 +4000,8 @@ function save(){
   let raw=null;
   try{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];raw=JSON.stringify({s:S,g:b64enc(q)});
     localStorage.setItem(SAVE_PRE+account,raw);
-    const a=accounts().filter(x=>x.name!==account);a.unshift({name:account,last:Date.now(),pct:100*(1-totalRemain/totalInit),money:S.money,code:S.solo&&S.solo.code||undefined});setAccounts(a);
+    const all=accounts(),prev=all.find(x=>x.name===account)||{},a=all.filter(x=>x.name!==account),room=isRoomAcc(account);
+    a.unshift({name:account,last:Date.now(),pct:100*(1-totalRemain/totalInit),money:S.money,kind:room?'room':'solo',id:room?(S.room?'R'+S.room.code:prev.id):S.cloud&&S.cloud.rev?S.cloud.id:prev.id});setAccounts(a);
   }catch(e){if(raw&&!bkFull){bkFull=true;bkNext=0;toast('⚠️ La memoria del browser è piena: la partita va solo nei backup. Esportala dal Menu (💾) per sicurezza.',true);}}
   if(raw&&S.time>=bkNext){bkNext=S.time+BK_EVERY;bkPut(account,raw,'auto');}
 }
@@ -3816,12 +4011,14 @@ function bkOpen(){if(bkDB)return bkDB;bkDB=new Promise((ok,ko)=>{try{const r=ind
   r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('b'))db.createObjectStore('b',{keyPath:'id',autoIncrement:true}).createIndex('acc','acc');};
   r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);}catch(e){ko(e);}});bkDB.catch(()=>{bkDB=null;});return bkDB;}
 const bkReq=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});
-async function bkList(acc){const db=await bkOpen();const all=await bkReq(db.transaction('b').objectStore('b').index('acc').getAll(IDBKeyRange.only(acc)));
+const bkK=acc=>(USER?USER.sub+'|':'')+acc; // backup separati per giocatore
+async function bkMove(from,to){try{const db=await bkOpen();const st=db.transaction('b','readwrite').objectStore('b');const all=await bkReq(st.index('acc').getAll(IDBKeyRange.only(from)));all.forEach(v=>{v.acc=to;st.put(v);});}catch(_){}}
+async function bkList(acc){const db=await bkOpen();const all=await bkReq(db.transaction('b').objectStore('b').index('acc').getAll(IDBKeyRange.only(bkK(acc))));
   return all.map(v=>({id:v.id,t:v.t,pct:v.pct,money:v.money,time:v.time,why:v.why})).sort((a,b)=>b.t-a.t);}
 async function bkGet(id){const db=await bkOpen();return bkReq(db.transaction('b').objectStore('b').get(id));}
 async function bkPut(acc,raw,why){try{const db=await bkOpen();let m={};try{const o=JSON.parse(raw);m={pct:o.s&&o.s===S?100*(1-totalRemain/totalInit):(accounts().find(a=>a.name===acc)||{}).pct||0,money:o.s?o.s.money:0,time:o.s?o.s.time:0};}catch(_){}
     if(acc===account){m.pct=100*(1-totalRemain/totalInit);m.money=S.money;m.time=S.time;}
-    await bkReq(db.transaction('b','readwrite').objectStore('b').add(Object.assign({acc,t:Date.now(),why,raw},m)));
+    await bkReq(db.transaction('b','readwrite').objectStore('b').add(Object.assign({acc:bkK(acc),t:Date.now(),why,raw},m)));
     const list=await bkList(acc);const st=db.transaction('b','readwrite').objectStore('b');list.slice(BK_MAX).forEach(x=>st.delete(x.id));
   }catch(e){}}
 // chiede al browser di non cancellare mai i dati del gioco (Safari li cancella dopo 7 giorni senza visite, se non sono protetti)
@@ -3834,7 +4031,7 @@ function exportSave(){save();const raw=(()=>{try{return localStorage.getItem(SAV
   if(raw)go(raw);else{const q=new Uint8Array(NC);for(let i=0;i<NC;i++)q[i]=tex[i*2];go(JSON.stringify({s:S,g:b64enc(q)}));}}
 function switchTo(name){NET.noSave=true;try{localStorage.setItem(AUTO_KEY,name);}catch(_){}netBye();started=false;location.href=location.pathname;}
 function writeAndSwitch(name,raw,why){
-  NET.noSave=true;let ok=true;try{localStorage.setItem(SAVE_PRE+name,raw);if(isRoomAcc(name))localStorage.setItem(ROOM_FORCE,name);else localStorage.setItem(SOLO_FORCE,name);const o=JSON.parse(raw);const a=accounts().filter(x=>x.name!==name);a.unshift({name,last:Date.now(),pct:(accounts().find(x=>x.name===name)||{}).pct||0,money:o.s.money||0});setAccounts(a);}catch(e){ok=false;}
+  NET.noSave=true;let ok=true;try{localStorage.setItem(SAVE_PRE+name,raw);if(isRoomAcc(name))localStorage.setItem(ROOM_FORCE,name);else localStorage.setItem(SOLO_FORCE,name);const o=JSON.parse(raw);const prev=accounts().find(x=>x.name===name)||{};const a=accounts().filter(x=>x.name!==name);a.unshift(Object.assign({},prev,{name,last:Date.now(),pct:prev.pct||0,money:o.s.money||0}));setAccounts(a);}catch(e){ok=false;}
   if(!ok){NET.noSave=false;toast('⚠️ Non c’è spazio nel browser per caricare la partita: cancella una partita che non usi più.',true);return;}
   toast(why,true);setTimeout(()=>switchTo(name),900);}
 function importSave(text){
@@ -3850,12 +4047,16 @@ function restoreBackup(id){
   bkGet(id).then(v=>{if(!v||!v.raw){toast('⚠️ Backup non trovato.');return;}save();const cur=(()=>{try{return localStorage.getItem(SAVE_PRE+account);}catch(_){return null;}})();
     (cur?bkPut(account,cur,'prima del ripristino'):Promise.resolve()).then(()=>writeAndSwitch(account,v.raw,'↩️ Backup ripristinato: ricarico la partita…'));}).catch(()=>toast('⚠️ Non riesco a leggere i backup di questo browser.'));}
 const fmtDate=t=>new Date(t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function soloLine(){const C=NET.solo;if(!CLOUD)return'⚠️ Il gioco è aperto da file: la partita si salva solo su questo dispositivo. Aprilo dal sito per salvarla anche online.';
-  if(!S.solo||!S.solo.code)return C.ok===false?'⚠️ Non riesco a raggiungere il salvataggio online: riprovo fra poco. Intanto la partita si salva su questo dispositivo.':'☁️ Fra pochi secondi la partita verrà salvata anche online e riceverà un codice.';
-  return'☁️ Partita salvata online con il codice <b>'+S.solo.code+'</b>'+(C.at?' (ultimo salvataggio alle '+new Date(C.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')':'')+(C.ok===false?'. ⚠️ Adesso non riesco a raggiungerlo: riprovo fra poco':'')+'. Su un altro dispositivo scrivi il codice nella schermata iniziale, nella casella del codice: la ritrovi com’era. Chi conosce il codice può aprire la partita, quindi dallo solo a chi vuoi tu.';}
+function soloLine(){const C=NET.solo,hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  if(!C.auth)return'🔑 L’accesso a Google è scaduto: la partita si salva solo su questo dispositivo. <button class="btn small" id="reLoginBtn">Accedi di nuovo</button>';
+  if(C.full)return'⚠️ Il tuo account ha già il numero massimo di partite: cancellane una che non usi dalla schermata iniziale. Intanto questa si salva su questo dispositivo.';
+  if(C.ok===false)return'⚠️ Non riesco a raggiungere il tuo account: la partita si salva su questo dispositivo e la mando online appena torna la connessione.';
+  if(!C.at)return'☁️ Fra pochi secondi la partita si salva nel tuo account.';
+  return'☁️ Partita salvata nel tuo account alle '+hm(C.at)+': la ritrovi su ogni browser e dispositivo accedendo con Google.';}
 function renderSaves(){const b=$('#saveBox');if(!b)return;
-  const prot=storeSafe===true?'🛡️ Il browser protegge i dati del gioco: non li cancella da solo.':storeSafe===false?'⚠️ Il browser potrebbe cancellare i dati se non giochi per molti giorni (succede soprattutto su iPhone): installa il gioco nella schermata Home ed esporta ogni tanto la partita.':'';
-  b.innerHTML=`<p class="note">La partita si salva da sola. Il gioco tiene anche ${BK_MAX} backup in questo browser (il primo dopo un minuto, poi ogni 10 minuti). Per non perdere mai niente, o per continuare su un altro dispositivo, esporta la partita in un file. ${S.room?'Questa stanza è salvata anche online: il tuo amico la ritrova con il codice anche quando tu non ci sei. In più ognuno dei due ne tiene una copia sul suo dispositivo.':''} ${prot}</p>${S.room?'':`<p class="note st">${soloLine()}</p>`}
+  const prot=USER&&NET.solo.ok!==false?'':storeSafe===true?'🛡️ Il browser protegge i dati del gioco: non li cancella da solo.':storeSafe===false?'⚠️ Il browser potrebbe cancellare i dati se non giochi per molti giorni (succede soprattutto su iPhone): installa il gioco nella schermata Home ed esporta ogni tanto la partita.':'';
+  const who=USER?`<div class="userBar"><span class="ava" aria-hidden="true">${esc((USER.name||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="who"><b>${esc(USER.name)}</b>${USER.email?'<small>'+esc(USER.email)+'</small>':''}</span><button class="btn ghost small" id="logoutBtn">Esci dall’account</button></div>`:'';
+  b.innerHTML=`${who}<p class="note">La partita si salva da sola nel tuo account Google${S.room?'':' (ogni 30 secondi e quando esci)'}. Questo browser ne tiene una copia per giocare anche senza rete, più ${BK_MAX} backup (il primo dopo un minuto, poi ogni 10 minuti). Se vuoi una copia tutta tua, esporta la partita in un file. ${S.room?'Il mondo di questa stanza lo salva online chi l’ha aperta: il tuo amico la ritrova con il codice anche quando tu non ci sei. La tua posizione, la sacca e gli attrezzi stanno nel tuo account.':''} ${prot}</p>${S.room?'':`<p class="note st">${soloLine()}</p>`}
     <div class="tp"><button class="btn" id="expSaveBtn">📤 Esporta la partita</button><button class="btn ghost" id="impSaveBtn">📥 Importa una partita</button></div>
     <p class="note no-touch" style="margin-top:4px">L’importazione apre la scelta del file: usa mouse, tastiera o touch.</p><div id="bkList" class="accRow"><span class="note">Cerco i backup…</span></div>`;
   bkList(account).then(list=>{const el=$('#bkList');if(!el)return;
@@ -3888,7 +4089,7 @@ function update(dt){
   if(NET.role!=='guest'){docksRT.forEach(R=>updateDock(R,dt));updateTeresas(dt);updateTrucks(dt,P.p);updateDrones(dt);}else netGuestMachines(dt);
   if(hexDoneCount>(S.hexBest||0))S.hexBest=hexDoneCount;
   const host=NET.role!=='guest';if(host){updateFlying(dt);updateBelts(dt);}
-  checkHexes();if(!ui)updateStreak(dt);if(host)updateStorm(dt,ui);updateDebris(dt);if(host){updateOrders(dt,ui);updatePlant(dt);}updateParticles(dt);
+  checkHexes();if(!ui)updateStreak(dt);if(host)updateStorm(dt,ui);updateDebris(dt);if(host){updateOrders(dt,ui);updatePlant(dt);}updateParticles(dt);survUpdate(dt,ui);
   unlT+=dt;if(unlT>1){unlT=0;if(host)checkUnlocks();statSample();}
   netTick(dt);
   {const sp=Math.hypot(P.v[0],P.v[1],P.v[2]);if(!ui&&(sp>.25||P.cleaning)){stat('secondiPerMezzo.'+S.equip,dt);stat('secondiPerRegione.'+REG[regionAt(P.p)].name,dt);}stat('secondiDispositivo.'+lastInput,dt);if(ui)stat('secondiNeiMenu',dt);}
@@ -3916,7 +4117,8 @@ function updateHUD(){
   $('#powerTag').textContent=(localSunI<.3?'Notte lunare qui':'Giorno lunare qui')+(LV('solare')||LV('compressore')?', base '+nf1.format(plantInfo.gen)+' kW':'');
   let p='';
   if(!openPanel()){
-    if(digNear)p=digOk(digNear.k)?'⛏️ Scavo: '+DEBRIS[digNear.k].n+' — '+(digK===digNear.k?Math.floor(digT):0)+' di '+DIG_TIME+' s. '+K('Tieni premuto <kbd>Spazio</kbd>.','Tieni premuto 🧹.'):'⛏️ Qui è sepolto '+DEBRIS[digNear.k].n+': per scavarlo serve '+digVehName(digNear.k)+'. '+K('Premi <kbd>V</kbd> (controller: <kbd>←</kbd> <kbd>→</kbd> sulla croce) per cambiare mezzo.','Tocca 🚗 per cambiare mezzo.');
+    p=survPrompt();if(p);
+    else if(digNear)p=digOk(digNear.k)?'⛏️ Scavo: '+DEBRIS[digNear.k].n+' — '+(digK===digNear.k?Math.floor(digT):0)+' di '+DIG_TIME+' s. '+K('Tieni premuto <kbd>Spazio</kbd>.','Tieni premuto 🧹.'):'⛏️ Qui è sepolto '+DEBRIS[digNear.k].n+': per scavarlo serve '+digVehName(digNear.k)+'. '+K('Premi <kbd>V</kbd> (controller: <kbd>←</kbd> <kbd>→</kbd> sulla croce) per cambiare mezzo.','Tocca 🚗 per cambiare mezzo.');
     else if(nearShed())p=K('<kbd>E</kbd>, <kbd>V</kbd> o <kbd>✕</kbd> apri il ripostiglio: scegli l’attrezzo','Tocca 🧹 Ripostiglio per scegliere l’attrezzo');
     else if(nearGarage())p=K('<kbd>E</kbd>, <kbd>V</kbd> o <kbd>✕</kbd> apri il garage: scegli il mezzo','Tocca 🚗 Garage per scegliere il mezzo');
     else if(atStation())p=K('<kbd>E</kbd> o <kbd>✕</kbd> apri la stazione','Tocca 🛰️ per aprire la stazione')+(U('garage')&&TOOLS.some(x=>x.veh&&vehInGarage(x.id))?' · I veicoli si prendono davanti al portone del garage.':'');
@@ -3931,7 +4133,7 @@ function updateHUD(){
   }
   const pe=$('#prompt');if(pe.innerHTML!==p)pe.innerHTML=p;
   updateStormHUD();updateOrdersHUD();stackPortrait();
-  syncTouch();
+  syncTouch();survHUD();
   hintT+=.12;if(hintT>.6){hintT=0;if(!$('#station').hidden)renderShop();if(!$('#placePanel').hidden)renderPlace();if(!$('#garagePanel').hidden){if(!nearGarage())closeAll();else renderGarage();}if(!$('#shedPanel').hidden){if(!nearShed())closeAll();else renderShed();}}
   miniT+=.12;if(miniT>.24){miniT=0;drawMini();}
 }
@@ -3952,12 +4154,13 @@ function syncTouch(){if(!isTouch)return;const ui=!!openPanel()||!$('#win').hidde
   const n=(S.pend.ricevitore||0)+(S.pend.robot||0)+(S.pend.dronesp||0);$('#tPlaceN').textContent=n?String(n):'';$('#tPlace').hidden=!n;
   {const vo=vehOpts().opts.length;$('#tVeh').hidden=vo<2;if(vo<2||ui)closeVehPick();}
   layoutTop();}
-function showWin(){const min=Math.round(S.time/60);$('#winText').textContent=`Ogni esagono è stato spazzato. Ci sono voluti ${nf0.format(min)} minuti e hai guadagnato ${fmtM(S.earned)}. La polvere tornerà fra qualche milione di anni.`;$('#win').hidden=false;sfx('win');setTimeout(()=>$('#winClose').focus(),0);}
+function showWin(){const min=Math.round(S.time/60);$('#winText').textContent=`Ogni esagono è stato spazzato. Ci sono voluti ${nf0.format(min)} minuti e hai guadagnato ${fmtM(S.earned)}. ${S.bossDone?'La nave madre è caduta e la Luna è libera. ':''}La polvere tornerà fra qualche milione di anni.`;$('#win').hidden=false;sfx('win');setTimeout(()=>$('#winClose').focus(),0);}
 $('#winClose').addEventListener('click',()=>{$('#win').hidden=true;});
 
 const tV=new V3(),cV=new V3(),uV=new V3();
 function render(dt){
   if(!renderer)return;
+  if(started&&P.inside){renderInside(dt);return;}
   const t=tool(),gh=groundH(P.p),moving=Math.hypot(P.v[0],P.v[1],P.v[2]);
   const lope=Math.min(1,moving/2.2);const hop=((!t.veh&&moving>.4)?Math.abs(Math.sin(P.walk*.85))*.34*lope:(t.veh&&moving>.4?(Math.sin(P.walk*.55)*.5+.5)*.06:0))+(P.boostT>0?Math.sin(P.boostT/1.2*Math.PI)*(t.veh?.5:1.3):0);
   place(player,P.p,P.f,hop,gh);
@@ -3996,8 +4199,713 @@ function render(dt){
     if(g.userData.piston)g.userData.piston.position.y=2.3*g.userData.s+(on?Math.sin(now*.008)*.3:0);if(g.userData.gem){g.userData.gem.rotation.y+=dt*(on?3:.5);}});
   flagRT.forEach(f=>{if(f.g.visible)f.cloth.rotation.y=Math.sin(now*.002+f.d[0]*9)*.18;});
   if(started){netRenderFriend(dt);drawCapsules();if(stormMark.visible){const r=stormMark.userData.ring;const k=1+.06*Math.sin(now*.006);r.scale.set(k,k,k);r.material.opacity=S.storm&&S.storm.phase==='clean'?.85:.5+.35*Math.abs(Math.sin(now*.01));}}
+  if(started)survRender(dt);
   renderer.render(scene,camera);
 }
+
+// ================= SOPRAVVIVENZA: salute, fame, stazione abitabile, serra, notti, alieni e storia =================
+// Salute, fame, sacca viveri e arma in mano sono di ciascun giocatore (MINE). Dispensa, serra, semi, armi comprate,
+// difese, nuclei alieni, storia e incursioni sono del mondo comune: li decide l'host, l'ospite manda le richieste ('sv').
+const FOOD={
+  razione:{n:'Razione spaziale',ic:'🥫',v:30},
+  lattuga:{n:'Lattuga',ic:'🥬',v:15},patata:{n:'Patata',ic:'🥔',v:30},pomodoro:{n:'Pomodoro',ic:'🍅',v:20},
+  fragola:{n:'Fragole',ic:'🍓',v:12,buff:'dolce'},riso:{n:'Riso lunare',ic:'🍚',v:45},
+  pure:{n:'Purè lunare',ic:'🥣',v:60,buff:'sazio'},insalata:{n:'Insalata Tycho',ic:'🥗',v:45,buff:'agile'},
+  torta:{n:'Torta di fragole',ic:'🍰',v:45,buff:'forza'},risotto:{n:'Risotto al pomodoro',ic:'🍛',v:90,buff:'sazio'}
+};
+const BUFFS={sazio:{n:'Sazio',d:'la fame cala a metà velocità',t:300},agile:{n:'Agile',d:'+15% di velocità',t:300},forza:{n:'Carico',d:'+25% di danno con le armi',t:300},dolce:{n:'Zuccheri',d:'+10 di salute',t:0}};
+const RECIPES=[{id:'pure',in:['patata','patata']},{id:'insalata',in:['lattuga','pomodoro']},{id:'torta',in:['fragola','fragola']},{id:'risotto',in:['riso','pomodoro']}];
+// tempi di crescita in secondi (al 100%: substrato fertile, energia piena, di giorno o con il riscaldatore). Una vasca dà un ortaggio e restituisce il seme.
+const CROPS={lattuga:{t:240,seed:0},patata:{t:480,seed:0},pomodoro:{t:360,seed:40},fragola:{t:540,seed:300,night:5},riso:{t:600,seed:2000,night:9}};
+const GARDEN_UP=[
+  {id:'vasche',n:'Vasche in più',max:2,cost:[600,4000],d:'+4 vasche per livello (fino a 12).'},
+  {id:'irr',n:'Irrigatore',max:1,cost:[800],d:'Annaffia da solo tutte le vasche: niente più piante a secco.'},
+  {id:'comp',n:'Compostatore',max:1,cost:[1200],d:'A ogni semina mescola 5 kg di polvere del silo con gli scarti: substrato fertile, niente più −30% della regolite grezza.'},
+  {id:'heat',n:'Riscaldatore notturno',max:1,cost:[1500],d:'Di notte le piante non rallentano per il freddo. Prende 4 kW di notte dall’impianto: servono batterie cariche.'},
+  {id:'led',n:'Lampade LED',max:1,cost:[2500],d:'+30% di velocità di crescita. Prendono 3 kW dall’impianto: serve il campo solare.'},
+  {id:'racc',n:'Raccoglitore automatico',max:1,cost:[12000],d:'Un braccio meccanico raccoglie gli ortaggi maturi, li porta in dispensa e ripianta lo stesso seme.'}
+];
+const ARMS=[
+  {id:'pistola',n:'Pistola a polvere',ic:'🔫',dmg:8,cd:.35,rng:16,price:100,cores:0,night:0,d:'Spara palline di regolite compressa. Basta per i Verdini.'},
+  {id:'laser',n:'Laser perforante',ic:'🔦',dmg:15,cd:.4,rng:22,pierce:1,price:6000,cores:3,night:5,d:'Attraversa le corazze di cristallo (le altre armi fanno solo il 25%).'},
+  {id:'missili',n:'Lanciamissili a ricerca',ic:'🎯',dmg:18,cd:.8,rng:26,air:1,price:40000,cores:6,night:8,d:'I missili inseguono gli alieni in volo (le altre armi fanno solo il 40%).'},
+  {id:'emp',n:'Cannone EMP',ic:'⚡',dmg:10,cd:.7,rng:18,emp:1,price:120000,cores:10,night:11,d:'Un impulso che spegne gli scudi di energia (le altre armi li scalfiscono appena).'}
+];
+const ARM=Object.fromEntries(ARMS.map(a=>[a.id,a]));
+const DEF=[
+  {id:'torretta',n:'Torretta a polvere',max:4,price:1500,g:1.8,night:3,d:'Spara da sola agli alieni a terra entro 16 m. Usa la polvere del silo come munizione (senza, spara a metà ritmo).'},
+  {id:'antiaerea',n:'Torretta antiaerea',max:2,price:50000,g:1.6,night:8,d:'Abbatte gli alieni in volo entro 24 m.'},
+  {id:'scudo',n:'Scudo a cupola',max:1,price:200000,g:1,night:11,d:'Di notte una cupola di energia larga 26 m tiene gli alieni fuori dalla base. Consuma 25 kW di notte: se la rete non basta si spegne.'}
+];
+const DEFI=Object.fromEntries(DEF.map(d=>[d.id,d]));
+const TUR_POS={torretta:[[19,19],[-19,19],[-19,-19],[19,-19]],antiaerea:[[0,27],[-27,0]]};
+const RACES={
+  verdino:{n:'Verdini',hp:20,spd:2.3,dmg:3,cost:1,from:3,core:.2,d:'piccoli e lenti, arrivano a sciami'},
+  cristallino:{n:'Cristallini',hp:40,spd:1.8,dmg:6,cost:3,from:6,armor:1,core:.5,d:'corazzati: serve il laser'},
+  ronzone:{n:'Ronzoni',hp:24,spd:3.3,dmg:4,cost:3,from:9,zone:1,fly:1,core:.4,d:'volano: servono missili o antiaeree'},
+  scudato:{n:'Scudati',hp:40,sh:40,spd:2,dmg:7,cost:6,from:12,zone:2,core:.7,d:'hanno uno scudo che si ricarica: serve l’EMP'}
+};
+const RAID_TAB=[0,0,0,3,5,6,8,10,12,14,16,18,20];
+const FOOD_RATE=100/(14*60); // da sazio a digiuno in 14 minuti di lavoro fuori
+const SHIELD_R=26,PACK_MAX=4;
+const packCap=()=>4+Math.min(PACK_MAX,S.packLv||0);
+const packCost=()=>Math.round(80*Math.pow(2.2,S.packLv||0)*disc());
+const razCost=()=>Math.round(30*Math.pow(1.3,S.razBought||0)*disc());
+const gUp=id=>(S.garden&&S.garden.up&&S.garden.up[id])||0;
+const gUpCost=u=>Math.round(u.cost[gUp(u.id)]*disc());
+const seedCost=c=>Math.round(CROPS[c].seed*disc());
+const armCost=a=>Math.round(a.price*disc());
+const defN=id=>(S.def&&S.def[id])||0;
+const defCost=d=>Math.round(d.price*Math.pow(d.g,defN(d.id))*disc());
+const brk=id=>!!(S.broken&&S.broken[id]);
+const fixCost=id=>Math.max(20,Math.round((PL[id]?plantCost(id):unitCost('ricevitore'))*.04));
+const wpn=()=>ARM[S.wpn]&&S.arms&&S.arms[S.wpn]?ARM[S.wpn]:null;
+const isHost=()=>NET.role!=='guest';
+const gf=()=>isHost()?gridFrac:(S.grid===undefined?1:S.grid);
+SLOT.serra=[10,-3.5];FOUND_R.serra=3;
+const evAdd=(k,n)=>{S.ev=S.ev||{};S.ev[k]=(S.ev[k]||0)+(n||1);};
+function sEv(k,n){if(isHost())evAdd(k,n);else netSend({t:'sv',a:'ev',k,n:n||1});}
+
+// ---------- notte alla base ----------
+let NIGHT_A=0,NIGHT_B=0;
+function calcNight(){let prev=null,a=0,b=0;for(let d=0;d<=CYCLE;d+=.5){const ang=d/CYCLE*Math.PI*2,v=nrm([Math.cos(ang),Math.sin(ang)+.3,.35]),n=smooth(-.06,.25,v[1])<.3;if(prev!==null){if(n&&!prev)a=d;if(!n&&prev)b=d;}prev=n;}NIGHT_A=a;NIGHT_B=b;}
+calcNight();
+const dayT=x=>((x%CYCLE)+CYCLE)%CYCLE;
+const isNight=()=>{const d=dayT(S.day);return NIGHT_A<NIGHT_B?d>=NIGHT_A&&d<NIGHT_B:(d>=NIGHT_A||d<NIGHT_B);};
+const toDusk=()=>dayT(NIGHT_A-S.day),toDawn=()=>dayT(NIGHT_B-S.day);
+
+// ---------- audio: pochi effetti sintetizzati, sullo stesso bus degli altri ----------
+function sfx2(kind){const fe={hurt:'warn',kill:'hex',eat:'sell',alarm:'warn'}[kind];if(fe)faceEvent(fe);if(!audio||audio.ctx.state!=='running')return;
+  try{const c=audio.ctx,t=c.currentTime+.01,p={zap:['square',900,260,.11,.06],hit:['triangle',320,120,.1,.1],kill:['triangle',520,1100,.28,.12],eat:['sine',420,640,.2,.12],hurt:['sawtooth',190,80,.22,.1],radio:['square',1300,1150,.09,.04],alarm:['sawtooth',440,660,.5,.06],hunger:['sine',150,95,.4,.12],sleep:['sine',320,140,1.4,.08],ship:['sawtooth',95,55,1.4,.06],laser:['sawtooth',1400,500,.14,.05],emp:['sine',200,1600,.3,.08]}[kind];if(!p)return;
+    const o=c.createOscillator(),g=c.createGain();o.type=p[0];o.frequency.setValueAtTime(p[1],t);o.frequency.exponentialRampToValueAtTime(p[2],t+p[3]);g.gain.setValueAtTime(p[4],t);g.gain.exponentialRampToValueAtTime(.0001,t+p[3]);o.connect(g);g.connect(audio.sfx);o.start(t);o.stop(t+p[3]+.03);}catch(e){}}
+
+// ---------- fame, salute, morte ----------
+function survSpd(){const f=S.food;return (f<25?.8:1)*(S.buff&&S.buff.id==='agile'?1.15:1);}
+function survClean(){return S.food>=70?1.1:1;}
+const canBoost=()=>S.food>=25;
+let hungerMsg=0,deadT=0;
+function survVitals(dt,ui){
+  if(P.invT>0)P.invT-=dt;
+  if(S.buff&&S.buff.t>0){S.buff.t-=dt;if(S.buff.t<=0){toast('⏳ Effetto «'+BUFFS[S.buff.id].n+'» finito.');S.buff=null;}}
+  const paused=(ui&&!NET.conn)||P.sleep||P.dead||!$('#win').hidden;if(paused)return;
+  const t=tool();let rate=FOOD_RATE*(P.inside?.5:1)*((P.boostT>0||t.veh>=2)?1.25:1)*(S.buff&&S.buff.id==='sazio'?.5:1);
+  const f0=S.food;S.food=Math.max(0,S.food-rate*dt);
+  if(f0>=25&&S.food<25){toast('🍽️ Hai fame: vai più piano e il razzo non parte. Mangia con '+K('<kbd>R</kbd>','🥫')+' (o dalla dispensa nella stazione).',true);sfx2('hunger');}
+  if(f0>=10&&S.food<10){toast('🍽️ Stai per finire le forze: mangia subito qualcosa!',true);sfx2('hunger');}
+  if(f0>0&&S.food<=0){toast('💀 Sei a digiuno: perdi salute. Se arriva a zero svieni e perdi il carico.',true);sfx2('alarm');}
+  let hp=S.hp;if(S.food<=0)hp-=dt/1.5;else if(P.inside)hp+=2*dt;else if(S.food>=70)hp+=.4*dt;S.hp=clamp(hp,0,100);
+  if(S.food<25){hungerMsg-=dt;if(hungerMsg<=0){hungerMsg=40;sfx2('hunger');}}
+  if(S.hp<=0)survDie(S.food<=0?'fame':'alieni');
+}
+function survHurt(v){if(P.inside||P.dead||P.invT>0||!(v>0))return;S.hp=Math.max(0,S.hp-v);sfx2('hurt');vib(30);document.body.classList.add('hurt');setTimeout(()=>document.body.classList.remove('hurt'),180);if(S.hp<=0)survDie('alieni');}
+function fade(on){const f=$('#fade');if(f)f.classList.toggle('on',!!on);}
+function survDie(why){
+  if(P.dead)return;P.dead=true;closeAll();fade(true);stat('svenimenti.'+why);statLog('svenuto',why);
+  if(isVeh(S.equip))dismount(true);
+  const kg=S.inv;S.inv=0;S.invVal=0;
+  setTimeout(()=>{let pen=0;if(isHost()){pen=deathPen();S.money=Math.max(0,S.money-pen);}else netSend({t:'sv',a:'pen'});
+    S.hp=100;S.food=Math.max(S.food,40);P.invT=30;P.dead=false;enterInside(true);
+    toast((why==='fame'?'💀 Sei svenuto per la fame.':'💀 Gli alieni ti hanno messo al tappeto.')+' Ti risvegli nel letto della stazione'+(kg>0?': il carico ('+fmtKg(kg)+') è andato perso':'')+(pen>0?', e le cure sono costate '+fmtM(pen):'')+'.',true);
+    setTimeout(()=>fade(false),300);save();},1800);
+}
+// cure dopo uno svenimento: il 10% dei fondi, ma mai più di 2 minuti di ricavi
+const deathPen=()=>Math.round(Math.min(S.money*.1,Math.max(100,incomeRate*2)));
+function eatItem(id){const F=FOOD[id];if(!F)return;S.food=Math.min(100,S.food+F.v);sfx2('eat');sEv('ate');stat('pasti.'+id);
+  if(F.buff==='dolce')S.hp=Math.min(100,S.hp+10);else if(F.buff)S.buff={id:F.buff,t:BUFFS[F.buff].t};
+  toast(F.ic+' '+F.n+': +'+F.v+' di sazietà'+(F.buff&&F.buff!=='dolce'?' · '+BUFFS[F.buff].n+' per 5 minuti ('+BUFFS[F.buff].d+')':'')+'.');}
+function survEat(){
+  if(P.dead)return;const pk=S.pack||[];
+  if(!pk.length){toast('🎒 Sacca viveri vuota: prendi del cibo dalla dispensa, dentro la stazione.');sfx('deny');return;}
+  if(S.food>=97){toast('🍽️ Sei già sazio.');return;}
+  const room=100-S.food+8;let best=-1,bv=-1;pk.forEach((id,i)=>{const v=FOOD[id]?FOOD[id].v:0;if(v<=room&&v>bv){bv=v;best=i;}});
+  if(best<0){let mn=1e9;pk.forEach((id,i)=>{const v=FOOD[id]?FOOD[id].v:0;if(v<mn){mn=v;best=i;}});}
+  const id=pk[best];S.pack=pk.slice(0,best).concat(pk.slice(best+1));eatItem(id);
+}
+
+// ---------- azioni sul mondo comune: l'host le esegue, l'ospite le chiede ----------
+function survDo(a,m,guest){
+  const reply=o=>{if(guest)netSend(Object.assign({t:'sv'},o));else survRecv(Object.assign({t:'sv'},o));};
+  const pay=c=>{if(S.money<c)return false;S.money-=c;stat('spese.sopravvivenza',c);return true;};
+  const G=S.garden;
+  switch(a){
+    case 'take':if((S.pantry[m.id]||0)>0){S.pantry[m.id]--;evAdd('take');reply({a:'give',id:m.id});}break;
+    case 'eatP':if((S.pantry[m.id]||0)>0){S.pantry[m.id]--;reply({a:'feed',id:m.id});}break;
+    case 'put':if(FOOD[m.id])S.pantry[m.id]=(S.pantry[m.id]||0)+1;break;
+    case 'cook':{const r=RECIPES.find(x=>x.id===m.id);if(!r)break;const need={};r.in.forEach(i=>need[i]=(need[i]||0)+1);
+      if(Object.entries(need).some(([i,n])=>(S.pantry[i]||0)<n))break;for(const i in need)S.pantry[i]-=need[i];S.pantry[r.id]=(S.pantry[r.id]||0)+1;evAdd('cook');sfx('buy');toast('🍳 Cucinato: '+FOOD[r.id].ic+' '+FOOD[r.id].n+'. È in dispensa.');break;}
+    case 'ration':{const c=razCost();if(!pay(c))break;S.razBought=(S.razBought||0)+1;S.pantry.razione=(S.pantry.razione||0)+1;sfx('buy');toast('🥫 Razione d’emergenza consegnata in dispensa da una capsula automatica.');break;}
+    case 'packUp':{if((S.packLv||0)>=PACK_MAX)break;const c=packCost();if(!pay(c))break;S.packLv=(S.packLv||0)+1;sfx('buy');toast('🎒 Sacca viveri: ora porta '+packCap()+' porzioni.');break;}
+    case 'plant':{if(!G)break;const b=G.beds[m.b],c=m.c;if(!b||b.c||!CROPS[c]||(S.seeds[c]||0)<1)break;S.seeds[c]--;
+      let fert=false;if(gUp('comp')&&S.silo.kg>=5){S.silo.kg-=5;S.silo.val=Math.max(0,S.silo.val*(1-5/(S.silo.kg+5)));fert=true;}
+      G.beds[m.b]={c,g:0,w:1,dry:0,f:fert};evAdd('plant');sfx('equip');break;}
+    case 'water':if(G){G.beds.forEach(b=>{if(b.c){b.w=1;b.dry=0;}});sfx('sell');evAdd('water');}break;
+    case 'harv':{if(!G)break;const idx=m.b===-1?G.beds.map((b,i)=>i):[m.b];let n=0;idx.forEach(i=>{const b=G.beds[i];if(!b||!b.c||b.g<1)return;harvestBed(i);n++;});if(n){sfx('sell');toast('🧺 Raccolt'+(n>1?'i '+n+' ortaggi':'o un ortaggio')+': sono in dispensa.');}break;}
+    case 'gup':{const u=GARDEN_UP.find(x=>x.id===m.id);if(!G||!u||gUp(u.id)>=u.max)break;if(!pay(gUpCost(u)))break;G.up[u.id]=gUp(u.id)+1;if(u.id==='vasche')while(G.beds.length<4+4*G.up.vasche)G.beds.push({c:null});sfx('buy');toast('🌱 Serra: '+u.n+'.');syncGreenhouse(true);break;}
+    case 'seed':{const c=m.c,C=CROPS[c];if(!C||!C.seed||(C.night&&S.night<C.night))break;if(!pay(seedCost(c)))break;S.seeds[c]=(S.seeds[c]||0)+2;sfx('buy');toast('🌱 Due semi di '+FOOD[c].n.toLowerCase()+'.');break;}
+    case 'arm':{const w=ARM[m.id];if(!w||S.arms[w.id]||S.night<w.night||(S.cores||0)<w.cores)break;if(!pay(armCost(w)))break;S.cores-=w.cores;S.arms=Object.assign({},S.arms,{[w.id]:1});sfx('buy');toast(w.ic+' '+w.n+' pronto in armeria: '+w.d,true);reply({a:'wpnAuto',id:w.id});break;}
+    case 'def':{const d=DEFI[m.id];if(!d||defN(d.id)>=d.max||S.night<d.night)break;if(!pay(defCost(d)))break;S.def=Object.assign({},S.def,{[d.id]:defN(d.id)+1});sfx('buy');toast('🛡️ '+d.n+' installat'+(d.id==='scudo'?'o':'a')+'.',true);syncSurvBase();break;}
+    case 'fix':{if(!brk(m.id))break;if(!pay(fixCost(m.id)))break;S.broken=Object.assign({},S.broken);delete S.broken[m.id];sfx('equip');toast('🔧 Riparato: '+(PL[m.id]?PL[m.id].name:m.id==='serra'?'Serra':m.id)+'.');syncSurvBase();break;}
+    case 'pen':{const pen=deathPen();S.money=Math.max(0,S.money-pen);break;}
+    case 'ev':evAdd(m.k,m.n);break;
+    case 'hit':raidHit(m.k,m.id,m.w,m.x||1);break;
+  }
+}
+function harvestBed(i){const G=S.garden,b=G.beds[i],c=b.c;S.pantry[c]=(S.pantry[c]||0)+1;S.seeds[c]=(S.seeds[c]||0)+1+(Math.random()<.3?1:0);G.beds[i]={c:null};evAdd('harv');stat('raccolti.'+c);}
+// richiesta di un giocatore (host: subito; ospite: all'host)
+function sReq(a,o){o=o||{};if(isHost())survDo(a,o,false);else{netSend(Object.assign({t:'sv',a},o));sfx('buy');}setTimeout(()=>{renderSurv();save();},120);}
+function survRecv(m){
+  if(m.t==='al'){if(!isHost())RAID.net=m;return;}
+  switch(m.a){
+    case 'give':if((S.pack||[]).length<packCap()){S.pack=(S.pack||[]).concat([m.id]);}else sReq('put',{id:m.id});renderSurv();break;
+    case 'feed':eatItem(m.id);renderSurv();break;
+    case 'wpnAuto':if(!wpn())S.wpn=m.id;break;
+    case 'hurt':survHurt(m.v);break;
+    case 'radio':toast(m.m,true);sfx2('radio');break;
+    case 'sleep':if(isHost()){NET.fSleep=!!m.on;trySleep();}break;
+    case 'wake':if(!isHost())wakeUp(m.d);break;
+    case 'fx':if(!isHost())(m.l||[]).forEach(s=>tracer(s[0],s[1],s[2],s[3]));break;
+    default:if(isHost())survDo(m.a,m,true);
+  }
+}
+
+// ---------- stazione abitabile: una stanza 3D vera, separata dal mondo ----------
+// Si entra dalla porta dell'habitat. Dentro: letto, ripostiglio, dispensa e cucina, radio, armeria e terminale.
+const ROOM_R=5.2;
+const SPOTS=[
+  {id:'door',x:0,z:4.3,n:'Porta',ic:'🚪'},
+  {id:'bed',x:-3.2,z:-.6,n:'Letto',ic:'🛏️'},
+  {id:'locker',x:3.4,z:-.6,n:'Ripostiglio',ic:'🧹'},
+  {id:'pantry',x:3.1,z:2.2,n:'Dispensa e cucina',ic:'🍳'},
+  {id:'radio',x:-2.3,z:-3.0,n:'Radio e diario',ic:'📻'},
+  {id:'term',x:0,z:-3.4,n:'Terminale della stazione',ic:'🛰️'},
+  {id:'arms',x:2.3,z:-3.0,n:'Armeria',ic:'🔫'}
+];
+const IN={built:false,scene:null,cam:null,astro:null,friend:null,sky:null,lamp:null,bedLamp:null};
+let habDoor=null;
+function initInside(){if(IN.built)return;IN.built=true;const M=MK.mat,sc=new THREE.Scene();sc.background=new THREE.Color(0x0b0c12);IN.scene=sc;
+  IN.cam=new THREE.PerspectiveCamera(55,window.innerWidth/window.innerHeight,.1,200);
+  sc.add(new THREE.AmbientLight(0xfff1dc,.45));const hl=new THREE.HemisphereLight(0xfff4e0,0x6b6880,.35);sc.add(hl);
+  const pl=new THREE.PointLight(0xffe6c0,1.1,22,1);pl.position.set(0,3.1,0);sc.add(pl);IN.lamp=pl;
+  const g=new THREE.Group();sc.add(g);
+  // pavimento a piastrelle, zoccolo e parete curva solo sul fondo (davanti resta aperta per la telecamera)
+  pt(g,gCyl(ROOM_R+.4,ROOM_R+.4,.12,48),M.paving2,0,-.06,0);for(let i=0;i<6;i++)pt(g,gBox(.03,.01,(ROOM_R+.3)*2),M.charSoft,-4.5+i*1.8,.005,0);
+  pt(g,gCyl(1.6,1.6,.02,32),M.rust,0,.01,0);pt(g,gCyl(1.3,1.3,.025,32),M.mustard,0,.012,0);
+  const back=new THREE.Mesh(new THREE.CylinderGeometry(ROOM_R+.4,ROOM_R+.4,3.4,48,1,true,Math.PI*.62,Math.PI*1.76),M.shellDS);back.position.y=1.7;g.add(back);
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(ROOM_R+.36,ROOM_R+.36,.16,48,1,true,Math.PI*.62,Math.PI*1.76),new THREE.MeshStandardMaterial({color:0xd2553a,roughness:.5,side:THREE.DoubleSide}));band.position.y=1.15;g.add(band);
+  for(let k=0;k<12;k++){const a=Math.PI*.7+k/11*Math.PI*1.6;pt(g,gBox(.08,3.4,.08),M.alu,Math.sin(a)*(ROOM_R+.3),1.7,Math.cos(a)*(ROOM_R+.3),0,a);}
+  pt(g,gTor(ROOM_R+.2,.06),M.alu,0,3.38,0,Math.PI/2);
+  // oblò sul fondo con il paesaggio lunare (cambia luce col giorno e la notte)
+  const cv=document.createElement('canvas');cv.width=256;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,256,256);
+  for(let i=0;i<70;i++){x.fillStyle='rgba(255,255,255,'+(.3+Math.random()*.7)+')';x.fillRect(Math.random()*256,Math.random()*150,1.5,1.5);}
+  x.fillStyle='#5b8fd0';x.beginPath();x.arc(185,60,22,0,7);x.fill();x.fillStyle='#e9f1ff';x.beginPath();x.arc(178,55,9,0,7);x.fill();
+  x.fillStyle='#9a98a8';x.beginPath();x.moveTo(0,170);for(let i=0;i<=16;i++)x.lineTo(i*16,160+Math.sin(i*1.7)*10+Math.random()*6);x.lineTo(256,256);x.lineTo(0,256);x.fill();
+  x.fillStyle='#7d7b8c';for(let i=0;i<6;i++){x.beginPath();x.ellipse(30+i*40,205+((i*37)%30),14,4,0,0,7);x.fill();}
+  const skyM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)});IN.sky=skyM;
+  const win=new THREE.Group();win.position.set(0,1.9,-(ROOM_R+.32));g.add(win);pt(win,gCyl(.95,.95,.05,40),skyM,0,0,0,Math.PI/2);pt(win,gTor(.98,.1),M.alu,0,0,.02);boltRing(win,.98,12,0,0,.08,.025,'z');
+  // letto con coperta senape, cuscino e lampada
+  {const b=new THREE.Group();b.position.set(-4.0,0,-.6);b.rotation.y=Math.PI/2;g.add(b);
+    pt(b,gRBox(1.3,.35,2.3,.05),M.char,0,.25,0);pt(b,gRBox(1.2,.22,2.2,.08),M.panel,0,.52,0);pt(b,gRBox(1.22,.12,1.4,.06),M.mustard,0,.65,.35);pt(b,gRBox(.8,.16,.4,.08),M.shell,0,.7,-.82);
+    pt(b,gRBox(1.4,1.0,.12,.05),M.char,0,.75,-1.18);decalAt(b,'plate','CUCCETTA',.9,.22,0,1.05,-1.11,0);
+    pt(b,gRBox(.5,.55,.5,.05),M.charSoft,.95,.28,-.8);const bl=new THREE.PointLight(0xffc67a,.0,6,1);bl.position.set(.95,1.1,-.8);b.add(bl);IN.bedLamp=bl;lampAt(b,.95,.72,-.8,.1,-Math.PI/2);}
+  // ripostiglio: armadio con ante, rastrelliera di scope
+  {const b=new THREE.Group();b.position.set(4.3,0,-.6);b.rotation.y=-Math.PI/2;g.add(b);
+    pt(b,gRBox(2.0,2.4,.8,.06),M.shell,0,1.2,0);[-1,1].forEach(s=>{pt(b,gRBox(.92,2.2,.04,.03),M.panel,s*.48,1.2,.42);handleAt(b,s*.1,1.2,.45,0,.18);});
+    pt(b,gBox(2.02,.12,.82),M.rust,0,.25,0);decalAt(b,'plate','RIPOSTIGLIO',1.2,.26,0,2.2,.445,0);
+    [[-1.3,0xffc93c],[-1.5,0x35d0ba]].forEach(([xx,c])=>{rod(b,[xx,0,.3],[xx+.1,1.7,.2],.03,accent(c));pt(b,gFront([[-.18,.2],[.18,.2],[.26,-.12],[-.26,-.12]],.08,.02,.01),M.bristle,xx,.15,.3);});}
+  // dispensa (scaffale con lattine) e cucina con piastra
+  {const b=new THREE.Group();b.position.set(3.75,0,2.55);b.rotation.y=-Math.PI*.72;g.add(b);
+    pt(b,gRBox(1.8,.9,.7,.05),M.char,0,.45,0);pt(b,gRBox(1.86,.06,.76,.02),M.alu,0,.93,0);pt(b,gCyl(.22,.22,.03,24),M.heat,-.45,.97,0);pt(b,gTor(.22,.025),M.char,-.45,.98,0);
+    pt(b,gRBox(1.8,1.3,.35,.04),M.shell,0,1.85,-.2);for(let r=0;r<2;r++)for(let i=0;i<6;i++)pt(b,gCyl(.07,.07,.18,12),i%2?M.rust:M.mustard,-.7+i*.28,1.45+r*.55,-.1);
+    decalAt(b,'plate','DISPENSA',1.0,.22,0,2.58,-.02,0);}
+  // radio e diario
+  {const b=new THREE.Group();b.position.set(-2.7,0,-3.6);b.rotation.y=Math.PI*.2;g.add(b);
+    pt(b,gRBox(1.5,.8,.7,.04),M.char,0,.4,0);pt(b,gRBox(1.0,.5,.4,.06),M.shellD,0,1.05,-.1);decalAt(b,'screen','RADIO',.6,.22,-.1,1.12,.105,0);
+    for(let i=0;i<3;i++)pt(b,gCyl(.05,.05,.04,12),M.alu,.3,.95+i*.0,-.1+.21,Math.PI/2);rod(b,[.4,1.3,-.2],[.6,2.4,-.3],.02,M.alu);pt(b,gSph(.05),M.amber,.6,2.42,-.3);}
+  // terminale della stazione
+  {const t=mkTerminal();t.position.set(0,0,-4.1);g.add(t);}
+  // armeria: rastrelliera con le armi
+  {const b=new THREE.Group();b.position.set(2.7,0,-3.6);b.rotation.y=-Math.PI*.2;g.add(b);
+    pt(b,gRBox(1.6,2.0,.3,.05),M.char,0,1.0,-.1);decalAt(b,'hazard','',1.5,.12,0,.12,.06,0);decalAt(b,'plate','ARMERIA',1.0,.22,0,1.86,.06,0);
+    IN.rack=[];for(let i=0;i<4;i++){const w=new THREE.Group();w.position.set(-.55+i*.37,1.05,.1);pt(w,gRBox(.12,.7,.12,.03),[M.mustard,M.stat,M.rust,M.gem][i],0,0,0);pt(w,gCyl(.05,.05,.2,10),M.alu,0,.42,0);b.add(w);IN.rack.push(w);}}
+  // porta d'uscita sul davanti
+  {const b=new THREE.Group();b.position.set(0,0,ROOM_R+.1);g.add(b);decalAt(b,'hazard','',1.6,.14,0,.02,-.3,0,-Math.PI/2);pt(b,gRBox(1.8,.05,.9,.02),M.paving,0,.03,-.2);}
+  // tavolino centrale con piantina
+  pt(g,gCyl(.55,.55,.06,24),M.shell,0,.72,.6);pt(g,gCyl(.06,.1,.7,12),M.char,0,.36,.6);pt(g,gCyl(.12,.09,.16,14),M.rust,0,.83,.6);pt(g,gSph(.14),M.green,0,1.0,.6);
+  // il giocatore e l'amico
+  const A=mkAstro(0xe2a93b);poseAstro(A,'tool');IN.astro=A;sc.add(A.g);
+  const B=mkAstro(0xd2553a);poseAstro(B,'tool');B.g.visible=false;IN.friend=B;sc.add(B.g);
+  IN.labels=SPOTS.map(s=>{const l=makeLabel(s.n,.42);l.position.set(s.x,2.6,s.z);l.visible=false;sc.add(l);return l;});
+}
+function inNear(){if(!P.inside||!P.ip)return null;let best=null,bd=1.6;for(const s of SPOTS){const d=Math.hypot(P.ip[0]-s.x,P.ip[1]-s.z);if(d<bd){bd=d;best=s.id;}}return best;}
+function nearHabDoor(){return !P.inside&&!!habDoor&&dist(P.p,habDoor)<1.9;}
+function enterInside(bed){
+  if(isVeh(S.equip))dismount(true);initInside();P.inside=true;P.v=[0,0,0];P.cleaning=false;
+  if(bed){P.ip=[-2.6,-.6];P.ia=Math.PI/2;if(habDoor){P.p=habDoor.slice();}}else{P.ip=[0,3.6];P.ia=Math.PI;}
+  sfx('open');stat('stazione.entrate');}
+function exitInside(){P.inside=false;P.sleep=false;closeAll();if(habDoor){const fw=headTo(habDoor,POLE),sd=cross(habDoor,fw);
+  P.p=offsetDir(habDoor,sd,fw,1.9,.2);P.f=fw.slice();P.v=[0,0,0];camFwd=fw.slice();}sfx('close');}
+const IN_COL=[[-4,-.6,1.4],[4.3,-.6,1.1],[3.75,2.55,1.0],[-2.7,-3.6,.9],[0,-4.1,.8],[2.7,-3.6,.9],[0,.6,.6]];
+function insideMove(dt,ui){
+  let ix=0,iy=0;
+  if(!ui&&!P.sleep){if(keys.has('KeyW')||keys.has('ArrowUp'))iy+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))iy-=1;if(keys.has('KeyD')||keys.has('ArrowRight'))ix+=1;if(keys.has('KeyA')||keys.has('ArrowLeft'))ix-=1;
+    if(joy.id!==null){ix+=joy.x;iy+=joy.y;}if(gp){ix+=dzn(gp.axes[0]||0);iy-=dzn(gp.axes[1]||0);}}
+  const m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;}
+  const sp=2.6*survSpd();P.iv=P.iv||[0,0];const k=1-Math.exp(-dt*10);P.iv[0]+=(ix*sp-P.iv[0])*k;P.iv[1]+=(-iy*sp-P.iv[1])*k;
+  let x=P.ip[0]+P.iv[0]*dt,z=P.ip[1]+P.iv[1]*dt;
+  for(const [cx,cz,r] of IN_COL){const d=Math.hypot(x-cx,z-cz),rr=r+.35;if(d<rr&&d>1e-4){x=cx+(x-cx)/d*rr;z=cz+(z-cz)/d*rr;}}
+  const d=Math.hypot(x,z),R=ROOM_R-.5;if(d>R&&z<3.9){x*=R/d;z*=R/d;}if(z>4.7)z=4.7;
+  P.ip=[x,z];const v=Math.hypot(P.iv[0],P.iv[1]);if(v>.2)P.ia=Math.atan2(P.iv[0],P.iv[1]);P.walk+=v*dt*2.2;P.iwalk=v;
+  // se cammini fuori dalla porta, esci
+  if(z>=4.65&&iy<-.3)exitInside();
+}
+function renderInside(dt){
+  const A=IN.astro;if(!A)return;const lope=Math.min(1,(P.iwalk||0)/2);
+  A.g.position.set(P.ip[0],P.sleep?.75:Math.abs(Math.sin(P.walk*.85))*.12*lope,P.ip[1]);A.g.rotation.set(P.sleep?-Math.PI/2:0,P.sleep?Math.PI/2:P.ia,0,'YXZ');
+  if(P.sleep)A.g.position.set(-4.0,.78,-.6);
+  const sw=Math.sin(P.walk*.85)*.34*lope;A.legL.rotation.x=sw;A.legR.rotation.x=-sw*.6;
+  const F=NET.friend,B=IN.friend;B.g.visible=!!(F&&F.in&&F.ip);if(B.g.visible){B.g.position.set(F.ip[0],0,F.ip[1]);B.g.rotation.y=F.ia||0;}
+  const near=inNear();IN.labels.forEach((l,i)=>l.visible=SPOTS[i].id===near);
+  const sv=localSunI;IN.sky.color.setScalar(.25+.75*smooth(-.06,.25,dot(sunDir,habDoor||POLE)));IN.lamp.intensity=P.sleep?.25:1.1;IN.bedLamp.intensity=P.sleep?.6:0;void sv;
+  IN.rack.forEach((w,i)=>w.visible=!!(S.arms&&S.arms[ARMS[i].id]));
+  const cam=IN.cam,tx=P.ip[0]*.6,tz=P.ip[1]*.5;cam.position.set(tx,6.4*zoom*.9+1,tz+6.8*zoom*.9);cam.lookAt(tx,.9,tz-.8);
+  const a=window.innerWidth/window.innerHeight;if(Math.abs(cam.aspect-a)>1e-3){cam.aspect=a;cam.fov=a<1?72:60;cam.updateProjectionMatrix();}
+  renderer.render(IN.scene,cam);
+}
+
+// ---------- letto e sonno ----------
+P.sleep=false;
+function goBed(){
+  if(!isNight()){toast('🛏️ Non è ancora notte: il tramonto alla base è fra '+fmtTime(toDusk())+'.');return;}
+  if(raidBlocks()){toast('🛏️ Non puoi dormire: ci sono alieni vicino alla base!',true);sfx('deny');return;}
+  P.sleep=true;sfx2('sleep');
+  if(NET.conn&&NET.conn.open){if(isHost())trySleep();else netSend({t:'sv',a:'sleep',on:1});toast('🛏️ A letto. Per saltare la notte deve andare a dormire anche '+(NET.friendName||'l’amico')+'. Premi '+K('<kbd>E</kbd>','🛏️')+' per alzarti.');}
+  else trySleep();
+}
+function leaveBed(){if(!P.sleep)return;P.sleep=false;if(!isHost())netSend({t:'sv',a:'sleep',on:0});}
+function trySleep(){if(!isHost()||!P.sleep)return;if(NET.conn&&NET.conn.open&&!NET.fSleep)return;if(!isNight()||raidBlocks())return;doSleep();}
+function doSleep(){
+  const skip=toDawn();fade(true);
+  // il tempo saltato passa davvero: la notte consuma le batterie e le piante crescono a metà ritmo
+  const need=(plantInfo.need||0);S.batt=Math.max(0,S.batt-need*skip);
+  if(S.garden)S.garden.beds.forEach(b=>{if(b.c&&b.g<1)b.g=Math.min(1,b.g+.5*skip/CROPS[b.c].t*growMul(b,false));});
+  S.day=dayT(NIGHT_B+1);updateSun();evAdd('sleep');stat('notti.dormite');
+  if(NET.conn&&NET.conn.open)netSend({t:'sv',a:'wake',d:S.day});
+  wakeUp();
+}
+function wakeUp(d){if(d!==undefined){S.day=d;updateSun();}fade(true);S.food=Math.max(0,S.food-15);P.sleep=false;NET.fSleep=false;
+  setTimeout(()=>{fade(false);toast('☀️ Buongiorno! È l’alba alla base. Ti svegli con un po’ di fame.',true);},1400);save();}
+
+// ---------- serra ----------
+let ghM=null; // modello 3D della serra
+function newGarden(){return{beds:[{c:null},{c:null},{c:null},{c:null}],up:{}};}
+const isGhNight=()=>isNight();
+// la serra ha pannelli propri sul tetto: cresce anche senza impianto. Dalla rete prende solo LED e riscaldatore:
+// se la rete non ce la fa, perdi il bonus del potenziamento, non il raccolto.
+const ghPow=()=>gf()>=.6;
+function growMul(b,live){const G=S.garden;let m=(b.f?1:.7)*(gUp('led')&&ghPow()?1.3:1);
+  if(live!==false){if(b.w<=0)return 0;if(brk('serra'))return 0;}
+  if(isGhNight()&&!(gUp('heat')&&ghPow()))m*=.25;return m;}
+function gardenKW(){if(!U('serra')||!S.garden||brk('serra'))return 0;return (gUp('led')?3:0)+(gUp('heat')&&isNight()?4:0);}
+function survKW(){return gardenKW()+(defN('scudo')&&isNight()?25:0);}
+function updateGarden(dt){const G=S.garden;if(!G)return;
+  G.beds.forEach((b,i)=>{if(!b.c)return;
+    if(gUp('irr')){b.w=1;b.dry=0;}else b.w=Math.max(0,b.w-dt/150);
+    if(b.w<=0&&b.g<1){b.dry=(b.dry||0)+dt;if(b.dry>180){S.seeds[b.c]=(S.seeds[b.c]||0)+1;toast('🥀 Una pianta di '+FOOD[b.c].n.toLowerCase()+' è seccata: annaffia la serra! Il seme è tornato nella cassetta.',true);G.beds[i]={c:null};return;}}
+    if(b.g<1){b.g=Math.min(1,b.g+dt/CROPS[b.c].t*growMul(b));if(b.g>=1&&!gUp('racc'))G.ripe=(G.ripe||0)+1;}
+    else if(gUp('racc')){const c=b.c;harvestBed(i);if((S.seeds[c]||0)>0){S.seeds[c]--;G.beds[i]={c,g:0,w:1,dry:0,f:!!gUp('comp')};}}});
+  // avviso: piante a secco
+  G.warnT=(G.warnT||0)-dt;if(G.warnT<=0&&G.beds.some(b=>b.c&&b.w<=0)){G.warnT=60;toast('💧 Nella serra ci sono piante a secco: la crescita è ferma. Annaffiale!',true);}
+}
+
+// ---------- strutture 3D: serra, torrette, cupola, segni di avaria ----------
+const SURV={turrets:[],dome:null,brk:{}};
+function mkGreenhouse(){const M=MK.mat,g=new THREE.Group();
+  pt(g,gRBox(6.2,.16,5.0,.05),M.paving2,0,.08,0);pt(g,gRBox(5.8,.5,4.6,.08),M.char,0,.38,0);pt(g,gBox(5.82,.1,4.62),M.rust,0,.58,0);
+  // volta vetrata a botte con costole di alluminio
+  const arch=new THREE.CylinderGeometry(2.3,2.3,5.6,32,1,true,-Math.PI/2,Math.PI);arch.rotateZ(Math.PI/2);
+  const glass=new THREE.Mesh(arch,M.glass);glass.position.y=.62;glass.userData.noShadow=true;g.add(glass);
+  for(let i=0;i<8;i++){const r=pt(g,gTor(2.32,.045,Math.PI),M.alu,-2.7+i*.77,.62,0,0,Math.PI/2);r.rotation.set(0,Math.PI/2,0);}
+  rod(g,[-2.8,2.92,0],[2.8,2.92,0],.05,M.alu);[-2.8,2.8].forEach(xx=>{const e=new THREE.Mesh(G('ghEnd',()=>new THREE.CircleGeometry(2.3,32,0,Math.PI)),M.glass);e.position.set(xx,.62,0);e.rotation.y=Math.PI/2;g.add(e);});
+  // porta sul davanti (+z) e insegna
+  pt(g,gRBox(1.1,1.9,.1,.04),M.char,0,1.5,2.32);pt(g,gRBox(.9,1.7,.05,.03),M.glassD,0,1.5,2.36);decalAt(g,'plate','SERRA',1.3,.3,0,2.95,2.0,0,-.5);lampAt(g,0,2.5,2.33,.08,0);
+  // lampade LED (accese solo con il potenziamento)
+  const led=new THREE.MeshStandardMaterial({color:0xd89cff,emissive:0xa040ff,emissiveIntensity:0,roughness:.3});
+  [-1,1].forEach(s=>pt(g,gRBox(5.0,.06,.12,.02),led,0,2.45,s*.9));
+  // vasche: 4 file da 3 piante
+  const beds=[];[-1.95,-.65,.65,1.95].forEach(xx=>{pt(g,gRBox(1.05,.35,3.2,.05),M.shellD,xx,.8,0);pt(g,gRBox(.95,.06,3.1,.02),new THREE.MeshStandardMaterial({color:0x5a4636,roughness:.95}),xx,.96,0);
+    for(let j=0;j<3;j++){const p=new THREE.Group();p.position.set(xx,.98,-1+j);p.visible=false;g.add(p);beds.push(p);}});
+  // serbatoio dell'acqua sul fianco
+  pt(g,gLathe([[0,0],[.45,0],[.5,.1],[.5,1.4],[.4,1.5],[0,1.5]],20),M.glassD,3.4,.16,-1.4);pt(g,gTor(.5,.04),M.alu,3.4,1.0,-1.4,Math.PI/2);hoseAt(g,[[3.4,1.6,-1.4],[3.2,2.0,-1.0],[2.85,1.8,-.6]],.04);
+  g.userData.beds=beds;g.userData.led=led;return g;}
+const CROP_COL={lattuga:0x86dd5a,patata:0x6cbf5a,pomodoro:0xe2553a,fragola:0xff5a6a,riso:0xd8d36a};
+function plantMesh3(c){const M=MK.mat,g=new THREE.Group(),leaf=accent(c==='pomodoro'||c==='fragola'?0x5faa48:CROP_COL[c]);
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;pt(g,gSph(.13),leaf,Math.sin(a)*.12,.12,Math.cos(a)*.12).scale.set(1,.6,1.6);}
+  pt(g,gSph(.12),leaf,0,.2,0);if(c==='pomodoro'||c==='fragola'){const f=accent(CROP_COL[c]);[[.12,.28,0],[-.1,.22,.1],[0,.3,-.12]].forEach(([x,y,z])=>pt(g,gSph(.06),f,x,y,z));}
+  if(c==='riso'){for(let i=0;i<6;i++)rod(g,[Math.sin(i)*.08,0,Math.cos(i)*.08],[Math.sin(i)*.15,.45,Math.cos(i)*.15],.012,accent(CROP_COL[c]));}
+  return g;}
+function syncGreenhouse(force){
+  if(!scene)return;
+  if(U('serra')&&!ghM){ghM=mkGreenhouse();placeBase(ghM,'serra');addCol(SLOT.serra[0],SLOT.serra[1],3.2);const lb=makeLabel('Serra',.9);lb.position.set(0,3.6,0);ghM.add(lb);ghM.updateMatrixWorld(true);const dv=ghM.localToWorld(new THREE.Vector3(0,0,3.2)).normalize();ghM.userData.door=[dv.x,dv.y,dv.z];}
+  if(!ghM||!S.garden)return;const B=ghM.userData.beds;
+  S.garden.beds.forEach((b,i)=>{const p=B[i];if(!p)return;const key=b.c||'';if(p.userData.c!==key||force){while(p.children.length)p.remove(p.children[0]);p.userData.c=key;if(b.c)p.add(plantMesh3(b.c));}
+    p.visible=!!b.c;if(b.c){const s=.25+.75*Math.min(1,b.g||0);p.scale.set(s,s,s);p.rotation.z=b.w<=0?.35:0;}});
+  for(let i=S.garden.beds.length;i<B.length;i++)B[i].visible=false;
+  ghM.userData.led.emissiveIntensity=gUp('led')&&!brk('serra')?1.2:0;
+}
+function mkTurret(aa){const M=MK.mat,g=new THREE.Group();pt(g,gLathe([[.9,0],[.9,.15],[.6,.3],[.5,1.0],[.6,1.1],[0,1.1]],20),M.char);pt(g,gCyl(.52,.52,.08,20,true),M.mustard,0,.7,0);
+  const head=new THREE.Group();head.position.y=1.25;g.add(head);pt(head,gSph(.42),aa?M.rust:M.shell).scale.set(1,.75,1);
+  (aa?[-.15,.15]:[0]).forEach(x=>{pt(head,gCylX(.07,1.1),M.alu,x,.05,.6).rotation.set(0,Math.PI/2,0);});pt(head,gCyl(.05,.05,.04,10),M.amber,0,.32,0);
+  g.userData.head=head;return g;}
+function mkDome(){const m=new THREE.MeshBasicMaterial({color:0x7fd3ff,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide});const s=new THREE.Mesh(new THREE.SphereGeometry(SHIELD_R,48,24,0,Math.PI*2,0,Math.PI/2),m);s.userData.noShadow=true;return s;}
+function syncSurvBase(){
+  if(!scene)return;syncGreenhouse();
+  ['torretta','antiaerea'].forEach(id=>{const n=defN(id);const have=SURV.turrets.filter(t=>t.id===id);
+    for(let k=have.length;k<n&&k<TUR_POS[id].length;k++){const [x,z]=TUR_POS[id][k],g=mkTurret(id==='antiaerea'),d=baseDir(x,z);place(g,d,headTo(d,POLE));scene.add(g);addCol(x,z,.9);SURV.turrets.push({id,k,g,d,cd:0});}});
+  if(defN('scudo')&&!SURV.dome){SURV.dome=mkDome();place(SURV.dome,POLE,[0,0,1],-1);scene.add(SURV.dome);}
+  // fumo e luce rossa sugli edifici in avaria
+  for(const id in Object.assign({},SURV.brk,S.broken||{})){const on=brk(id);let m=SURV.brk[id];
+    if(on&&!m){const s=SLOT[id];if(!s)continue;m=new THREE.Group();pt(m,gSph(.18),MK.mat.tail,0,0,0);const lb=makeLabel('⚠ In avaria',.6);lb.position.y=.7;m.add(lb);const d=baseDir(s[0],s[1]);place(m,d,null,4.2);scene.add(m);SURV.brk[id]=m;}
+    else if(!on&&m){scene.remove(m);delete SURV.brk[id];}}
+}
+function nearBroken(){if(P.inside)return null;for(const id in (S.broken||{})){if(!S.broken[id])continue;const s=SLOT[id];if(s&&dist(P.p,baseDir(s[0],s[1]))<(FOUND_R[id]||3)+2.5)return id;}return null;}
+function nearGh(){return !P.inside&&!!(ghM&&ghM.userData.door)&&dist(P.p,ghM.userData.door)<3;}
+
+// ---------- incursioni aliene (l'host simula, l'ospite riceve le posizioni) ----------
+const RAID={ships:[],al:[],seq:1,scout:null,half:false,started:false,budget:0,n:0,stolen:0,silo0:0,dirty:0,broke:0,ate:0,startT:0,net:null,sendT:0,fx:[],mesh:new Map()};
+function raidActive(){return RAID.ships.length>0||RAID.al.length>0;}
+function raidBlocks(){const L=isHost()?{s:RAID.ships,a:RAID.al}:RAID.net?{s:RAID.net.s||[],a:RAID.net.a||[]}:{s:[],a:[]};
+  return L.s.some(s=>(isHost()?s.st:s[2])!=='up')||L.a.some(a=>dist(isHost()?a.p:a[2],POLE)<45);}
+// le razze nuove arrivano con le notti, ma non prima della zona giusta: chi dorme sempre non le incontra troppo presto
+function raceList(n){return Object.keys(RACES).filter(r=>n>=RACES[r].from&&zoneOpen(RACES[r].zone||0));}
+function onDusk(){
+  S.night=(S.night||0)+1;const n=S.night;RAID.n=n;RAID.half=false;RAID.started=false;RAID.stolen=0;RAID.dirty=0;RAID.broke=0;RAID.ate=0;RAID.silo0=S.silo.kg;RAID.startT=S.time;
+  if(S.noAliens){if(n===1)radio('📻 Houston: «Il sole cala sulla base. Di notte i pannelli non producono: le batterie tengono accesa la stazione. Se sei stanco, il letto ti aspetta.»');return;}
+  if(n===1)radio('📻 Houston: «Prima notte lunare. Di notte i pannelli tacciono e lavorano le batterie. Puoi dormire nel letto della stazione per arrivare all’alba.»');
+  if(n>=2){RAID.scout={p:baseDir(-60,10),f:[1,0,0],t:0,hp:30,mx:30};const e=perp(POLE);RAID.scout.e=e;
+    radio(n===2?'📻 Houston: «…Base, i radar vedono una luce che si muove sopra di voi. Non è nostra. Restate in casa stanotte.»':'📡 Contatto radar: un disco esploratore sorvola la base. Abbattilo per dimezzare l’incursione!');sfx2('alarm');}
+}
+function launchRaid(){RAID.started=true;const n=RAID.n;if(n<3||S.noAliens)return;
+  const boss=S.story&&S.story.c>=8&&!S.bossDone;
+  let budget=(n<RAID_TAB.length?RAID_TAB[n]:20+2*(n-12))*(1+Math.min(.5,.1*(ZONES.filter((Z,z)=>zoneOpen(z)).length-1)))*(NET.conn&&NET.conn.open?1.5:1)*(S.raidBad?.8:1)*(RAID.half?.5:1);
+  budget=Math.max(2,Math.round(budget));RAID.budget=budget;const races=raceList(n);
+  const nShips=boss?2:clamp(Math.ceil(budget/5),1,4),e=perp(POLE),a0=Math.random()*Math.PI*2;
+  const queue=[];let b=budget;while(b>0){const avail=races.filter(r=>RACES[r].cost<=b);const r=avail.length?avail[Math.floor(Math.random()*avail.length)]:races[0];queue.push(r);b-=RACES[r].cost;}
+  queue.sort(()=>Math.random()-.5);
+  for(let k=0;k<nShips;k++){const a=a0+k*Math.PI*2/nShips+(Math.random()-.5)*.6,r=38+Math.random()*16,d=offsetDir(POLE,e[0],e[1],Math.cos(a)*r,Math.sin(a)*r);
+    const isB=boss&&k===0;RAID.ships.push({id:RAID.seq++,p:d,f:headTo(d,POLE),st:'beam',t:15,hp:isB?2500:120,mx:isB?2500:120,boss:isB,pods:isB?[250,250,250,250]:null,q:[],spT:2,dirtT:20,alt:60});}
+  queue.forEach((r,i)=>RAID.ships[i%nShips].q.push(r));
+  if(boss)RAID.ships[0].q.push(...races,...races);
+  const names=[...new Set(queue)].map(r=>RACES[r].n).join(', ');
+  radio((boss?'🛸 LA NAVE MADRE! ':'')+'🌑 Notte '+n+': '+names+' · '+nShips+(nShips>1?' navicelle':' navicella')+' in atterraggio. I coni di luce mostrano dove.');sfx2('alarm');stat('incursioni');
+}
+function onDawn(){
+  if(RAID.ships.length||RAID.al.length){RAID.ships.forEach(s=>{if(s.st!=='up'){s.st='up';s.t=5;}});RAID.al.forEach(a=>a.st='leave');}
+  RAID.scout=null;
+  if(RAID.n>=3&&!S.noAliens&&RAID.started){S.raidBad=RAID.stolen>0||RAID.broke>0||RAID.ate>0;
+    const parts=[];if(RAID.stolen>0)parts.push(fmtKg(RAID.stolen)+' rubati dal silo');if(RAID.dirty)parts.push(RAID.dirty+' esagoni sporcati');if(RAID.broke)parts.push(RAID.broke+' macchine in avaria');if(RAID.ate)parts.push(RAID.ate+' piante mangiate');
+    radio('☀️ Alba: gli alieni se ne vanno. '+(parts.length?'Danni della notte: '+parts.join(', ')+'.':'Nessun danno: ottimo lavoro!')+(S.raidBad?' La prossima notte saranno di meno.':''));}
+  RAID.started=false;
+}
+function alObjective(A){
+  const opts=[];if(LV('silo')&&S.silo.kg>1&&RAID.stolen<RAID.silo0*.15)opts.push(['silo',SLOT.silo]);
+  if(RAID.broke<2)PLANT.forEach(p=>{if(LV(p.id)&&!brk(p.id))opts.push(['brk:'+p.id,SLOT[p.id]]);});
+  if(U('serra')&&RAID.ate<2&&S.garden&&S.garden.beds.some(b=>b.c))opts.push(['serra',SLOT.serra]);
+  if(!opts.length)return null;const o=opts[Math.floor(Math.random()*opts.length)];return{k:o[0],d:baseDir(o[1][0],o[1][1])};}
+function spawnAlien(s,race){const R=RACES[race],co=NET.conn&&NET.conn.open?1.25:1;const e=perp(s.p),a=Math.random()*6.28;const p=offsetDir(s.p,e[0],e[1],Math.cos(a)*2.5,Math.sin(a)*2.5);
+  const A={id:RAID.seq++,race,p,f:headTo(p,POLE),hp:R.hp*co,mx:R.hp*co,sh:(R.sh||0)*co,shM:(R.sh||0)*co,shT:0,st:'go',ship:s.id,cd:0,act:0,obj:null};A.obj=alObjective(A);RAID.al.push(A);}
+function shieldOn(){return defN('scudo')&&isNight()&&gf()>.5&&!brk('batteria');}
+function moveOn(p,tg,spd,dt){const f=headTo(p,tg);const np=nrm([p[0]+f[0]*spd*dt/RAD,p[1]+f[1]*spd*dt/RAD,p[2]+f[2]*spd*dt/RAD]);
+  if(shieldOn()&&dist(np,POLE)<SHIELD_R+1&&dist(p,POLE)>=SHIELD_R+1)return{p,f};return{p:np,f};}
+function players(){const L=[];if(!P.inside&&!P.dead)L.push({me:true,p:P.p});const F=NET.friend;if(F&&F.p&&!F.in&&NET.conn&&NET.conn.open)L.push({me:false,p:F.p});return L;}
+function updateRaid(dt){
+  // esploratore
+  const sc=RAID.scout;if(sc){sc.t+=dt;const k=sc.t/24,e=sc.e;sc.p=offsetDir(POLE,e[0],e[1],-70+140*k,Math.sin(k*6)*14);sc.f=e[0];if(sc.t>=24)RAID.scout=null;}
+  if(isNight()&&!RAID.started&&RAID.n>=3&&S.time-RAID.startT>24)launchRaid();
+  const pl=players();
+  for(let i=RAID.ships.length-1;i>=0;i--){const s=RAID.ships[i];s.t-=dt;
+    if(s.st==='beam'){if(s.t<=0){s.st='desc';s.t=4;sfx2('ship');}}
+    else if(s.st==='desc'){s.alt=Math.max(.6,60*(s.t/4));if(s.t<=0){s.st='down';s.alt=.6;spawnDust(s.p,20);}}
+    else if(s.st==='down'){s.spT-=dt;if(s.q.length&&s.spT<=0){s.spT=s.boss?2:3;spawnAlien(s,s.q.shift());}
+      if(s.boss&&!s.q.length&&s.spT<=0){s.spT=10;s.q.push(...raceList(RAID.n));}
+      s.dirtT-=dt;if(s.dirtT<=0&&RAID.dirty<3){s.dirtT=30;if(dirtyNear(s.p))RAID.dirty++;}
+      if(s.boss&&s.pods){s.cd=(s.cd||0)-dt;if(s.cd<=0){const tg=pl.filter(q=>dist(q.p,s.p)<24)[0];if(tg){s.cd=2.2;const alive=s.pods.filter(v=>v>0).length;hurtPl(tg,4+2*alive);fxShot(s.p,tg.p,0xff5a4a,4);}}}}
+    else if(s.st==='up'){s.alt+=dt*18;if(s.t<=0)RAID.ships.splice(i,1);}}
+  for(let i=RAID.al.length-1;i>=0;i--){const A=RAID.al[i],R=RACES[A.race];A.cd-=dt;
+    if(A.shM&&A.sh<A.shM){A.shT-=dt;if(A.shT<=0)A.sh=Math.min(A.shM,A.sh+8*dt);}
+    if(A.st==='leave'){const s=RAID.ships.find(x=>x.id===A.ship);if(!s||dist(A.p,s.p)<2.5||!isNight()){RAID.al.splice(i,1);continue;}const m=moveOn(A.p,s.p,R.spd*1.3,dt);A.p=m.p;A.f=m.f;continue;}
+    // un giocatore vicino attira l'alieno
+    let tg=null,td=18;for(const q of pl){const d=dist(q.p,A.p);if(d<td){td=d;tg=q;}}
+    if(!tg&&!A.obj){for(const q of pl){const d=dist(q.p,A.p);if(d<1e9&&(!tg||d<td)){td=d;tg=q;}}}
+    if(tg){if(td>1.6){const m=moveOn(A.p,tg.p,R.spd,dt);A.p=m.p;A.f=m.f;}else if(A.cd<=0){A.cd=1.5;hurtPl(tg,R.dmg);}continue;}
+    if(A.obj){const d=dist(A.p,A.obj.d);if(d>3){const m=moveOn(A.p,A.obj.d,R.spd,dt);A.p=m.p;A.f=m.f;}else{A.act+=dt;if(A.act>5){alAct(A);A.obj=null;A.st='leave';}}}
+    else{const m=moveOn(A.p,POLE,R.spd*.5,dt);A.p=m.p;A.f=m.f;}}
+  // torrette
+  SURV.turrets.forEach(T=>{T.cd-=dt;if(T.cd>0)return;const aa=T.id==='antiaerea',rng=aa?24:16;let best=null,bd=rng;
+    for(const A of RAID.al){if(!!RACES[A.race].fly!==aa)continue;const d=dist(A.p,T.d);if(d<bd){bd=d;best=A;}}
+    if(!best&&!aa)for(const s of RAID.ships){if(s.st!=='down')continue;const d=dist(s.p,T.d);if(d<bd){bd=d;best={ship:s};}}
+    if(!best)return;let rate=aa?.9:.6;if(!aa){if(S.silo.kg>=.2){S.silo.kg-=.2;}else rate*=2;}T.cd=rate;
+    const tp=best.ship?best.ship.p:best.p;fxShot(T.d,tp,aa?0xff7a59:0xffc93c,1.3);T.aim=tp;
+    if(best.ship)raidHit('s',best.ship.id,null,1,aa?12:6);else raidHit('a',best.id,null,1,aa?12:6);});
+}
+function hurtPl(q,v){if(q.me)survHurt(v);else netSend({t:'sv',a:'hurt',v});}
+function alAct(A){const o=A.obj;if(!o)return;
+  if(o.k==='silo'){const cap=RAID.silo0*.15-RAID.stolen,kg=Math.min(S.silo.kg*.05+2,cap,S.silo.kg);if(kg>0){const avg=S.silo.val/Math.max(1e-6,S.silo.kg);S.silo.kg-=kg;S.silo.val=Math.max(0,S.silo.val-kg*avg);RAID.stolen+=kg;stat('alieni.furti',kg);toast('👽 Un alieno ha rubato '+fmtKg(kg)+' di polvere dal silo!');}}
+  else if(o.k.startsWith('brk:')){const id=o.k.slice(4);if(!brk(id)&&RAID.broke<2){S.broken=Object.assign({},S.broken,{[id]:1});RAID.broke++;syncSurvBase();toast('👽 Sabotaggio: '+PL[id].name+' è in avaria! Riparalo con '+K('<kbd>E</kbd>','🔧')+'.',true);stat('alieni.sabotaggi');}}
+  else if(o.k==='serra'&&S.garden&&RAID.ate<2){const i=S.garden.beds.findIndex(b=>b.c);if(i>=0){const c=S.garden.beds[i].c;S.seeds[c]=(S.seeds[c]||0)+1;S.garden.beds[i]={c:null};RAID.ate++;toast('👽 Un alieno ha mangiato una pianta di '+FOOD[c].n.toLowerCase()+' nella serra!',true);stat('alieni.orto');}}}
+// la navicella atterrata risporca l'esagono pulito più vicino
+function dirtyNear(c){let best=-1,bd=30;for(let h=0;h<NH;h++){if(!hexDone[h]||hexInit[h]<.5)continue;const d=dist(hexV(h),c);if(d<bd){bd=d;best=h;}}
+  if(best<0)return false;const v=hexV(best),n=gatherNear(v,10);
+  for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]!==best||dust0[i]<=0)continue;const nv=Math.max(dust[i],dust0[i]*.45);const add=nv-dust[i];if(add<=1e-6)continue;dust[i]=nv;tex[i*2]=Math.round(nv/UMAX*255);if(NET.role==='host')NET.raise.push(i);hexRemain[best]+=add;regRemain[regionOf[i]]+=add;totalRemain+=add;}
+  if(hexDone[best]&&hexRemain[best]>hexInit[best]*HEX_THR()+1e-6){hexDone[best]=0;hexDoneCount--;}
+  for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]===best)tex[i*2+1]=alphaOf(i);}dirtyTex=true;spawnDust(v,16);
+  toast('👽 Una navicella ha sparso polvere aliena su un esagono pulito!');return true;}
+// danno: k='a' alieno, 's' navicella, 'x' esploratore. w = id dell'arma (null = torretta, con dmg dato)
+function raidHit(k,id,w,mul,dmg0){const W=w?ARM[w]:{};let dmg=(dmg0||W.dmg||0)*(mul||1);
+  if(k==='x'){const s=RAID.scout;if(!s)return;s.hp-=dmg;if(s.hp<=0){RAID.scout=null;RAID.half=true;spawnDust(s.p,10);radio('💥 Disco esploratore abbattuto! Stanotte arriveranno la metà degli alieni.');sfx2('kill');evAdd('kill');}return;}
+  if(k==='s'){const s=RAID.ships.find(x=>x.id===id);if(!s||s.st==='up')return;
+    if(s.pods){const i=s.pods.findIndex(v=>v>0);if(i>=0){s.pods[i]-=dmg;if(s.pods[i]<=0)radio('💥 Torretta della nave madre distrutta! Ne restano '+s.pods.filter(v=>v>0).length+'.');return;}}
+    s.hp-=dmg;if(s.hp<=0){RAID.ships.splice(RAID.ships.indexOf(s),1);const c=s.boss?15:2;S.cores=(S.cores||0)+c;evAdd('cores',c);evAdd('kill');spawnDust(s.p,30);sfx2('kill');stat('alieni.navicelle');
+      if(s.boss){S.bossDone=true;radio('🏆 La nave madre precipita! Gli alieni hanno perso la loro base: la Luna è libera.',true);earn(50000*(S.room?2:1),false,'storia');}else toast('💥 Navicella abbattuta! +'+c+' nuclei alieni.',true);}return;}
+  const A=RAID.al.find(x=>x.id===id);if(!A)return;const R=RACES[A.race];let m=1;if(R.armor&&!W.pierce)m*=.25;if(R.fly&&!W.air&&w)m*=.4;
+  if(A.sh>0){A.sh=Math.max(0,A.sh-dmg*m*(W.emp?4:.3));A.shT=3;return;}A.hp-=dmg*m;
+  if(A.hp<=0){RAID.al.splice(RAID.al.indexOf(A),1);evAdd('kill');stat('alieni.'+A.race);spawnDust(A.p,6);
+    if(Math.random()<R.core){S.cores=(S.cores||0)+1;evAdd('cores');toast('💠 Nucleo alieno raccolto ('+S.cores+').');}}}
+// ---------- sparare (mira assistita: il bersaglio più vicino davanti a te) ----------
+let fireCd=0;
+function targets(){const out=[];if(isHost()){RAID.al.forEach(A=>out.push({k:'a',id:A.id,p:A.p,fly:RACES[A.race].fly}));RAID.ships.forEach(s=>{if(s.st==='down'||s.st==='desc')out.push({k:'s',id:s.id,p:s.p,alt:s.alt});});if(RAID.scout)out.push({k:'x',id:0,p:RAID.scout.p,alt:14});}
+  else if(RAID.net){(RAID.net.a||[]).forEach(a=>out.push({k:'a',id:a[0],p:a[2]}));(RAID.net.s||[]).forEach(s=>{if(s[2]==='down'||s[2]==='desc')out.push({k:'s',id:s[0],p:s[1],alt:s[3]});});if(RAID.net.x)out.push({k:'x',id:0,p:RAID.net.x[0],alt:14});}
+  return out;}
+function pickTarget(rng){let best=null,bs=1e9;for(const t of targets()){const d=dist(t.p,P.p);if(d>rng)continue;const dir=nrm(tang([t.p[0]-P.p[0],t.p[1]-P.p[1],t.p[2]-P.p[2]],P.p));const sc=d*(1.6-dot(dir,P.f));if(sc<bs){bs=sc;best=t;}}return best;}
+function survCanFire(){return !P.inside&&!!wpn()&&!!pickTarget(wpn().rng);}
+function survFire(){
+  if(P.inside||P.dead)return;const W=wpn();
+  if(!W){toast(S.arms&&Object.keys(S.arms).length?'🔫 Scegli un’arma in armeria, dentro la stazione.':'🔫 Non hai armi: comprale nell’armeria, dentro la stazione.');sfx('deny');return;}
+  if(fireCd>0)return;const t=pickTarget(W.rng);if(!t){toast('🔫 Nessun bersaglio a tiro ('+W.rng+' m).');return;}
+  fireCd=W.cd;const mul=S.buff&&S.buff.id==='forza'?1.25:1;P.f=nrm(tang([t.p[0]-P.p[0],t.p[1]-P.p[1],t.p[2]-P.p[2]],P.p));
+  fxShot(P.p,t.p,W.id==='laser'?0x7fd3ff:W.id==='emp'?0x9ff3ff:W.id==='missili'?0xff7a59:0xffc93c,1.4,t.alt);sfx2(W.id==='laser'?'laser':W.id==='emp'?'emp':'zap');stat('spari.'+W.id);
+  if(isHost())raidHit(t.k,t.id,W.id,mul);else netSend({t:'sv',a:'hit',k:t.k,id:t.id,w:W.id,x:mul});
+}
+// ---------- effetti: scie dei colpi ----------
+const TRC=[];
+function tracer(a,b,col,alt){if(!scene)return;let T=TRC.find(x=>x.t<=0);if(!T){if(TRC.length>24)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0],3));
+  T={l:new THREE.Line(g,new THREE.LineBasicMaterial({color:col,transparent:true})),t:0};T.l.frustumCulled=false;scene.add(T.l);TRC.push(T);}
+  const ha=groundH(a)+1.3,hb=groundH(b)+(alt||1);const p=T.l.geometry.attributes.position;p.setXYZ(0,a[0]*(RAD+ha),a[1]*(RAD+ha),a[2]*(RAD+ha));p.setXYZ(1,b[0]*(RAD+hb),b[1]*(RAD+hb),b[2]*(RAD+hb));p.needsUpdate=true;T.l.material.color.setHex(col);T.t=.15;T.l.visible=true;}
+function fxShot(a,b,col,h,alt){tracer(a,b,col,alt||h);if(isHost()&&NET.conn&&NET.conn.open)RAID.fx.push([a,b,col,alt||h]);}
+
+// ---------- modelli: navicelle e alieni (design originale, palette Officina Lunare) ----------
+const ALM={};
+function alMat(c,o){return ALM[c+(o?'e':'')]||(ALM[c+(o?'e':'')]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.45},o?{emissive:c,emissiveIntensity:.6}:{})));}
+function mkSaucer(boss){const M=MK.mat,g=new THREE.Group(),s=boss?2.4:1;
+  pt(g,gLathe([[0,-.45*s],[1.1*s,-.38*s],[2.3*s,-.06*s],[2.45*s,0],[2.3*s,.12*s],[1.2*s,.36*s],[0,.42*s]],40),boss?M.char:M.shell);
+  pt(g,gTor(2.36*s,.08*s),M.rust,0,.02*s,0,Math.PI/2);pt(g,gSph(.85*s,0,Math.PI/2),M.glass,0,.36*s,0);pt(g,gSph(.4*s),alMat(0x8fdc5a,1),0,.5*s,0);
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;pt(g,gSph(.09*s),M.amber,Math.sin(a)*2.0*s,.0,Math.cos(a)*2.0*s);}
+  for(let i=0;i<3;i++){const a=i/3*Math.PI*2;rod(g,[Math.sin(a)*1.0*s,-.3*s,Math.cos(a)*1.0*s],[Math.sin(a)*1.5*s,-.9*s,Math.cos(a)*1.5*s],.05*s,M.char);pt(g,gCyl(.18*s,.22*s,.06*s,12),M.char,Math.sin(a)*1.5*s,-.92*s,Math.cos(a)*1.5*s);}
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.6*s,2.2*s,60,24,1,true),new THREE.MeshBasicMaterial({color:0xc6ffda,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=30;beam.userData.noShadow=true;g.add(beam);g.userData.beam=beam;
+  if(boss){const pods=[];for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4,p=new THREE.Group();p.position.set(Math.sin(a)*3.4,.4,Math.cos(a)*3.4);pt(p,gSph(.45),M.rust);pt(p,gCylX(.08,1.0),M.alu,0,.1,.4).rotation.set(0,Math.PI/2,0);g.add(p);pods.push(p);}g.userData.pods=pods;}
+  return g;}
+function mkAlien(race){const M=MK.mat,g=new THREE.Group(),c={verdino:0x8fdc5a,cristallino:0x7fc8d8,ronzone:0xb78cff,scudato:0xff7ab8}[race],body=alMat(c),k=race==='verdino'?.8:1;
+  const b=new THREE.Group();g.add(b);g.userData.body=b;
+  pt(b,gLathe([[0,0],[.28*k,.05],[.36*k,.3*k],[.32*k,.6*k],[.2*k,.82*k],[0,.9*k]],18),body,0,.35,0);
+  pt(b,gSph(.17*k),M.shell,0,.35+.62*k,.18*k).scale.set(1,1,.6);pt(b,gSph(.08*k),M.char,0,.35+.62*k,.27*k);
+  rod(b,[0,.35+.85*k,0],[.12,.35+1.2*k,-.05],.015,M.char);pt(b,gSph(.05),alMat(0xffe36a,1),.12,.35+1.22*k,-.05);
+  [-1,1].forEach(s=>{rod(b,[s*.15*k,.4,0],[s*.2*k,0,.05],.04,body);rod(b,[s*.3*k,.7*k,0],[s*.5*k,.4*k,.15],.035,body);});
+  if(race==='cristallino')for(let i=0;i<5;i++)pt(b,gCyl(0,.08,.35,6),M.gem,(i-2)*.11,.35+.7,-.22,-.5,0,(i-2)*.25);
+  if(race==='ronzone'){[-1,1].forEach(s=>{const w=pt(b,gSph(.35),new THREE.MeshStandardMaterial({color:0xe9e0ff,transparent:true,opacity:.55,depthWrite:false}),s*.38,.95,-.1);w.scale.set(1,.12,.55);w.userData.wing=s;});}
+  if(race==='scudato'){const sh=new THREE.Mesh(gSph(.75),new THREE.MeshBasicMaterial({color:0xff9ad0,transparent:true,opacity:.22,depthWrite:false}));sh.position.y=.75;g.add(sh);g.userData.shield=sh;pt(b,gRBox(.4,.3,.12,.04),M.char,0,.75,.28);}
+  const hb=new THREE.Sprite(new THREE.SpriteMaterial({color:0x86ddb0,depthTest:false}));hb.scale.set(.9,.09,1);hb.position.y=1.65;g.add(hb);g.userData.hb=hb;
+  return g;}
+function survRender(dt){
+  for(const T of TRC){if(T.t>0){T.t-=dt;T.l.material.opacity=Math.max(0,T.t/.15);if(T.t<=0)T.l.visible=false;}}
+  // elenco comune (host: stato vero; ospite: ultimo messaggio)
+  let ships,als,sc;if(isHost()){ships=RAID.ships.map(s=>[s.id,s.p,s.st,s.alt,s.hp,s.mx,s.boss?1:0,s.pods,s.t]);als=RAID.al.map(a=>[a.id,a.race,a.p,a.f,a.hp,a.mx,a.sh,a.shM]);sc=RAID.scout?[RAID.scout.p,RAID.scout.f]:null;}
+  else{const N=RAID.net||{};ships=N.s||[];als=N.a||[];sc=N.x||null;}
+  const seen=new Set(),now=performance.now()/1000;
+  ships.forEach(s=>{const key='s'+s[0];seen.add(key);let m=RAID.mesh.get(key);if(!m){m=mkSaucer(!!s[6]);scene.add(m);RAID.mesh.set(key,m);}
+    const st=s[2],alt=st==='beam'?60:s[3];m.userData.beam.visible=st==='beam'||st==='desc';m.userData.beam.material.opacity=.12+.1*Math.abs(Math.sin(now*4));
+    m.userData.beam.scale.y=Math.max(.05,alt/60);m.userData.beam.position.y=-alt/2;
+    place(m,s[1],null,alt+1.2+(st==='down'?Math.sin(now*2)*.15:0));m.rotateY(now*.6);if(m.userData.pods&&s[7])m.userData.pods.forEach((p,i)=>p.visible=s[7][i]>0);});
+  if(sc){seen.add('x');let m=RAID.mesh.get('x');if(!m){m=mkSaucer(false);m.scale.set(.55,.55,.55);m.userData.beam.visible=false;scene.add(m);RAID.mesh.set('x',m);}place(m,sc[0],null,14);m.rotateY(now*3);}
+  als.forEach(a=>{const key='a'+a[0];seen.add(key);let m=RAID.mesh.get(key);if(!m){m=mkAlien(a[1]);scene.add(m);RAID.mesh.set(key,m);}
+    const fly=a[1]==='ronzone';place(m,a[2],a[3],fly?2+Math.sin(now*3+a[0])*.3:0);const b=m.userData.body;b.position.y=fly?0:Math.abs(Math.sin(now*6+a[0]))*.12;
+    b.children.forEach(c=>{if(c.userData.wing)c.rotation.z=Math.sin(now*40)*.5*c.userData.wing;});
+    const f=Math.max(0,a[4]/a[5]);m.userData.hb.scale.x=.9*f;m.userData.hb.material.color.setHex(f>.5?0x86ddb0:f>.25?0xe2a93b:0xd2553a);
+    if(m.userData.shield)m.userData.shield.visible=a[6]>0;});
+  for(const [k,m] of RAID.mesh)if(!seen.has(k)){scene.remove(m);RAID.mesh.delete(k);}
+  SURV.turrets.forEach(T=>{if(T.aim){const h=T.g.userData.head;const lp=T.g.worldToLocal(new THREE.Vector3(T.aim[0],T.aim[1],T.aim[2]).multiplyScalar(RAD+1));h.rotation.y=Math.atan2(lp.x,lp.z);}});
+  if(SURV.dome)SURV.dome.visible=shieldOnView();
+  if(ghM&&S.garden){const k=(survRender.k=(survRender.k||0)+dt);if(k>1){survRender.k=0;syncGreenhouse();}}
+}
+const shieldOnView=()=>defN('scudo')&&isNight()&&!brk('batteria');
+
+// ---------- radio, storia e diario ----------
+function radio(m,big){if(S.story){S.story.log=(S.story.log||[]).concat([[Math.round(S.time/60),m]]).slice(-80);}toast(m,true);sfx2('radio');if(NET.role==='host'&&NET.conn&&NET.conn.open)netSend({t:'sv',a:'radio',m});void big;}
+const AL=1; // passo che richiede gli alieni: con gli alieni disattivati si salta
+const STORY=[
+  {t:'Atterraggio',msg:['📻 Houston: «Base Tranquillità, qui Houston. Il modulo di rifornimento è in viaggio: fino ad allora vivi di razioni. Nella dispensa, dentro la stazione, ce ne sono otto.»','📻 Houston: «La porta della stazione è quella dell’habitat, la cupola grande. Tieni d’occhio la barra della fame.»'],
+    steps:[{o:'Entra nella stazione e prendi le razioni dalla dispensa',ok:()=>ev0('take')>0,r:20},{o:'Mangia una razione ('+'R, Select o 🥫)',ok:()=>ev0('ate')>0,r:20},{o:'Completa 3 esagoni',ok:()=>hexDoneCount>=3,r:60}]},
+  {t:'Silenzio dalla Terra',msg:['📻 Houston: «…Base, brutte notizie. Il modulo di rifornimento si è disintegrato al rientro. Il prossimo lancio è fra mesi.»','📻 Houston: «Dovrai coltivarti il cibo da solo. Nel modulo c’erano semi e lampade: costruisci una serra (stazione → Macchine) e semina.»'],
+    steps:[{o:'Costruisci la serra (stazione → Macchine)',ok:()=>U('serra'),r:0},{o:'Semina una vasca nella serra',ok:()=>ev0('plant')>0,r:30},{o:'Raccogli il primo ortaggio',ok:()=>ev0('harv')>0,r:120}]},
+  {t:'Luci nel cielo',start:()=>S.night>=2,msg:['📻 Houston: «Base, cosa è passato sopra di voi stanotte? I nostri radar hanno visto un disco. Mettiti al sicuro: nell’armeria della stazione c’è il progetto di una pistola a polvere.»'],
+    steps:[{o:'Compra la pistola a polvere nell’armeria (dentro la stazione)',ok:()=>!!(S.arms&&S.arms.pistola),r:60},{o:'Dormi nel letto per saltare una notte',ok:()=>ev0('sleep')>0,r:60}]},
+  {t:'Primo contatto',start:()=>S.night>=3,msg:['📻 Houston: «Sono atterrati. Piccoli, verdi e ostinati: vogliono la tua polvere. Difendi silo, macchine e serra. Quello che lasciano a terra, i nuclei alieni, ci serve per armi migliori.»'],
+    steps:[{o:'Sconfiggi 5 alieni',ok:()=>ev0('kill')>=5,r:300,al:AL},{o:'Raccogli 3 nuclei alieni',ok:()=>(S.cores||0)>=3||ev0('cores')>=3,r:300,al:AL},{o:'Installa una torretta a polvere (armeria)',ok:()=>defN('torretta')>0,r:300,al:AL}]},
+  {t:'Corazze di cristallo',start:()=>S.night>=5,msg:['📻 Houston: «Nuove letture: alieni con una corazza di cristallo. La pistola li scalfisce appena. Con 3 nuclei e un po’ di fondi puoi costruire un laser perforante.»'],
+    steps:[{o:'Compra il laser perforante',ok:()=>!!S.arms.laser,r:2000,al:AL},{o:'Cucina un piatto in dispensa',ok:()=>ev0('cook')>0,r:1500}]},
+  {t:'Lo sciame',start:()=>S.night>=8&&zoneOpen(1),msg:['📻 Houston: «Stanno arrivando creature che volano. Le torrette a terra non le raggiungono: serve un’arma a ricerca o una torretta antiaerea.»'],
+    steps:[{o:'Compra il lanciamissili o una torretta antiaerea',ok:()=>!!S.arms.missili||defN('antiaerea')>0,r:12000,al:AL},{o:'Automatizza la serra con il raccoglitore',ok:()=>gUp('racc')>0,r:8000}]},
+  {t:'Gli scudati',start:()=>S.night>=11&&zoneOpen(2),msg:['📻 Houston: «Gli ultimi arrivati portano uno scudo di energia che si ricarica. Un impulso EMP lo spegne. E se costruisci la cupola, la base resta protetta tutta la notte.»'],
+    steps:[{o:'Compra il cannone EMP',ok:()=>!!S.arms.emp,r:40000,al:AL}]},
+  {t:'La nave madre',start:()=>S.night>=12&&lunaPct()>=.85,msg:['📻 Houston: «Abbiamo trovato da dove vengono: una nave madre in orbita. Ha visto che la Luna è quasi pulita, e stanotte scende. Distruggi le sue quattro torrette, poi il nucleo.»'],
+    steps:[{o:'Abbatti la nave madre (arriva di notte)',ok:()=>!!S.bossDone,r:0,al:AL}]},
+  {t:'La Luna libera',msg:['📻 Houston: «Ce l’hai fatta. Ora finisci il lavoro: pulisci la Luna fino all’ultimo granello. Poi torni a casa.»'],
+    steps:[{o:'Pulisci la Luna fino all’ultimo granello',ok:()=>!!S.won,r:0}]}
+];
+const ev0=k=>(S.ev&&S.ev[k])||0;
+function stepDone(st){return st.al&&S.noAliens?true:st.ok();}
+function updateStory(){const s=S.story;if(!s)return;const C=STORY[s.c];if(!C)return;
+  if(!s.on){if(C.start&&!C.start())return;s.on=1;s.s=0;C.msg.forEach((m,i)=>setTimeout(()=>radio(m),i*6000));statLog('capitolo',C.t);return;}
+  const st=C.steps[s.s];if(!st)return;
+  if(stepDone(st)){if(st.r&&!(st.al&&S.noAliens)){const r=Math.round(st.r*(S.room?2:1));earn(r,false,'storia');toast('🎯 Obiettivo completato: '+st.o+' · +'+fmtM(r),true);}else toast('🎯 Obiettivo completato: '+st.o,true);
+    s.s++;if(s.s>=C.steps.length){s.c++;s.on=0;s.s=0;}}}
+function objText(){const s=S.story;if(!s)return'';const C=STORY[s.c];if(!C||!s.on)return'';const st=C.steps[s.s];return st?'🎯 '+st.o:'';}
+
+// ---------- pannello unico per serra, dispensa, armeria e radio ----------
+let survMode=null;
+function openSurv(mode){closeVehPick();survMode=mode;$('#survPanel').hidden=false;sfx('open');renderSurv();$('#survList').scrollTop=0;setTimeout(()=>moveFocus(0),0);}
+function packHTML(){const pk=S.pack||[];return pk.length?pk.map(id=>FOOD[id].ic).join(' '):'vuota';}
+function renderSurv(){if($('#survPanel').hidden)return;const L=$('#survList'),fs=focusSnap(L),st=L.scrollTop;let h='',title='';
+  const mn=fmtM(S.money);
+  if(survMode==='pantry'){title='Dispensa e cucina';
+    h+=`<p class="note st">🍽️ Sazietà ${Math.round(S.food)}% · ❤️ Salute ${Math.round(S.hp)} · 🎒 Sacca viveri (${(S.pack||[]).length}/${packCap()}): ${packHTML()}. Con ${K('<kbd>R</kbd> o <kbd>Select</kbd>','🥫')} mangi dalla sacca ovunque tu sia.</p><h4>Cibo in dispensa</h4>`;
+    const ids=Object.keys(FOOD).filter(id=>(S.pantry[id]||0)>0);if(!ids.length)h+='<p class="note st">La dispensa è vuota.</p>';
+    ids.forEach(id=>{const F=FOOD[id],n=S.pantry[id],full=(S.pack||[]).length>=packCap();h+=itemHTML(F.ic+' '+esc(F.n)+' ×'+n,'+'+F.v+' di sazietà'+(F.buff?' · '+BUFFS[F.buff].n+': '+BUFFS[F.buff].d:''),'',[{key:'take:'+id,label:full?'Sacca piena':'Metti in sacca',dis:full},{key:'eatP:'+id,label:'Mangia ora',ghost:true,dis:S.food>=97}]);});
+    if((S.pack||[]).length)h+=itemHTML('🎒 Svuota la sacca viveri','Rimetti in dispensa tutto quello che porti con te.','',[{key:'unpack',label:'Svuota',ghost:true}]);
+    h+='<h4>🍳 Cucina</h4><p class="note st">Due ingredienti diventano un piatto che sazia di più e dà un effetto per 5 minuti.</p>';
+    RECIPES.forEach(r=>{const need={};r.in.forEach(i=>need[i]=(need[i]||0)+1);const ok=Object.entries(need).every(([i,n])=>(S.pantry[i]||0)>=n),F=FOOD[r.id];
+      h+=itemHTML(F.ic+' '+esc(F.n),r.in.map(i=>FOOD[i].ic+' '+FOOD[i].n).join(' + ')+' → +'+F.v+' · '+BUFFS[F.buff].n+': '+BUFFS[F.buff].d,'',[{key:'cook:'+r.id,label:'Cucina',dis:!ok}]);});
+    h+='<h4>Scorte</h4>';{const c=razCost();h+=itemHTML('🥫 Razione d’emergenza','Una capsula automatica dall’orbita. Costa di più ogni volta: meglio contare sulla serra.','',[{key:'ration',label:'Ordina '+fmtM(c),dis:S.money<c}]);}
+    {const mx=(S.packLv||0)>=PACK_MAX,c=packCost();h+=itemHTML('🎒 Sacca viveri più grande','+1 porzione da portare con te (ora '+packCap()+', massimo '+(4+PACK_MAX)+').','',[{key:'packUp',label:mx?'Al massimo':'Compra '+fmtM(c),dis:mx||S.money<c}]);}}
+  else if(survMode==='garden'){title='Serra';const G=S.garden;
+    if(!G){h='<p class="note st">La serra si sta preparando…</p>';}else{
+      const kw=gardenKW(),night=isNight();
+      h+=`<p class="note st">🌱 ${G.beds.filter(b=>b.c).length} di ${G.beds.length} vasche seminate${kw?' · ⚡ '+nf1.format(kw)+' kW dall’impianto'+(ghPow()?'':' (non bastano: LED e riscaldatore spenti)'):''}${brk('serra')?' · ⚠ in avaria: riparala':''}${night&&!(gUp('heat')&&ghPow())?' · 🌑 di notte il freddo rallenta la crescita (×0,25)':''}${gUp('comp')?'':' · regolite grezza (−30%)'}. Gli ortaggi raccolti vanno in dispensa.</p>`;
+      const ripe=G.beds.filter(b=>b.c&&b.g>=1).length,dry=G.beds.filter(b=>b.c&&b.w<.35).length;
+      h+=itemHTML('💧 Annaffia tutte le vasche',gUp('irr')?'L’irrigatore ci pensa da solo.':dry?dry+' vasch'+(dry>1?'e hanno':'a ha')+' poca acqua.':'Tutte le piante hanno acqua.','',[{key:'water',label:'Annaffia',dis:!!gUp('irr')}]);
+      if(ripe)h+=itemHTML('🧺 Raccogli tutto',ripe+' ortagg'+(ripe>1?'i maturi':'io maturo')+'.','',[{key:'harvAll',label:'Raccogli'}]);
+      const seeds=Object.keys(CROPS).filter(c=>(S.seeds[c]||0)>0);
+      h+='<h4>Vasche</h4>';
+      G.beds.forEach((b,i)=>{if(b.c){const F=FOOD[b.c],pc=Math.floor(Math.min(1,b.g)*100),gm=growMul(b);
+          const desc=`<span class="bar"><i style="width:${pc}%"></i></span>`;h+=itemHTML(F.ic+' Vasca '+(i+1)+': '+esc(F.n),desc,(b.g>=1?'✅ Matura':'Crescita '+pc+'%'+(gm<=0?' · ferma':''))+' · 💧 '+Math.round(b.w*100)+'%'+(b.f?' · substrato fertile':''),[{key:'harv:'+i,label:'Raccogli',dis:b.g<1}]);}
+        else h+=itemHTML('▫️ Vasca '+(i+1)+': vuota',seeds.length?'Scegli cosa seminare.':'Non hai semi: comprali qui sotto.','',seeds.map(c=>({key:'plant:'+i+':'+c,label:FOOD[c].ic+' '+FOOD[c].n+' ('+S.seeds[c]+')',small:true})));});
+      h+='<h4>Semi</h4>';Object.keys(CROPS).forEach(c=>{const C=CROPS[c],F=FOOD[c],lock=C.night&&S.night<C.night;
+        h+=itemHTML(F.ic+' '+esc(F.n),'Matura in '+Math.round(C.t/60)+' min · +'+F.v+' di sazietà'+(F.buff?' · '+BUFFS[F.buff].n:''),'Semi: '+(S.seeds[c]||0),C.seed?[{key:'seed:'+c,label:lock?'Dalla notte '+C.night:'2 semi '+fmtM(seedCost(c)),dis:lock||S.money<seedCost(c),ghost:true}]:[]);});
+      h+='<h4>Potenziamenti</h4>';GARDEN_UP.forEach(u=>{const l=gUp(u.id),mx=l>=u.max,c=mx?0:gUpCost(u);h+=itemHTML(esc(u.n)+(u.max>1?' '+l+'/'+u.max:''),u.d,'',[{key:'gup:'+u.id,label:mx?'Installato':'Compra '+fmtM(c),dis:mx||S.money<c}]);});}}
+  else if(survMode==='arms'){title='Armeria';const W=wpn();
+    h+=`<p class="note st">🔫 In mano: <b>${W?W.ic+' '+esc(W.n):'nessuna arma'}</b> · 💠 Nuclei alieni: ${S.cores||0} · 🌑 Notte ${S.night||0}. Spari con ${K('<kbd>J</kbd>, clic sinistro o <kbd>□</kbd>','🎯')}: la mira punta da sola l’alieno più vicino davanti a te.${S.noAliens?' Gli alieni sono disattivati (Menu → Opzioni).':''}</p><h4>Armi</h4>`;
+    ARMS.forEach(a=>{const own=!!(S.arms&&S.arms[a.id]),lock=S.night<a.night,c=armCost(a);let btn;
+      if(own)btn={key:'wpn:'+a.id,label:S.wpn===a.id?'In mano':'Impugna',dis:S.wpn===a.id};else if(lock)btn={key:'arm:'+a.id,label:'Dalla notte '+a.night,dis:true};
+      else btn={key:'arm:'+a.id,label:'Compra '+fmtM(c)+(a.cores?' + '+a.cores+' 💠':''),dis:S.money<c||(S.cores||0)<a.cores};
+      h+=itemHTML(a.ic+' '+esc(a.n),a.d,'Danno '+a.dmg+' · gittata '+a.rng+' m',[btn]);});
+    h+='<h4>Difese della base</h4>';DEF.forEach(d=>{const n=defN(d.id),mx=n>=d.max,lock=S.night<d.night,c=defCost(d);
+      h+=itemHTML('🛡️ '+esc(d.n)+(d.max>1?' '+n+'/'+d.max:''),d.d,'',[{key:'def:'+d.id,label:mx?'Al completo':lock?'Dalla notte '+d.night:'Compra '+fmtM(c),dis:mx||lock||S.money<c}]);});
+    h+='<h4>Razze conosciute</h4>';Object.keys(RACES).forEach(r=>{const R=RACES[r];if((S.night||0)<R.from-1)return;h+=itemHTML('👽 '+R.n,R.d+'.','Dalla notte '+R.from,[]);});}
+  else if(survMode==='radio'){title='Radio e diario';const s=S.story||{c:0};
+    h+='<p class="note st">'+(objText()||'Nessun obiettivo in corso.')+'</p><h4>Capitoli</h4>';
+    STORY.forEach((C,i)=>{if(i>s.c)return;h+=itemHTML((i<s.c?'✅ ':'📖 ')+(i+1)+'. '+esc(C.t),C.steps.map((x,j)=>(i<s.c||j<(s.s||0)?'✔ ':'▫ ')+x.o).join('<br>'),'',[]);});
+    h+='<h4>Messaggi</h4>';(s.log||[]).slice().reverse().forEach(([t,m])=>h+=`<p class="note st">[${t} min] ${esc(m)}</p>`);}
+  $('#survTitle').textContent=title;$('#svInfo').textContent=mn;L.innerHTML=h;L.scrollTop=st;focusRestore(L,fs);}
+function survClick(key){const [k,a,b]=key.split(':');
+  if(k==='take'){if((S.pack||[]).length>=packCap())return;sReq('take',{id:a});}
+  else if(k==='eatP'){if(isHost()){if((S.pantry[a]||0)>0){S.pantry[a]--;eatItem(a);}}else netSend({t:'sv',a:'eatP',id:a});}
+  else if(k==='unpack'){const pk=S.pack||[];S.pack=[];pk.forEach(id=>sReq('put',{id}));}
+  else if(k==='cook')sReq('cook',{id:a});else if(k==='ration')sReq('ration');else if(k==='packUp')sReq('packUp');
+  else if(k==='water')sReq('water');else if(k==='harvAll')sReq('harv',{b:-1});else if(k==='harv')sReq('harv',{b:+a});
+  else if(k==='plant')sReq('plant',{b:+a,c:b});else if(k==='seed')sReq('seed',{c:a});else if(k==='gup')sReq('gup',{id:a});
+  else if(k==='arm')sReq('arm',{id:a});else if(k==='def')sReq('def',{id:a});
+  else if(k==='wpn'){S.wpn=a;sfx('equip');toast(ARM[a].ic+' Impugni: '+ARM[a].n+'.');}
+  renderSurv();save();}
+
+// ---------- interazione, prompt e comandi ----------
+function survNear(){return P.inside||nearHabDoor()||nearGh()||!!nearBroken();}
+function survInteract(){
+  if(P.dead)return true;
+  if(P.inside){if(P.sleep){leaveBed();toast('🛏️ Ti sei alzato.');return true;}const s=inNear();
+    if(s==='door')exitInside();else if(s==='bed')goBed();
+    else if(s==='locker'){if(U('ripostiglio'))openShed();else toast('🧹 Il ripostiglio va comprato alla stazione (terminale → Macchine).');}
+    else if(s==='pantry')openSurv('pantry');else if(s==='radio')openSurv('radio');else if(s==='arms')openSurv('arms');
+    else if(s==='term'){$('#station').hidden=false;sfx('open');renderShop();setTimeout(()=>moveFocus(0),0);}
+    else toast('Avvicinati a un mobile per usarlo.');return true;}
+  if(nearHabDoor()){enterInside(false);return true;}
+  if(nearGh()){openSurv('garden');return true;}
+  const b=nearBroken();if(b){const c=fixCost(b);if(S.money<c){toast('🔧 Per riparare '+(PL[b]?PL[b].name:'la serra')+' servono '+fmtM(c)+'.');return true;}sReq('fix',{id:b});return true;}
+  return false;}
+function survPrompt(){
+  if(P.dead)return'';if(P.sleep)return '🛏️ Dormi… '+(NET.conn&&NET.conn.open&&!NET.fSleep&&isHost()?'aspetti che vada a letto anche '+(NET.friendName||'l’amico')+'. ':'')+K('<kbd>E</kbd> per alzarti','tocca 🛏️ per alzarti');
+  if(P.inside){const s=inNear(),S0=SPOTS.find(x=>x.id===s);if(!S0)return K('Sei nella stazione: qui gli alieni non entrano. Muoviti verso un mobile e premi <kbd>E</kbd>','Sei nella stazione: avvicinati a un mobile');
+    const act={door:'esci',bed:isNight()?'dormi fino all’alba':'dormi (solo di notte)',locker:'apri il ripostiglio',pantry:'apri dispensa e cucina',radio:'leggi il diario',term:'apri il terminale della stazione',arms:'apri l’armeria'}[s];
+    return S0.ic+' '+K('<kbd>E</kbd> o <kbd>✕</kbd> '+act,'Tocca il pulsante per '+act);}
+  if(nearHabDoor())return '🚪 '+K('<kbd>E</kbd> o <kbd>✕</kbd> entra nella stazione (letto, ripostiglio, dispensa, armeria)','Tocca 🚪 per entrare nella stazione');
+  if(nearGh())return '🌱 '+K('<kbd>E</kbd> o <kbd>✕</kbd> apri la serra','Tocca 🌱 per aprire la serra');
+  const b=nearBroken();if(b)return '🔧 '+(PL[b]?PL[b].name:'Serra')+' in avaria: '+K('<kbd>E</kbd> per ripararla','tocca 🔧 per ripararla')+' ('+fmtM(fixCost(b))+')';
+  if(S.food<25&&(S.pack||[]).length)return '🍽️ Hai fame: '+K('premi <kbd>R</kbd> per mangiare','tocca 🥫 per mangiare');
+  if(raidActive()||(RAID.net&&((RAID.net.a||[]).length||(RAID.net.s||[]).length))){const W=wpn();if(W&&pickTarget(W.rng))return '👽 Alieno a tiro: '+K('<kbd>J</kbd>, clic o <kbd>□</kbd> per sparare','tocca 🎯 per sparare');}
+  return'';}
+function survHUD(){
+  const hp=Math.round(S.hp),fd=Math.round(S.food);$('#hpFill').style.width=hp+'%';$('#foodFill').style.width=fd+'%';
+  $('#hpFill').parentNode.classList.toggle('full',hp<30);$('#foodFill').parentNode.classList.toggle('full',fd<25);
+  $('#hpTxt').textContent='❤️ '+hp;$('#foodTxt').textContent=(fd>=70?'😋 ':fd<25?'😫 ':'🍽️ ')+fd+'%'+(S.buff?' · '+BUFFS[S.buff.id].n:'');
+  const n=isNight(),c=n?'🌑 Notte '+(S.night||0)+' · alba '+fmtTime(toDawn()):(toDusk()<60?'🌇 Tramonto fra ':'☀️ Tramonto fra ')+fmtTime(toDusk());
+  const ce=$('#clockTxt');if(ce.textContent!==c)ce.textContent=c;ce.classList.toggle('warn',!n&&toDusk()<60||raidActive());
+  const o=objText();const oe=$('#objTxt');if(oe.textContent!==o)oe.textContent=o;oe.hidden=!o;
+  $('#packTxt').textContent=(S.pack||[]).length?'🎒 '+packHTML():'';
+  // touch: pulsanti Mangia e Spara, e il pulsante azione per stazione, serra e riparazioni
+  if(isTouch){$('#tEat').hidden=!(S.pack||[]).length||P.inside&&false;const W=wpn();$('#tFire').hidden=!(W&&!P.inside&&pickTarget(W.rng));
+    const ta=$('#tAct');let lb=null,ic=null;if(P.inside){const s=inNear();if(s||P.sleep){lb=P.sleep?'Alzati':SPOTS.find(x=>x.id===s).n.split(' ')[0];ic='station';}}
+    else if(nearHabDoor()){lb='Entra';ic='station';}else if(nearGh()){lb='Serra';ic='build';}else if(nearBroken()){lb='Ripara';ic='build';}
+    if(lb){ta.hidden=false;if(ta.dataset.lb!==lb){ta.dataset.lb=lb;ta.innerHTML='<svg class="ic"><use href="#i-'+ic+'"/></svg>'+lb;}}
+    else if(P.inside)ta.hidden=true;
+    if(P.inside){['#tLaunch','#tBoost','#tAuto','#tVeh','#tPlace'].forEach(s=>$(s).hidden=true);}}
+}
+function survMini(mark){const L=isHost()?{s:RAID.ships.map(s=>s.p),a:RAID.al.map(a=>a.p)}:{s:((RAID.net||{}).s||[]).map(s=>s[1]),a:((RAID.net||{}).a||[]).map(a=>a[2])};
+  L.s.forEach(p=>mark(p,'#ff3a5a',6));L.a.forEach(p=>mark(p,'#a8ff5a',3));if(habDoor)mark(habDoor,'#fff1c0',3);if(ghM&&ghM.userData.door)mark(ghM.userData.door,'#86ddb0',3);}
+
+// ---------- ciclo principale ----------
+let wasNight=null,survT=0;
+function survUpdate(dt,ui){
+  fireCd=Math.max(0,fireCd-dt);survVitals(dt,ui);
+  const n=isNight();
+  if(isHost()){
+    if(U('serra')&&!S.garden){S.garden=newGarden();syncGreenhouse();}
+    if(wasNight===false&&n)onDusk();if(wasNight===true&&!n)onDawn();
+    updateRaid(dt);updateGarden(dt);
+    survT+=dt;if(survT>1){survT=0;updateStory();}
+    if(NET.conn&&NET.conn.open){RAID.sendT+=dt;if(RAID.sendT>.12){RAID.sendT=0;const r=v=>[+v[0].toFixed(5),+v[1].toFixed(5),+v[2].toFixed(5)];
+      netSend({t:'al',s:RAID.ships.map(s=>[s.id,r(s.p),s.st,+s.alt.toFixed(1),Math.round(s.hp),s.mx,s.boss?1:0,s.pods]),a:RAID.al.map(a=>[a.id,a.race,r(a.p),r(a.f),Math.round(a.hp),a.mx,Math.round(a.sh),a.shM]),x:RAID.scout?[r(RAID.scout.p),RAID.scout.f]:null});
+      if(RAID.fx.length){netSend({t:'sv',a:'fx',l:RAID.fx.splice(0)});}}}
+  } else if(wasNight!==n&&!n)RAID.net=null;
+  wasNight=n;
+  if(!$('#survPanel').hidden){survT2+=dt;if(survT2>.6){survT2=0;if(survMode==='garden'?!nearGh():(survMode!=='radio'&&!P.inside))closeAll();else renderSurv();}}
+  // sparo tenendo premuto (J, □ sul controller, 🎯 sul touch): solo con un bersaglio a tiro
+  if(!ui&&(keys.has('KeyJ')||touchFire||(gp&&gpFire))&&fireCd<=0&&survCanFire())survFire();
+}
+let survT2=0;
+function survFreeze(dt,ui){if(P.dead){P.v=[0,0,0];P.cleaning=false;return true;}if(P.inside){P.cleaning=false;P.v=[0,0,0];insideMove(dt,ui);S.p=P.p.slice();return true;}return false;}
+let gpFire=false,touchFire=false;
+$('#survList').addEventListener('click',e=>{const b=e.target.closest('button[data-key]');if(!b||isOff(b))return;survClick(b.dataset.key);});
+tbtn('#tEat',()=>survEat());
+{const b=$('#tFire');const up=()=>{touchFire=false;b.classList.remove('down');};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ensureAudio();touchFire=true;b.classList.add('down');vib(8);survFire();});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,up));b.addEventListener('contextmenu',e=>e.preventDefault());}
+// clic sinistro sul mondo (senza trascinare) = sparo, se c'è un bersaglio a tiro
+{let dn=null;cv.addEventListener('pointerdown',e=>{dn=e.pointerType==='mouse'&&e.button===0?{x:e.clientX,y:e.clientY}:null;});
+  cv.addEventListener('pointerup',e=>{if(dn&&e.pointerType==='mouse'&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<6&&started&&!openPanel()&&survCanFire())survFire();dn=null;});}
+$('#menuDiary').addEventListener('click',()=>{closeAll();openSurv('radio');});
+function syncAlienBtn(){const b=$('#alienBtn');b.textContent=S.noAliens?'Alieni: disattivati':'Alieni: attivi';b.setAttribute('aria-disabled',NET.role==='guest'?'true':'false');}
+$('#alienBtn').addEventListener('click',()=>{if(NET.role==='guest'){toast('Solo chi ha aperto la stanza può cambiare questa opzione.');return;}S.noAliens=!S.noAliens;
+  if(S.noAliens){RAID.ships.forEach(s=>{s.st='up';s.t=3;});RAID.al.length=0;RAID.scout=null;toast('👽 Alieni disattivati: le notti saranno tranquille.');}else toast('👽 Alieni attivi: dalla notte 3 possono atterrare vicino alla base.');syncAlienBtn();save();});
+function survSyncInit(){syncAlienBtn();const d=baseDir(SLOT.hab[0],SLOT.hab[1]),fw=headTo(d,POLE);habDoor=nrm([d[0]+fw[0]*5.0/RAD,d[1]+fw[1]*5.0/RAD,d[2]+fw[2]*5.0/RAD]);
+  wasNight=isNight();RAID.n=S.night||0;RAID.startT=S.time;RAID.started=false;RAID.silo0=S.silo.kg;syncSurvBase();}
+
 
 // ================= avvio =================
 function boot(){
@@ -4005,23 +4913,33 @@ function boot(){
   genWorld();setupScene();applyDust(null);dustTex.needsUpdate=true;
   requestAnimationFrame(frame);
   $('#loading').hidden=true;$('#startBox').hidden=false;
+  authBoot().then(ok=>{if(ok)afterLogin();});
+}
+// dopo l'accesso: elenco delle partite dell'account, partite da portare nell'account, ripresa automatica
+async function afterLogin(){
+  showAuth('in');
   let auto=null;try{auto=localStorage.getItem(AUTO_KEY);localStorage.removeItem(AUTO_KEY);}catch(e){}
-  const accs=accounts();
   renderStartAcc();
-  $('#nameIn').value=accs.length?'':'Astronauta';
+  if(!auto){$('#nameErr').textContent='☁️ Leggo le partite del tuo account…';await syncList();$('#nameErr').textContent='';renderStartAcc();renderMigrate();}
+  else syncList().then(ok=>{if(ok&&!started){renderStartAcc();renderMigrate();}});
+  const accs=accounts();
+  $('#nameIn').value=accs.length?'':(USER.name||'Astronauta').slice(0,24);
+  try{if(!localStorage.getItem('pdl2-nick'))setNick((USER.name||'Astronauta').slice(0,24));}catch(_){}
   if(auto){if(isRoomAcc(auto))enterRoom(auto.slice(2));else startSolo(auto);return;}
   {const q=new URLSearchParams(location.search);if(q.get('stanza')&&q.get('auto')==='1'){history.replaceState(null,'',location.pathname+'?stanza='+q.get('stanza'));enterRoom(q.get('stanza'));return;}}
-  setTimeout(()=>{(accs.length?$('#accList .acc'):$('#nameIn')).focus();},0);
+  setTimeout(()=>{(!$('#migrateBox').hidden?$('#btnMigrate'):accs.length?$('#accList .acc'):$('#nameIn')).focus();},0);
 }
 // partite salvate nella schermata iniziale: ognuna con 🗑 per cancellarla (al primo tocco chiede conferma)
-function renderStartAcc(){const accs=accounts();$('#accList').innerHTML=accs.map(a=>`<div class="accItem"><button class="acc" data-acc="${esc(a.name)}"><b>${esc(a.name)}</b>Luna pulita ${fmtPct(a.pct||0)}, ${fmtM(a.money||0)}${a.code?' · ☁️ '+esc(a.code):''}</button><button class="accDel" data-del="${esc(a.name)}" aria-label="Cancella la partita ${esc(a.name)}" title="Cancella la partita"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button></div>`).join('');}
+function renderStartAcc(){const accs=accounts();$('#accList').innerHTML=accs.map(a=>`<div class="accItem"><button class="acc" data-acc="${esc(a.name)}"><b>${esc(a.name)}</b>Luna pulita ${fmtPct(a.pct||0)}, ${fmtM(a.money||0)}${a.local?' · 📱 non ancora nell’account':''}</button><button class="accDel" data-del="${esc(a.name)}" aria-label="Cancella la partita ${esc(a.name)}" title="Cancella la partita"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button></div>`).join('');}
 async function bkDelAll(acc){try{const db=await bkOpen();const list=await bkList(acc);const st=db.transaction('b','readwrite').objectStore('b');list.forEach(x=>st.delete(x.id));}catch(_){}}
-function deleteAccount(name){try{localStorage.removeItem(SAVE_PRE+name);}catch(_){}setAccounts(accounts().filter(a=>a.name!==name));bkDelAll(name);stat('partitaCancellata');}
+function deleteAccount(name){const ent=accounts().find(a=>a.name===name)||{},o=loadSave(name),id=ent.id||o&&o.s&&o.s.cloud&&o.s.cloud.rev&&o.s.cloud.id;
+  if(id&&API&&USER)fetchT(API+'saves/'+id,{method:'DELETE'}).then(r=>{if(r.status===401)authLost();else if(!r.ok)throw 0;}).catch(()=>{$('#nameErr').textContent='⚠️ Non riesco a cancellarla dall’account adesso: ricomparirà al prossimo avvio, riprova allora.';});
+  try{localStorage.removeItem(SAVE_PRE+name);}catch(_){}setAccounts(accounts().filter(a=>a.name!==name));bkDelAll(name);stat('partitaCancellata');}
 $('#accList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();const n=d.dataset.del;
     if(d.dataset.armed){deleteAccount(n);sfx('close');const all=[...$('#accList').querySelectorAll('.accDel')],i=all.indexOf(d);renderStartAcc();const nx=$('#accList').querySelectorAll('.acc');$('#nameErr').textContent='Partita «'+n+'» cancellata.';
       setTimeout(()=>{const el=nx[Math.min(Math.max(0,i),nx.length-1)]||$('#nameIn');el.focus();},0);return;}
     $('#accList').querySelectorAll('.accDel[data-armed]').forEach(x=>{delete x.dataset.armed;x.classList.remove('armed');x.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>';});
-    d.dataset.armed='1';d.classList.add('armed');d.textContent='Cancella? Premi ancora';$('#nameErr').textContent='La partita «'+n+'» e i suoi backup verranno cancellati per sempre.';return;}
+    d.dataset.armed='1';d.classList.add('armed');d.textContent='Cancella? Premi ancora';$('#nameErr').textContent='La partita «'+n+'» verrà cancellata per sempre dal tuo account, su tutti i dispositivi, insieme ai suoi backup.';return;}
   const b=e.target.closest('[data-acc]');if(!b)return;goFull();if(isRoomAcc(b.dataset.acc))enterRoom(b.dataset.acc.slice(2));else startSolo(b.dataset.acc);});
 function playFromInput(){const n=$('#nameIn').value.trim();if(isRoomAcc(n)){$('#nameErr').textContent='Questo nome è riservato alle stanze.';return;}if(n)setNick(n);if(!n){$('#nameErr').textContent='Scrivi un nome per la partita.';return;}if(n.length>24){$('#nameErr').textContent='Al massimo 24 caratteri.';return;}startSolo(n);}
 $('#btnPlay').addEventListener('click',playFromInput);
@@ -4073,7 +4991,7 @@ function startGame(name,preset){
   debrisRT.forEach(D=>{D.g.visible=siteOpen(D);});
   syncStormBtn();
   P.p=nrm(S.p.slice());P.f=perp(P.p)[0];tang(P.f,P.p);nrm(P.f);camFwd=P.f.slice();
-  syncBase();
+  syncBase();survSyncInit();
   S.recv.forEach(r=>makeRecvRT(r));S.docks.forEach(d=>makeDockRT(d));rebuildBelts();
   S.teresas.forEach((d,k)=>makeTeresaRT(d,k));S.trucks.forEach((t,k)=>makeTruckRT(t,k));
   if(!S.drones)S.drones={};for(let k=0;k<(S.drones.dronecargo||0);k++)makeDroneRT('dronecargo',k);
