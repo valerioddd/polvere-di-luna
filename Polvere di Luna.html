@@ -589,6 +589,14 @@ body.touch.storm #toasts{top:calc(env(safe-area-inset-top,0px) + 10px)}
 body.touch #toasts .toast{font:700 11px/1.25 "Nunito",sans-serif;padding:4px 9px 5px;border-left-width:4px;border-radius:8px;opacity:.9;box-shadow:0 2px 8px rgba(0,0,0,.35);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 body.touch #toasts .toast.big{font-size:11.5px;box-shadow:0 0 0 1px var(--mustard),0 2px 8px rgba(0,0,0,.35)}
 body.touch #toasts .toast::after{height:2px}
+/* touch: pannello del mezzo su una riga sola (nome tagliato), suggerimento al massimo su due righe, +$ sotto i fondi */
+body.touch #loadBox .row{align-items:baseline}
+body.touch #toolName{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+body.touch #loadTxt{flex:0 0 auto;white-space:nowrap}
+body.touch #prompt{font-size:12px;line-height:1.3;padding:5px 14px;border-radius:14px;max-width:min(420px,46vw);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;pointer-events:none}
+body.touch #prompt:empty{display:none}
+body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:15px;padding:0 7px;border-radius:8px;background:rgba(44,47,54,.92);pointer-events:none}
+@media (orientation:portrait){body.touch #prompt{max-width:86vw}}
 @media (orientation:portrait){
   body.touch #toasts{right:calc(env(safe-area-inset-right,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 168px);max-width:40vw} /* top lo corregge stackPortrait() */
   body.touch #toasts .toast{-webkit-line-clamp:5;line-clamp:5}
@@ -933,18 +941,20 @@ const terZCost=z=>Math.round(TER_Z_COST[z]*disc());
 const terMul=new Float32Array(7);
 function syncTerMul(){for(let r=0;r<7;r++)terMul[r]=specMul[r]&&terOK(ZONE_OF[r])?1:0;}
 const UNIT_ORDER=['ripostiglio','ricevitore','robot','dronesp','dronecargo','garage','teresa']; // l'autocisterna si compra sotto la T.E.R.E.S.A.
-const TIERS=[{n:'Polvere',m:1},{n:'Sabbia lunare',m:3},{n:'Pietra lunare',m:7},{n:'Cristallo',m:16},{n:'Diamante',m:40}];
+// valore dei materiali rispetto alla polvere grezza. Dicembre 2026: erano ×3, ×7, ×16, ×40 e a fine partita l'impianto
+// rendeva circa $85.000 al minuto (78% di tutti i guadagni, 13 volte il valore grezzo della Luna). Ora la crescita è più dolce.
+const TIERS=[{n:'Polvere',m:1},{n:'Sabbia lunare',m:3},{n:'Pietra lunare',m:5},{n:'Cristallo',m:8},{n:'Diamante',m:13}];
 const solarKW=n=>n?10*n*(1+.3*(n-1)):0;
 const battKJ=n=>n?6000*Math.pow(n,1.5):0;
 const siloCapL=n=>100+150*n*(1+.2*n);
 const PLANT=[
   {id:'solare',name:'Campo solare',max:12,cost:n=>150*Math.pow(1.85,n),info:n=>nf1.format(solarKW(n))+' kW di picco',desc:'Un solo campo che si allarga a ogni livello.'},
   {id:'batteria',name:'Banco batterie',max:10,cost:n=>200*Math.pow(1.8,n),info:n=>nf0.format(battKJ(n))+' kJ',desc:'Tiene accese le macchine e la ricarica dei mezzi durante la notte lunare.'},
-  {id:'silo',name:'Silo',max:12,cost:n=>150*Math.pow(1.6,n),info:n=>fmtKg(siloCapL(n)),desc:'Scorta di polvere per le macchine. Quello che non ci sta viene venduto grezzo.'},
-  {id:'compressore',name:'Compressore',max:8,cost:n=>600*Math.pow(1.8,n),rate:n=>.6*Math.pow(n,1.15),kw:n=>5*n,tier:1,desc:'Polvere in sabbia lunare (vale 3 volte la polvere).'},
-  {id:'pressa',name:'Pressa',max:8,cost:n=>2500*Math.pow(1.75,n),rate:n=>.4*Math.pow(n,1.15),kw:n=>9*n,tier:2,req:'compressore',desc:'Sabbia in pietra lunare (vale 7 volte).'},
-  {id:'forno',name:'Forno a cristalli',max:8,cost:n=>6000*Math.pow(1.65,n),rate:n=>.25*Math.pow(n,1.15),kw:n=>16*n,tier:3,req:'pressa',desc:'Pietra in cristallo (vale 16 volte).'},
-  {id:'incudine',name:'Incudine dei diamanti',max:8,cost:n=>30000*Math.pow(1.7,n),rate:n=>.13*Math.pow(n,1.15),kw:n=>28*n,tier:4,req:'forno',desc:'Cristallo in diamante (vale 40 volte).'}
+  {id:'silo',name:'Silo',max:12,cost:n=>250*Math.pow(1.6,n),info:n=>fmtKg(siloCapL(n)),desc:'Scorta di polvere per le macchine. Quello che non ci sta viene venduto grezzo.'},
+  {id:'compressore',name:'Compressore',max:8,cost:n=>600*Math.pow(1.8,n),rate:n=>.6*Math.pow(n,1.15),kw:n=>5*n,tier:1,desc:'Polvere in sabbia lunare (vale '+TIERS[1].m+' volte la polvere).'},
+  {id:'pressa',name:'Pressa',max:8,cost:n=>2500*Math.pow(1.75,n),rate:n=>.4*Math.pow(n,1.15),kw:n=>9*n,tier:2,req:'compressore',desc:'Sabbia in pietra lunare (vale '+TIERS[2].m+' volte).'},
+  {id:'forno',name:'Forno a cristalli',max:8,cost:n=>5000*Math.pow(1.65,n),rate:n=>.25*Math.pow(n,1.15),kw:n=>16*n,tier:3,req:'pressa',desc:'Pietra in cristallo (vale '+TIERS[3].m+' volte).'},
+  {id:'incudine',name:'Incudine dei diamanti',max:8,cost:n=>12000*Math.pow(1.7,n),rate:n=>.13*Math.pow(n,1.15),kw:n=>28*n,tier:4,req:'forno',desc:'Cristallo in diamante (vale '+TIERS[4].m+' volte).'}
 ];
 const PL=Object.fromEntries(PLANT.map(p=>[p.id,p]));
 const MACH=['compressore','pressa','forno','incudine'];
@@ -1081,6 +1091,7 @@ const sellMult=()=>(has(0)?1.3:1)*(1+.05*RS('contratti'))*(S.boost&&S.boost.t>0?
 const botMul=()=>(has(8)?1.4:1)*(1+.15*RS('droni'));
 const truckCap=()=>UNITS.camion.cap*(has(8)?1.4:1);
 const dockRad=R=>DOCKT[R.type].rad;
+const HEX_BONUS=.35; // bonus di un esagono completato: 35% del suo valore grezzo (era 50%: i bonus superavano il valore di tutta la Luna)
 const bountyMult=()=>(has(9)?1.5:1)*(1+.2*RS('taglie'));
 const dropR=()=>[1,1.5,2][RS('scarico')]||1;
 const launchRange=()=>L('lancio')?30+15*RS('gittata'):0;
@@ -1090,16 +1101,23 @@ const SPEC={4:{dust:'magnetica',icon:'🧲'},5:{dust:'appiccicosa',icon:'🍯'},
 // zone: si sbloccano una dopo l'altra pulendo la zona precedente e producendo materiali con l'impianto
 const ZONES=[
   {n:'Mari centrali',regs:[0,1,2,3],icon:'🌊'},
-  {n:'Altopiani di Tycho',regs:[4],icon:'🧲',dust:'magnetica',prev:0,pct:.55,tier:1,kg:400,mach:'compressore',ml:5},
-  {n:'Oceano delle Tempeste',regs:[5],icon:'🍯',dust:'appiccicosa',prev:1,pct:.55,tier:2,kg:500,mach:'pressa',ml:6},
-  {n:'Bacino del Polo Sud',regs:[6],icon:'❄️',dust:'ghiacciata',prev:2,pct:.55,tier:3,kg:400,mach:'forno',ml:6}
+  {n:'Altopiani di Tycho',regs:[4],icon:'🧲',dust:'magnetica',prev:0,pct:.55,tier:1,kg:400,lv:{compressore:5,silo:3,solare:4,batteria:2}},
+  {n:'Oceano delle Tempeste',regs:[5],icon:'🍯',dust:'appiccicosa',prev:1,pct:.55,tier:2,kg:600,lv:{pressa:5,compressore:7,silo:6,solare:7,batteria:5}},
+  {n:'Bacino del Polo Sud',regs:[6],icon:'❄️',dust:'ghiacciata',prev:2,pct:.55,tier:3,kg:500,lv:{forno:5,incudine:2,pressa:7,compressore:8,silo:9,solare:9,batteria:7}}
 ];
+// ogni zona chiede tutto l'impianto costruito fin lì, non una macchina sola (dicembre 2026: si arrivava al Polo con il silo al livello 1)
+const zoneLvMiss=z=>Object.entries(ZONES[z].lv||{}).filter(([id,l])=>LV(id)<l);
 const ZONE_OF=[0,0,0,0,1,2,3];
 const zonePct=z=>{let ini=0,rem=0;for(const r of ZONES[z].regs){ini+=regInit[r];rem+=regRemain[r];}return ini>0?1-rem/ini:1;};
 const zoneOpen=z=>z===0||!!(S.zones&&S.zones[z]);
 const prodKg=t=>(S.prod&&S.prod[t])||0;
-function zoneReqOK(z){const Z=ZONES[z];return zoneOpen(Z.prev)&&zonePct(Z.prev)>=Z.pct&&prodKg(Z.tier)>=Z.kg&&LV(Z.mach)>=Z.ml;}
-function zoneReqTxt(z){const Z=ZONES[z];return 'Si sblocca con '+ZONES[Z.prev].n+' pulito al '+Math.round(Z.pct*100)+'% (ora '+Math.floor(zonePct(Z.prev)*100)+'%), '+PL[Z.mach].name.toLowerCase()+' al livello '+Z.ml+' (ora '+LV(Z.mach)+') e '+Z.kg+' kg di '+TIERS[Z.tier].n.toLowerCase()+' prodotti dall’impianto (ora '+Math.floor(prodKg(Z.tier))+' kg).';}
+function zoneReqOK(z){const Z=ZONES[z];return zoneOpen(Z.prev)&&zonePct(Z.prev)>=Z.pct&&prodKg(Z.tier)>=Z.kg&&!zoneLvMiss(z).length;}
+function zoneReqTxt(z){const Z=ZONES[z],miss=[];
+  if(!zoneOpen(Z.prev))miss.push('prima '+ZONES[Z.prev].n);
+  if(zonePct(Z.prev)<Z.pct)miss.push(ZONES[Z.prev].n+' pulito al '+Math.round(Z.pct*100)+'% (ora '+Math.floor(zonePct(Z.prev)*100)+'%)');
+  zoneLvMiss(z).forEach(([id,l])=>miss.push(PL[id].name.toLowerCase()+' liv. '+l+' (ora '+LV(id)+')'));
+  if(prodKg(Z.tier)<Z.kg)miss.push(Z.kg+' kg di '+TIERS[Z.tier].n.toLowerCase()+' prodotti dall’impianto (ora '+Math.floor(prodKg(Z.tier))+')');
+  return miss.length?'Per sbloccarla servono: '+miss.join(', ')+'.':'Si sblocca fra un attimo.';}
 const rPct=r=>regInit[r]>0?1-regRemain[r]/regInit[r]:1;
 const specMul=new Float32Array(7).fill(1);
 function syncSpec(){for(let r=0;r<7;r++)specMul[r]=zoneOpen(ZONE_OF[r])?1:0;
@@ -1246,7 +1264,7 @@ function completeHex(h){
   const n=gatherNear(hexV(h),10); for(let k=0;k<n;k++){const i=listI[k];if(hexOf[i]===h)tex[i*2+1]=alphaOf(i);} dirtyTex=true;
   const nw=nearWho(h);stat(nw?(nw.who==='te'?'esagoni.daTe':'esagoni.daAmico'):'esagoni.daMacchine');
   orderEvent('hex',1,{reg:regionAt(hexV(h)),near:!!nw,style:nw?nw.style:null});
-  if(S.storm&&stormSet.has(h)){toast('Esagono della tempesta ripulito.');} else {const sm=streakHit(h),bonus=hexInitVal[h]*PRICE*.5*bountyMult()*sm; earn(bonus,false,'esagoni'); toast('Esagono completato: +'+fmtM(bonus)+(sm>1?'  🔥 Serie ×'+nf1.format(sm):''));} sfx('hex'); vib(25);
+  if(S.storm&&stormSet.has(h)){toast('Esagono della tempesta ripulito.');} else {const sm=streakHit(h),bonus=hexInitVal[h]*PRICE*HEX_BONUS*bountyMult()*sm; earn(bonus,false,'esagoni'); toast('Esagono completato: +'+fmtM(bonus)+(sm>1?'  🔥 Serie ×'+nf1.format(sm):''));} sfx('hex'); vib(25);
   for(let r=0;r<7;r++){if(!S.regDone.includes(r)&&regInit[r]>0&&regRemain[r]<=regInit[r]*.01){S.regDone.push(r);const rb=regInitVal[r]*PRICE*.5*bountyMult();stat('regioni.completate');statLog('regione',REG[r].name);earn(rb,false,'regioni');toast(REG[r].name+' completato! Bonus regionale +'+fmtM(rb),true);sfx('region');vib([40,60,40,60,80]);}}
 }
 
@@ -1568,8 +1586,20 @@ document.addEventListener('click',async e=>{const id=e.target&&e.target.id;if(id
 
 // ================= statistiche di gioco =================
 // tutto resta nel salvataggio locale; dal Menu si può esportare un file JSON da analizzare
-const STATS_V=1;let lastInput='tastiera';
-function newStats(partial){return{v:STATS_V,creato:new Date().toISOString(),parziale:!!partial,sessioni:0,secondiReali:0,c:{},log:[]};}
+const STATS_V=2;let lastInput='tastiera';
+function newStats(partial){return{v:STATS_V,creato:new Date().toISOString(),parziale:!!partial,sessioni:0,secondiReali:0,c:{},log:[],serie:[]};}
+// serie temporale per il bilanciamento: un campione al minuto di gioco (da v2). Dice quando arrivano i soldi, da dove,
+// e a che punto sono impianto e Luna. Oltre 300 campioni si dimezza la risoluzione dei più vecchi.
+const SAMPLE_T=60,SAMPLE_MAX=300,G_SRC=['vendite','impianto','esagoni','regioni','ordini','tempeste','museo'];
+function statSample(){const st=S.stats;if(!st)return;if(!Array.isArray(st.serie))st.serie=[];const sr=st.serie,t=Math.round(S.time);
+  if(sr.length&&t-sr[sr.length-1].t<SAMPLE_T)return;const c=st.c,g={};G_SRC.forEach(k=>{g[k]=Math.round(c['guadagni.'+k]||0);});
+  const sp={};Object.keys(c).forEach(k=>{if(k.startsWith('spese.'))sp[k.slice(6)]=Math.round(c[k]);});
+  sr.push({t,soldi:Math.round(S.money),guadagnato:Math.round(S.earned),luna:+(100*lunaPct()).toFixed(1),esagoni:hexDoneCount,
+    zona:ZONES.reduce((a,Z,z)=>zoneOpen(z)?z:a,0),zonaPct:ZONES.map((Z,z)=>+(100*zonePct(z)).toFixed(1)),
+    impianto:Object.fromEntries(PLANT.map(p=>[p.id,LV(p.id)])),prodotto:[1,2,3,4].map(k=>Math.round(prodKg(k))),
+    kgAlDeposito:Math.round(c['kg.alDeposito']||0),guadagni:g,spese:sp,rete:Math.round((plantInfo.frac||0)*100),
+    mezzo:S.equip,sacca:saccaLv(),teresa:(S.teresas||[]).length,reperti:(S.debris||[]).length,ricerca:Object.values(S.res||{}).reduce((a,b)=>a+b,0)});
+  if(sr.length>SAMPLE_MAX){const keep=sr.slice(-60),old=sr.slice(0,-60).filter((x,i)=>i%2===0);st.serie=old.concat(keep);}}
 function stat(key,v){if(!S.stats)return;const c=S.stats.c;c[key]=(c[key]||0)+(v===undefined?1:v);}
 function statLog(e,a,b){if(!S.stats)return;const L=S.stats.log;L.push([Math.round(S.time),e,a,b===undefined?null:b]);if(L.length>800)L.splice(0,L.length-800);}
 window.addEventListener('keydown',()=>{lastInput='tastiera';},true);
@@ -1683,7 +1713,7 @@ function updateOrdersHUD(){
 // ================= denaro e impianto =================
 let incomeWin=0,incomeRate=0,gainAcc=0,gainT=0;
 function earn(v,quiet,src){if(!(v>0)||NET.role==='guest')return;S.money+=v;S.earned+=v;incomeWin+=v;if(!quiet){gainAcc+=v;gainT=0;}stat('guadagni.'+(src||'altro'),v);}
-function toSilo(kg,val){if(kg>0){if(NET.role==='guest'){netSend({t:'deliver',kg,val});return;}S.silo.kg+=kg;S.silo.val+=val;orderEvent('kg',kg);}}
+function toSilo(kg,val){if(kg>0){if(NET.role==='guest'){netSend({t:'deliver',kg,val});return;}S.silo.kg+=kg;S.silo.val+=val;stat('kg.alDeposito',kg);orderEvent('kg',kg);}}
 let plantInfo={gen:0,need:0,frac:0,chg:0,out:[0,0,0,0,0]};
 // rete elettrica: le macchine che si ricaricano chiedono kW durante il fotogramma; l'impianto li somma alle sue macchine
 // e restituisce la frazione di potenza disponibile (gridFrac), usata dalle ricariche del fotogramma dopo.
@@ -3060,7 +3090,8 @@ function focusRestore(list,fs){if(!fs)return;let el=fs.key?list.querySelector(`[
 const isOff=b=>b.disabled||b.getAttribute('aria-disabled')==='true';
 function toast(msg,big){if(big&&NET.role==='host')netSend({t:'toast',m:msg});
   if(isTouch&&!big&&openPanel())return; // su telefono, con un menu aperto, le conferme piccole (acquisti…) si vedono già nel menu: non si accumulano sulla visuale
-  const el=document.createElement('div');el.className='chip toast'+(big?' big':'');el.textContent=msg;el.style.setProperty('--life',(big?6.5:3.8)+'s');const box=$('#toasts');box.appendChild(el);while(box.children.length>(isTouch?2:5))box.removeChild(box.firstChild);setTimeout(()=>el.remove(),big?6500:3800);}
+  const box=$('#toasts'),key=msg.split(':')[0];for(const o of [...box.children])if(o.dataset.k===key&&!o.classList.contains('big')===!big){clearTimeout(o._t);o.remove();}
+  const el=document.createElement('div');el.className='chip toast'+(big?' big':'');el.dataset.k=key;el.textContent=msg;el.style.setProperty('--life',(big?6.5:3.8)+'s');box.appendChild(el);while(box.children.length>(isTouch?2:5))box.removeChild(box.firstChild);el._t=setTimeout(()=>el.remove(),big?6500:3800);}
 // ---- HUD animato: i fondi scorrono verso il valore vero e lampeggiano quando entrano o escono soldi ----
 let moneyShown=null,moneyFx=0;
 function hudAnim(dt){if(!started)return;const el=$('#money'),tg=S.money;if(moneyShown===null||!isFinite(moneyShown))moneyShown=tg;
@@ -3246,12 +3277,13 @@ function renderShop(){
       <div class="stat"><span class="num">${bm?Math.round(S.batt/bm*100)+'%':'—'}</span><span>Batterie</span></div>
       <div class="stat"><span class="num">${fmtKg(S.silo.kg)}</span><span>Silo su ${fmtKg(siloCapL(LV('silo')))}</span></div>
       <div class="stat"><span class="num">${p.need?Math.round(p.frac*100)+'%':'—'}</span><span>Macchine alimentate</span></div></div>
-      <p class="note">L’impianto alimenta anche la ricarica di veicoli, robot, droni, T.E.R.E.S.A. e autocisterne: senza campo solare e batterie non si ricaricano, e se la corrente non basta si ricaricano più piano. Campo solare e banco batterie sbloccano i mezzi; compressore, pressa e forno sbloccano le zone.</p>
+      <p class="note">L’impianto alimenta anche la ricarica di veicoli, robot, droni, T.E.R.E.S.A. e autocisterne: senza campo solare e batterie non si ricaricano, e se la corrente non basta si ricaricano più piano. Campo solare e banco batterie sbloccano i mezzi; per ogni zona nuova serve tutto l’impianto (silo, energia e macchine) al livello indicato.</p>
       <p class="note">${LV('compressore')?'La polvere resta nel silo finché il compressore la lavora; ogni stadio passa il prodotto al successivo. Quello che avanza si vende al valore raggiunto. Di notte serve il banco batterie.':'Senza compressore la polvere viene venduta grezza appena arriva al deposito.'}</p>`;
     PLANT.forEach(pt=>{const l=LV(pt.id),mx=l>=pt.max,c=plantCost(pt.id),lock=pt.req&&!LV(pt.req);
       let meta=`Livello ${l} di ${pt.max}`;
       if(pt.rate)meta+=l?`: ${nf2.format(pt.rate(l))} kg/s, ${nf0.format(pt.kw(l))} kW`:'';else meta+=l?`: ${pt.info(l)}`:'';
       if(pt.rate&&p.out[pt.tier])meta+=`, produce ${nf2.format(p.out[pt.tier])} kg/s`;
+      const zn=ZONES.findIndex((Z,z)=>z>0&&!zoneOpen(z)&&Z.lv&&Z.lv[pt.id]>l);if(zn>0)meta+=` · 🔒 Per ${ZONES[zn].n} serve liv. ${ZONES[zn].lv[pt.id]}`;
       const nx=!mx?(pt.rate?` Prossimo livello: ${nf2.format(pt.rate(l+1))} kg/s, ${nf0.format(pt.kw(l+1))} kW.`:` Prossimo livello: ${pt.info(l+1)}.`):'';
       h+=itemHTML(pt.name,pt.desc+nx,meta,[{key:'plant:'+pt.id,label:mx?'Al massimo':lock?'Serve '+PL[pt.req].name.toLowerCase():(l?'Potenzia ':'Costruisci ')+fmtM(c),dis:mx||lock||S.money<c}]);});
     h+=itemHTML('Vendi il silo grezzo','Svuota il silo vendendo subito tutta la polvere al prezzo base.',`Valore: ${fmtM(S.silo.val*PRICE*sellMult())}`,[{key:'sell:silo',label:'Vendi',dis:S.silo.kg<=0}]);
@@ -3395,7 +3427,7 @@ function drawMini(){
 }
 
 // ================= giocatore =================
-const P={p:[0,1,0],v:[0,0,0],f:[0,0,1],walk:0,cleaning:false,slope:0,tmul:1};let terrainMsg='',zoneMsg='';
+const P={p:[0,1,0],v:[0,0,0],f:[0,0,1],walk:0,cleaning:false,slope:0,tmul:1};let terrainMsg='',zoneMsg='',zoneMsgT=0;
 let camFwd=[0,0,-1];
 function collide(){for(const c of colliders){const d=dist(P.p,c.d),r=c.r+.5;if(d<r&&d>1e-4){const away=nrm(tang([P.p[0]-c.d[0],P.p[1]-c.d[1],P.p[2]-c.d[2]],P.p));P.p[0]+=away[0]*(r-d)/RAD;P.p[1]+=away[1]*(r-d)/RAD;P.p[2]+=away[2]*(r-d)/RAD;nrm(P.p);}}}
 let activity=0;
@@ -3432,10 +3464,16 @@ function updatePlayer(dt,ui){
     if(b0>0&&b1<=0)toast('🪫 '+t.name+' è scarico: va piano in riserva. Portalo a ricaricare alla stazione o a un ricevitore, oppure scendi e prosegui a piedi.',true);}
   const want=!ui&&(keys.has('Space')||touchClean||(S.auto&&has(AUTO_K))||(gp&&gp.buttons[7]&&gp.buttons[7].value>.25));
   P.cleaning=want;activity=0;
-  zoneMsg='';const hereZ=ZONE_OF[regionAt(P.p)];
-  if(want&&!zoneOpen(hereZ))zoneMsg=ZONES[hereZ].icon+' '+ZONES[hereZ].n+' è ancora bloccata. '+zoneReqTxt(hereZ);
-  else if(want&&toolZone(t)!==hereZ){const hasH=S.owned.some(id=>TOOL[id]&&!TOOL[id].veh&&toolZone(TOOL[id])===hereZ);zoneMsg='Qui c’è polvere '+(ZONES[hereZ].dust||'normale')+': serve un attrezzo o un mezzo per '+ZONES[hereZ].n+'. '+(hasH?'Prendi al ripostiglio l’attrezzo giusto (ne porti uno solo), oppure sali su un mezzo della zona.':'Gli attrezzi a mano si comprano al ripostiglio, i veicoli al garage.');}
-  if(want&&!zoneMsg){const cap=capacity();if(S.inv<cap-1e-6){const r=radius();const off=t.veh?t.front:.6+r*.45,sw=t.veh?0:Math.sin(performance.now()*.011)*r*.3;const rr=cross(P.f,P.p);
+  const hereZ=ZONE_OF[regionAt(P.p)];let zm='';
+  if(want&&!zoneOpen(hereZ))zm=ZONES[hereZ].icon+' '+ZONES[hereZ].n+' è ancora bloccata. '+zoneReqTxt(hereZ);
+  else if(want&&toolZone(t)!==hereZ){const hasH=S.owned.some(id=>TOOL[id]&&!TOOL[id].veh&&toolZone(TOOL[id])===hereZ);
+    zm=isTouch?(ZONES[hereZ].icon||'🧹')+' Polvere '+(ZONES[hereZ].dust||'normale')+': serve un attrezzo o un mezzo per '+ZONES[hereZ].n+(hasH?' (ripostiglio o garage).':'.')
+      :'Qui c’è polvere '+(ZONES[hereZ].dust||'normale')+': serve un attrezzo o un mezzo per '+ZONES[hereZ].n+'. '+(hasH?'Prendi al ripostiglio l’attrezzo giusto (ne porti uno solo), oppure sali su un mezzo della zona.':'Gli attrezzi a mano si comprano al ripostiglio, i veicoli al garage.');}
+  // con la sola pulizia automatica l'avviso resta 4 s e poi sparisce; se si tiene premuto Pulisci torna visibile
+  const manual=!ui&&(keys.has('Space')||touchClean||(gp&&gp.buttons[7]&&gp.buttons[7].value>.25));
+  if(!zm)zoneMsgT=0;else if(manual)zoneMsgT=Math.min(zoneMsgT,1);else zoneMsgT+=dt;
+  zoneMsg=zm&&zoneMsgT<4?zm:'';const zoneBlock=!!zm;
+  if(want&&!zoneBlock){const cap=capacity();if(S.inv<cap-1e-6){const r=radius();const off=t.veh?t.front:.6+r*.45,sw=t.veh?0:Math.sin(performance.now()*.011)*r*.3;const rr=cross(P.f,P.p);
     const c=nrm([P.p[0]+(P.f[0]*off+rr[0]*sw)/RAD,P.p[1]+(P.f[1]*off+rr[1]*sw)/RAD,P.p[2]+(P.f[2]*off+rr[2]*sw)/RAD]);
     const res=cleanArea(c,r,t.rate*rateMul()*(flat?.35:1),dt,cap-S.inv);S.inv=Math.min(cap,S.inv+res.kg);S.invVal+=res.val;activity=res.kg/dt;stat('kgPerMezzo.'+t.id,res.kg);
     if(res.kg>0&&Math.random()<Math.min(1,.4+activity))spawnDust(c,t.veh?3:1);}}
@@ -3618,7 +3656,7 @@ function collectDebris(D){
 function checkUnlocks(){
   if(!S.zones)S.zones=[true,false,false,false];
   for(let z=1;z<ZONES.length;z++){if(zoneOpen(z)||!zoneReqOK(z))continue;S.zones[z]=true;syncSpec();
-    toast(ZONES[z].icon+' Nuova zona sbloccata: '+ZONES[z].n+'! Alla stazione trovi i mezzi per la polvere '+ZONES[z].dust+'.',true);sfx('region');vib([40,60,40]);statLog('zona',ZONES[z].n);save();}
+    toast(ZONES[z].icon+' Nuova zona sbloccata: '+ZONES[z].n+'! Alla stazione trovi i mezzi per la polvere '+ZONES[z].dust+'.',true);sfx('region');vib([40,60,40]);statLog('zona',ZONES[z].n,{soldi:Math.round(S.money),guadagnato:Math.round(S.earned),luna:+(100*lunaPct()).toFixed(1),impianto:Object.fromEntries(PLANT.map(p=>[p.id,LV(p.id)]))});save();}
 }
 
 // ================= tempeste di meteoriti =================
@@ -3784,7 +3822,7 @@ function update(dt){
   if(hexDoneCount>(S.hexBest||0))S.hexBest=hexDoneCount;
   const host=NET.role!=='guest';if(host){updateFlying(dt);updateBelts(dt);}
   checkHexes();if(!ui)updateStreak(dt);if(host)updateStorm(dt,ui);updateDebris(dt);if(host){updateOrders(dt,ui);updatePlant(dt);}updateParticles(dt);
-  unlT+=dt;if(unlT>1){unlT=0;if(host)checkUnlocks();}
+  unlT+=dt;if(unlT>1){unlT=0;if(host)checkUnlocks();statSample();}
   netTick(dt);
   {const sp=Math.hypot(P.v[0],P.v[1],P.v[2]);if(!ui&&(sp>.25||P.cleaning)){stat('secondiPerMezzo.'+S.equip,dt);stat('secondiPerRegione.'+REG[regionAt(P.p)].name,dt);}stat('secondiDispositivo.'+lastInput,dt);if(ui)stat('secondiNeiMenu',dt);}
   texT+=dt;if(dirtyTex&&texT>.05){dustTex.needsUpdate=true;dirtyTex=false;texT=0;}
@@ -3834,7 +3872,9 @@ function updateHUD(){
 function layoutTop(){const r=$('#topL').getBoundingClientRect(),tt=$('#tTop'),w=tt.offsetWidth,m=$('#mini').getBoundingClientRect();
   const side=r.right+10+w<=(m.width?m.left:window.innerWidth)-10;tt.style.left=Math.round(side?r.right+10:r.left)+'px';tt.style.top=Math.round(side?r.top:r.bottom+8)+'px';}
 // telefono in verticale: ordini, carico e notifiche si impilano sotto i pulsanti senza sovrapporsi
-function stackPortrait(){const lb=$('#loadBox'),ts=$('#toasts');if(!isTouch||window.innerHeight<=window.innerWidth){lb.style.top='';ts.style.top='';return;}
+function stackPortrait(){const lb=$('#loadBox'),ts=$('#toasts'),pe=$('#prompt');
+  if(isTouch&&window.innerHeight<=window.innerWidth&&!lb.hidden)pe.style.bottom=Math.round(window.innerHeight-lb.getBoundingClientRect().top+8)+'px';else pe.style.bottom='';
+  if(!isTouch||window.innerHeight<=window.innerWidth){lb.style.top='';ts.style.top='';return;}
   const ob=$('#ordBox');let y=ob.hidden?topBottom():ob.getBoundingClientRect().bottom;lb.style.top=Math.round(y+8)+'px';y=lb.getBoundingClientRect().bottom;
   // le notifiche stanno nella colonna di destra: sotto la minimappa e il nome della zona, o sotto l'avviso di tempesta
   y=$('#topR').getBoundingClientRect().bottom;const sb=$('#stormBox');if(!sb.hidden)y=Math.max(y,sb.getBoundingClientRect().bottom);ts.style.top=Math.round(y+8)+'px';}
