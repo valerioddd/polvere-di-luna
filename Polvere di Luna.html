@@ -802,13 +802,27 @@ body.touch #gain{left:auto;right:10px;top:calc(100% - 10px);margin:0;font-size:1
   </div>
 </div>
 
-<script src="lib/three.min.js"></script>
-<script>if(!window.THREE)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
+<script src="lib/three.r187.js"></script>
 <script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
 if(!window.THREE){ $('#loading').textContent='Impossibile caricare il motore 3D. Ricarica la pagina.'; return; }
+// three.js r187 con la stessa resa di r128: colori senza conversione (vedi anche outputColorSpace in setupScene)
+// e luci "legacy". Le luci moderne sono π volte più deboli e le torce si attenuano in un altro modo:
+// qui si rimette nello shader il comportamento di r128, così le intensità del gioco restano quelle di sempre.
+THREE.ColorManagement.enabled=false;
+{const C=THREE.ShaderChunk;let s=C.lights_pars_begin;
+  const rep=(a,b)=>{if(s.indexOf(a)<0){console.warn('Luci legacy: pezzo di shader non trovato:',a);return;}s=s.split(a).join(b);};
+  rep('vec3 irradiance = ambientLightColor;','vec3 irradiance = ambientLightColor * PI;');
+  rep('light.color = directionalLight.color;','light.color = directionalLight.color * PI;');
+  rep('light.color = pointLight.color;','light.color = pointLight.color * PI;');
+  rep('light.color = spotLight.color * spotAttenuation;','light.color = spotLight.color * spotAttenuation * PI;');
+  rep('vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );','vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight ) * PI;');
+  const da=/float getDistanceAttenuation\([^)]*\) \{[\s\S]*?\n\}/;
+  if(da.test(s))s=s.replace(da,'float getDistanceAttenuation( const in float lightDistance, const in float cutoffDistance, const in float decayExponent ) {\n\tif ( cutoffDistance > 0.0 && decayExponent > 0.0 ) return pow( saturate( -lightDistance / cutoffDistance + 1.0 ), decayExponent );\n\treturn 1.0;\n}');
+  else console.warn('Luci legacy: attenuazione non trovata');
+  C.lights_pars_begin=s;}
 
 // ================= utilità =================
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -2519,6 +2533,7 @@ function buildDebris(){
 
 function setupScene(){
   renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});
+  renderer.outputColorSpace=THREE.LinearSRGBColorSpace; // come r128: i colori escono senza conversione
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.5:2));
   renderer.setSize(window.innerWidth,window.innerHeight,false);
   scene=new THREE.Scene(); scene.background=new THREE.Color(0x04040a);
@@ -2551,7 +2566,7 @@ function setupScene(){
     for(let j=0;j<M;j++)for(let i=0;i<M;i++){const a=base+j*(M+1)+i,b=a+1,c=a+M+1,d=c+1;if(!flip)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);}
   }
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(idx);
-  dustTex=new THREE.DataTexture(tex,AW,2*N,THREE.LuminanceAlphaFormat,THREE.UnsignedByteType);
+  dustTex=new THREE.DataTexture(tex,AW,2*N,THREE.RGFormat,THREE.UnsignedByteType); // 2 byte per cella: R = polvere, G = stato
   dustTex.magFilter=THREE.NearestFilter;dustTex.minFilter=THREE.NearestFilter;dustTex.generateMipmaps=false;dustTex.needsUpdate=true;
   groundMat=new THREE.ShaderMaterial({
     uniforms:{uDust:{value:dustTex},uLA:{value:new THREE.Vector4(0,0,0,0)},uLB:{value:new V3(1,1,1)},uSun:{value:new V3(0,1,0)},uLampPos:{value:new V3()},uLampDir:{value:new V3(0,-1,0)},uLamp:{value:0},uLamp2Pos:{value:new V3()},uLamp2Dir:{value:new V3(0,-1,0)},uLamp2:{value:0},uLampK:{value:new V3(1,.78,.02)},uDark:{value:0},uVis:{value:0}},
@@ -2574,7 +2589,7 @@ void main(){
   vec2 cell=clamp(floor((uv*.5+.5)*NN),0.,NN-1.);
   vec2 auv=(tile*NN+cell+.5)/vec2(3.*NN,2.*NN);
   vec4 t=texture2D(uDust,auv);
-  float dust=t.r*3.;float k=floor(t.a*63.75+.5);float ed=mod(k,2.);float done=mod(floor(k/2.),2.);float rb=mod(floor(k/4.),2.);float rg=floor(k/8.);
+  float dust=t.r*3.;float k=floor(t.g*63.75+.5);float ed=mod(k,2.);float done=mod(floor(k/2.),2.);float rb=mod(floor(k/4.),2.);float rg=floor(k/8.);
   float ph=h21(tile*NN+cell);
   float big=vn(d*22.);
   float grain=vn(vW*1.9)*.6+vn(vW*7.3)*.4;
