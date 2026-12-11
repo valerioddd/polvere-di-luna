@@ -1,6 +1,7 @@
 POLVERE DI LUNA
 
-Si gioca dal sito del gioco (su Netlify), accedendo con il proprio account Google.
+Si gioca dal sito del gioco, https://polverediluna.netlify.app, accedendo con il proprio
+account Google. "Gioca (Mac).command" e "Gioca (Windows).bat" aprono il sito nel browser.
 Le partite stanno nell'account, non nel browser: accedi con lo stesso account da un
 altro computer, telefono o browser e le ritrovi tutte. L'accesso resta valido 60 giorni.
 La pagina di Google si usa con mouse, tastiera o touch (il controller lì non funziona).
@@ -13,9 +14,8 @@ Senza rete si continua a giocare con la copia del dispositivo: va nell'account a
 torna la connessione. Per uscire dall'account: "Esci" nella schermata iniziale o
 Menu > Salvataggi.
 
-I file "Gioca (Mac).command", "Gioca (Windows).bat" e "Polvere di Luna.html" aprono il
-gioco come file del computer: così l'accesso con Google non funziona e il gioco chiede
-di aprirlo dal sito.
+Il file "Polvere di Luna.html", aperto con doppio clic, avvia il gioco come file del
+computer: così l'accesso con Google non funziona e il gioco chiede di aprirlo dal sito.
 Browser consigliato: Chrome o Edge.
 
 Smartphone e tablet: i comandi su schermo compaiono da soli al primo tocco.

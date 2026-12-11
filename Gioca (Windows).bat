@@ -1,3 +1,3 @@
 @echo off
-cd /d "%~dp0"
-start "" "Polvere di Luna.html"
+rem Apre il gioco dal sito: le partite stanno nell'account Google, da file l'accesso non funziona.
+start "" "https://polverediluna.netlify.app/"
