@@ -8,6 +8,12 @@
 [functions]
   directory = "netlify/functions"
 
+# Indirizzo breve per l'accesso col telefono: chi non inquadra il QR scrive il codice qui.
+[[redirects]]
+  from = "/abbina"
+  to = "/?abbina="
+  status = 302
+
 # La pagina va sempre ricontrollata, così ogni nuova versione arriva subito ai giocatori.
 [[headers]]
   for = "/index.html"

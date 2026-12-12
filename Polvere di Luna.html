@@ -337,8 +337,8 @@ body.gpnav .pbody button:focus,body.gpnav .pbody button.navsel{outline:3px solid
 .hero .btn{font-size:19px;padding:7px 22px;margin:0 10px 10px 0}
 .hero .btn.ghost{color:#f1ede4;border-color:#f1ede4;box-shadow:0 3px 0 #000}
 .lbl{font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#f1ede4}
-#nameIn,#codeIn{font:700 19px "Nunito",sans-serif!important;border:2px solid #2c2f36!important;border-radius:10px!important;background:#f1ede4!important;color:#2c2f36!important;box-shadow:0 3px 0 #000!important}
-#nameIn:focus,#codeIn:focus{outline:3px solid var(--focus);outline-offset:3px}
+#nameIn,#codeIn,#pairIn{font:700 19px "Nunito",sans-serif!important;border:2px solid #2c2f36!important;border-radius:10px!important;background:#f1ede4!important;color:#2c2f36!important;box-shadow:0 3px 0 #000!important}
+#nameIn:focus,#codeIn:focus,#pairIn:focus{outline:3px solid var(--focus);outline-offset:3px}
 .acc{background:rgba(241,237,228,.08);border:2px solid rgba(241,237,228,.28);border-radius:12px;color:#f1ede4}
 .acc b{font:700 18px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mustard)}
 .acc:hover,.acc:focus-visible{background:var(--mustard);color:#2c2f36;border-color:#2c2f36}
@@ -546,6 +546,14 @@ body.touch #miniWrap::after{inset:5px}
 .accDel:hover,.accDel:focus-visible{background:var(--rust);border-color:#2c2f36;color:#fff;outline:none}
 .accDel:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .accDel.armed{background:var(--rust-g);border-color:#2c2f36;color:#fff;animation:pop .2s var(--bounce)}
+/* accesso col telefono: QR + codice, come su una console (si usa col solo controller) */
+.pairBox{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0 10px;padding:12px;border-radius:14px;border:2px dashed currentColor;border-color:color-mix(in srgb,currentColor 35%,transparent)}
+.pairQR{flex:none;width:156px;height:156px;padding:6px;border-radius:12px;background:#fff8ea;border:3px solid var(--char);box-shadow:0 4px 0 var(--char)}
+.pairQR svg{display:block;width:100%;height:100%}
+.pairTxt{flex:1;min-width:200px}.pairTxt .note{margin:4px 0}
+.pairCode{font:800 34px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:var(--mustard);line-height:1.1;margin:2px 0 4px}
+.pairCode.mini{font-size:26px}
+@media (max-height:520px){.pairQR{width:120px;height:120px}.pairCode{font-size:28px}}
 /* accesso con Google: giocatore collegato (schermata iniziale e Menu → 💾) */
 .userBar{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;border-radius:12px;border:2px dashed currentColor;border-color:color-mix(in srgb,currentColor 35%,transparent)}
 .userBar .ava{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mustard);color:var(--char);border:2px solid var(--char);font:800 18px "Barlow Condensed",sans-serif;box-shadow:0 3px 0 var(--char)}
@@ -1641,26 +1649,111 @@ function setUser(u){USER={sub:String(u.sub),name:String(u.name||'Astronauta').sl
   ACC_KEY='pdl2-u:'+USER.sub+':accounts';SAVE_PRE='pdl2-u:'+USER.sub+':save:';
   try{localStorage.setItem(USER_KEY,JSON.stringify(USER));}catch(_){}}
 const knownUser=()=>{try{const u=JSON.parse(localStorage.getItem(USER_KEY)||'null');return u&&u.sub?u:null;}catch(_){return null;}};
-const AUTH_MSG={annullato:'Accesso annullato. Quando vuoi, riprova.',errore:'⚠️ L’accesso con Google non è andato a buon fine. Riprova.',config:'⚠️ L’accesso con Google non è ancora configurato sul sito (vedi README, «Accesso con Google»).'};
+const AUTH_MSG={codice:'⚠️ Il codice dello schermo è scaduto o è già stato usato: sullo schermo del gioco chiedine uno nuovo.',abbinato:'✅ Fatto: lo schermo del gioco entra da solo.',annullato:'Accesso annullato. Quando vuoi, riprova.',errore:'⚠️ L’accesso con Google non è andato a buon fine. Riprova.',config:'⚠️ L’accesso con Google non è ancora configurato sul sito (vedi README, «Accesso con Google»).'};
+// ---- QR: generatore minimo (modo byte, correzione M, versioni 1-6), senza librerie esterne ----
+function qrMatrix(text){
+  const data=[...new TextEncoder().encode(text)],EC=[0,10,16,26,18,24,16],NB=[0,1,1,1,2,2,4],AL=[0,0,18,22,26,30,34];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;}return Math.floor(r/8);};
+  let ver=1;while(ver<=6&&4+8+data.length*8>(raw(ver)-EC[ver]*NB[ver])*8)ver++;if(ver>6)return null;
+  const cap=raw(ver)-EC[ver]*NB[ver],bits=[],put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1);};
+  put(4,4);put(data.length,8);data.forEach(b=>put(b,8));put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+  const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));for(let p=0xEC;cw.length<cap;p^=0xEC^0x11)cw.push(p);
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;};
+  const ecn=EC[ver],div=new Array(ecn).fill(0);div[ecn-1]=1;for(let i=0,r=1;i<ecn;i++){for(let j=0;j<ecn;j++){div[j]=mul(div[j],r);if(j+1<ecn)div[j]^=div[j+1];}r=mul(r,2);}
+  const rem=d=>{const r=new Array(ecn).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f));});return r;};
+  const nb=NB[ver],tot=raw(ver),nShort=nb-tot%nb,sLen=Math.floor(tot/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const d=cw.slice(k,k+sLen-ecn+(i<nShort?0:1));k+=d.length;const e=rem(d);if(i<nShort)d.push(0);blocks.push(d.concat(e));}
+  const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sLen-ecn||j>=nShort)all.push(b[i]);});
+  const N=ver*4+17,M=[...Array(N)].map(()=>new Array(N).fill(false)),F=[...Array(N)].map(()=>new Array(N).fill(false));
+  const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true;};
+  for(let i=0;i<N;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&y>=0&&x<N&&y<N)set(x,y,d!==2&&d!==4);}};
+  finder(3,3);finder(N-4,3);finder(3,N-4);
+  if(ver>=2){const a=[6,AL[ver]];a.forEach(x=>a.forEach(y=>{if(F[y][x])return;/* dove ci sono già i riquadri d'angolo */for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(x+dx,y+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}));}
+  const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(N-1-i,8,g(i));for(let i=8;i<15;i++)set(8,N-15+i,g(i));set(8,N-8,true);};
+  fmt(0);
+  for(let right=N-1,i=0;right>=1;right-=2){if(right===6)right=5;for(let v=0;v<N;v++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?N-1-v:v;
+    if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)===1;i++;}}}
+  const MF=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!F[y][x]&&MF[m](x,y))M[y][x]=!M[y][x];};
+  // penalità semplificata (file lunghe, blocchi 2x2, equilibrio chiaro/scuro): basta a scegliere una maschera leggibile
+  const pen=()=>{let p=0,dark=0;for(let a=0;a<2;a++)for(let i=0;i<N;i++){let run=1;for(let j=1;j<N;j++){const c=a?M[j][i]:M[i][j],q=a?M[j-1][i]:M[i][j-1];if(c===q){run++;if(run===5)p+=3;else if(run>5)p++;}else run=1;}}
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(M[y][x])dark++;if(x<N-1&&y<N-1&&M[y][x]===M[y][x+1]&&M[y][x]===M[y+1][x]&&M[y][x]===M[y+1][x+1])p+=3;}
+    return p+Math.floor(Math.abs(dark*20-N*N*10)/(N*N))*10;};
+  let best=0,bp=Infinity;for(let m=0;m<8;m++){apply(m);fmt(m);const q=pen();if(q<bp){bp=q;best=m;}apply(m);}
+  apply(best);fmt(best);return M;}
+function qrSVG(text){const M=qrMatrix(text);if(!M)return'';const N=M.length,q=2;let d='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${N+q*2} ${N+q*2}" shape-rendering="crispEdges" role="img" aria-label="Codice QR per accedere col telefono"><path fill="#2c2f36" d="${d}"/></svg>`;}
+// ---- accesso col telefono: lo schermo mostra QR e codice, il telefono fa l'accesso a Google, lo schermo entra da solo ----
+// Serve a chi gioca col controller: la pagina di Google non si comanda col pad. Vedi netlify/functions/auth.mjs (pair).
+let PAIR=null,pairAuto=false; // {code,tok,exp,st,renew,timer}
+const pairLink=c=>location.origin+'/?abbina='+c,pairShort=()=>location.host+'/abbina';
+function pairHTML(){if(!PAIR)return'';
+  if(PAIR.st==='load')return'<p class="note">📱 Preparo il codice…</p>';
+  if(PAIR.st==='err')return'<p class="note">⚠️ Non riesco a preparare il codice. <button class="btn ghost small" id="btnPairNew">Riprova</button></p>';
+  if(PAIR.st==='old')return'<p class="note">⏱️ Il codice è scaduto. <button class="btn small" id="btnPairNew">Nuovo codice</button></p>';
+  if(PAIR.st==='ok')return'<p class="note">✅ Accesso fatto dal telefono: entro…</p>';
+  const c=PAIR.code,min=Math.max(1,Math.ceil((PAIR.exp-Date.now())/60000));
+  return `<div class="pairBox"><div class="pairQR">${qrSVG(pairLink(c))}</div><div class="pairTxt">
+    <p class="note">📱 Inquadra il QR col telefono, oppure apri <b>${esc(pairShort())}</b> e scrivi:</p>
+    <div class="pairCode num">${c.slice(0,3)} ${c.slice(3)}</div>
+    <p class="note">Sul telefono accedi con Google: questo schermo entra da solo. Il codice vale ancora ${min} min.</p>
+    <button class="btn ghost small" id="btnPairStop">Annulla</button></div></div>`;}
+function renderPair(){document.querySelectorAll('.pairSlot').forEach(el=>{const h=pairHTML();if(el._h!==h){const f=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:null;el.innerHTML=h;el._h=h;if(f&&$('#'+f))$('#'+f).focus();else if(f&&lastInput==='controller'){const b=el.querySelector('button');if(b)b.focus();}}});}
+async function pairStart(){if(!API)return;pairStop();PAIR={st:'load',renew:(PAIR&&PAIR.renew)||0};renderPair();
+  let j=null;try{const r=await fetchT(API+'auth/pair',{method:'POST'},8000);if(r.ok)j=await r.json();}catch(_){}
+  if(!PAIR)return;if(!j||!j.code){PAIR.st='err';renderPair();return;}
+  Object.assign(PAIR,{code:j.code,tok:j.tok,exp:j.exp,st:'wait'});renderPair();pairPoll();}
+function pairStop(){if(PAIR&&PAIR.timer)clearTimeout(PAIR.timer);PAIR=null;renderPair();}
+async function pairPoll(){const P0=PAIR;if(!P0||P0.st!=='wait')return;
+  if(!document.querySelector('.pairSlot')){pairStop();return;} // il riquadro non c'è più: si smette di chiedere
+  let r=null;if(!document.hidden){try{r=await fetchT(API+'auth/pair?code='+P0.code,{headers:{'x-tok':P0.tok}},8000);}catch(_){}}
+  if(PAIR!==P0)return;
+  if(r&&r.ok){let j=null;try{j=await r.json();}catch(_){}
+    if(j&&j.ok){P0.st='ok';renderPair();try{if(started){save();if(account)localStorage.setItem(AUTO_KEY,account);}}catch(_){}NET.noSave=true;setTimeout(()=>location.replace(location.pathname+'?accesso=ok'),300);return;}}
+  else if((r&&r.status===410)||Date.now()>P0.exp){P0.renew++;if(P0.renew<=2&&!document.hidden){pairStart();return;}P0.st='old';renderPair();return;}
+  renderPair();P0.timer=setTimeout(pairPoll,2500);}
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#btnPair')||t.closest('#btnPairNew')||t.closest('#rePairBtn')){if(PAIR)PAIR.renew=0;pairStart();}
+  else if(t.closest('#btnPairStop'))pairStop();
+  else if(t.closest('#btnPairGo')){const c=String(($('#pairIn')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c)){$('#authErr').textContent='Il codice ha 6 caratteri, come quello che vedi sullo schermo del gioco.';return;}
+    NET.noSave=true;location.href=API+'auth/login?abbina='+c;}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='pairIn'){e.preventDefault();$('#btnPairGo').click();}});
+let AUTH_NOTE='';
 // pannello in alto nella schermata iniziale: accesso, attesa o giocatore collegato
-function showAuth(mode,msg){const b=$('#authBox');$('#playBox').hidden=mode!=='in';
-  if(mode==='wait')b.innerHTML='<p class="note">☁️ Controllo l’accesso…</p>';
+function showAuth(mode,msg){const b=$('#authBox');$('#playBox').hidden=mode!=='in';if(mode!=='login')pairStop();
+  if(mode==='phone'){const c=String(msg||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);msg='';
+    b.innerHTML=`<p class="note">📱 <b>Accesso per un altro schermo.</b> Scrivi il codice che vedi sullo schermo del gioco, poi accedi con Google: lo schermo entra da solo con il tuo account. Fallo solo con un codice che vedi sul tuo schermo.</p>
+    <div class="nameRow"><input id="pairIn" maxlength="7" autocomplete="off" spellcheck="false" placeholder="ES. K7Q M2X" value="${esc(c)}" style="text-transform:uppercase;letter-spacing:.12em;padding:8px 14px;width:min(220px,60vw)"><button class="btn" id="btnPairGo">Accedi e collega lo schermo</button></div>`;}
+  else if(mode==='wait')b.innerHTML='<p class="note">☁️ Controllo l’accesso…</p>';
   else if(mode==='file')b.innerHTML='<p class="note">⚠️ Il gioco è aperto come file del computer. Le partite stanno nel tuo account Google: apri il gioco dal suo sito per accedere e giocare.</p>';
   else if(mode==='offline')b.innerHTML='<p class="note">⚠️ Non riesco a raggiungere il servizio di accesso: serve una connessione a internet.</p><button class="btn" id="btnAuthRetry">Riprova</button>';
   else if(mode==='login')b.innerHTML=`<p class="note">Accedi con il tuo account Google: le partite si salvano lì e le ritrovi su ogni browser e dispositivo.</p>
     <button class="btn" id="btnLogin"><svg class="ic gg" aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>Accedi con Google</button>
-    <p class="note">La pagina di Google si usa con mouse, tastiera o touch: il controller lì non funziona. L’accesso resta valido 60 giorni su questo dispositivo.</p>`;
+<button class="btn ghost" id="btnPair" style="color:#fdf6e9">📱 Accedi col telefono</button>
+    <div class="pairSlot"></div>
+    <p class="note">La pagina di Google si usa con mouse, tastiera o touch. Giochi col controller? Usa <b>Accedi col telefono</b>: inquadri il QR e fai l’accesso dal telefono. L’accesso resta valido 60 giorni su questo dispositivo.</p>`;
   else if(mode==='in')b.innerHTML=`<div class="userBar"><span class="ava" aria-hidden="true">${esc((USER.name||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="who"><b>${esc(USER.name)}</b>${USER.email?'<small>'+esc(USER.email)+'</small>':''}</span><button class="btn ghost small" id="btnLogout">Esci</button></div>${USER.offline?'<p class="note">⚠️ Senza rete: vedi solo le partite già su questo dispositivo. Si salvano nell’account appena torna la connessione.</p>':''}`;
-  $('#authErr').textContent=msg||'';}
+  $('#authErr').textContent=msg||'';renderPair();}
 // all'avvio: chi ha già fatto l'accesso va avanti; senza rete vale l'ultimo giocatore di questo dispositivo
 async function authBoot(){
   const q=new URLSearchParams(location.search),res=q.get('accesso');
   if(res){q.delete('accesso');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));}
   if(!API){showAuth('file');return false;}
+  // telefono arrivato dal QR (o da /abbina): si scrive o si conferma il codice dello schermo
+  if(q.has('abbina')){const c=q.get('abbina')||'';history.replaceState(null,'',location.pathname);showAuth('phone',c);setTimeout(()=>focusStart(c?'#btnPairGo':'#pairIn'),0);return false;}
+  AUTH_NOTE=(res==='abbinato'||res==='codice')?AUTH_MSG[res]:'';
   showAuth('wait');let r=null;
   try{r=await fetchT(API+'auth/me',{},8000);}catch(_){}
   if(r&&r.ok){try{setUser(await r.json());return true;}catch(_){}}
-  if(r&&r.status===401){try{localStorage.removeItem(USER_KEY);}catch(_){}showAuth('login',AUTH_MSG[res]||'');setTimeout(()=>focusStart('#btnLogin'),0);return false;}
+  if(r&&r.status===401){try{localStorage.removeItem(USER_KEY);}catch(_){}showAuth('login',AUTH_MSG[res]||'');
+    // col controller collegato il QR compare subito: così si entra senza toccare mouse o tastiera
+    const pad=navigator.getGamepads&&[...navigator.getGamepads()].some(p=>p&&p.connected);if(pad&&res!=='codice'){pairAuto=true;pairStart();}
+    setTimeout(()=>focusStart(pad?'#btnPair':'#btnLogin'),0);return false;}
   const k=knownUser();if(k){setUser(k);USER.offline=true;return true;}
   showAuth('offline');setTimeout(()=>focusStart('#btnAuthRetry'),0);return false;}
 function focusStart(sel){const el=$(sel);if(el)el.focus();}
@@ -3300,14 +3393,16 @@ const OSK_KEYS='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').concat(['-','.',
 function oskOpen(inp){osk={inp,idx:0};oskRender();}
 function oskRender(){let el=$('#osk');if(!el){el=document.createElement('div');el.id='osk';document.body.appendChild(el);}el.hidden=!osk;if(!osk)return;
   el.innerHTML='<div class="oskT">'+esc(osk.inp.value||'')+'<i>▏</i></div><div class="oskG">'+OSK_KEYS.map((k,i)=>'<span class="'+(i===osk.idx?'on':'')+(k.length>1?' w':'')+'">'+k+'</span>').join('')+'</div><div class="oskH">✕ scrivi · ◯ chiudi · Start conferma</div>';}
-function oskKey(k){const inp=osk.inp,code=inp.id==='codeIn';
+function oskKey(k){const inp=osk.inp,code=inp.id==='codeIn'||inp.id==='pairIn';
   if(k==='⌫')inp.value=inp.value.slice(0,-1);else if(k==='␣'){if(!code)inp.value+=' ';}else if(k==='OK'){oskDone();return;}
   else if(inp.value.length<(+inp.maxLength||24)){const low=!code&&inp.value.length>0&&inp.value.slice(-1)!==' ';inp.value+=low?k.toLowerCase():k;}
   oskRender();}
-function oskDone(){const inp=osk.inp;osk=null;oskRender();if(inp.id==='nameIn')playFromInput();else if(inp.id==='codeIn')enterRoom(inp.value);}
+function oskDone(){const inp=osk.inp;osk=null;oskRender();if(inp.id==='nameIn')playFromInput();else if(inp.id==='codeIn')enterRoom(inp.value);else if(inp.id==='pairIn')$('#btnPairGo').click();}
 function pollGamepad(dt){
   gp=pickPad();
   if(!gp){gpPrev=[];return;}
+  // schermata di accesso: appena il gioco vede il controller compare il QR per accedere col telefono
+  if(!started&&!PAIR&&!pairAuto&&$('#btnPair')){pairAuto=true;pairStart();if(!document.activeElement||document.activeElement===document.body||document.activeElement.id==='btnLogin')$('#btnPair').focus();}
   if(!audio||audio.ctx.state!=='running')for(const b of gp.buttons)if(b.pressed){ensureAudio();break;}
   const btn=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),pr=i=>btn(i)&&!gpPrev[i];
   // croce "non standard" (alcuni controller su Mac la espongono come asse 9)
@@ -4065,7 +4160,7 @@ function restoreBackup(id){
     (cur?bkPut(account,cur,'prima del ripristino'):Promise.resolve()).then(()=>writeAndSwitch(account,v.raw,'↩️ Backup ripristinato: ricarico la partita…'));}).catch(()=>toast('⚠️ Non riesco a leggere i backup di questo browser.'));}
 const fmtDate=t=>new Date(t).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function soloLine(){const C=NET.solo,hm=t=>new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
-  if(!C.auth)return'🔑 L’accesso a Google è scaduto: la partita si salva solo su questo dispositivo. <button class="btn small" id="reLoginBtn">Accedi di nuovo</button>';
+  if(!C.auth)return'🔑 L’accesso a Google è scaduto: la partita si salva solo su questo dispositivo. <button class="btn small" id="reLoginBtn">Accedi di nuovo</button> <button class="btn ghost small" id="rePairBtn">📱 Col telefono</button><span class="pairSlot"></span>';
   if(C.full)return'⚠️ Il tuo account ha già il numero massimo di partite: cancellane una che non usi dalla schermata iniziale. Intanto questa si salva su questo dispositivo.';
   if(C.ok===false)return'⚠️ Non riesco a raggiungere il tuo account: la partita si salva su questo dispositivo e la mando online appena torna la connessione.';
   if(!C.at)return'☁️ Fra pochi secondi la partita si salva nel tuo account.';
@@ -4076,7 +4171,7 @@ function renderSaves(){const b=$('#saveBox');if(!b)return;
   b.innerHTML=`${who}<p class="note">La partita si salva da sola nel tuo account Google${S.room?'':' (ogni 30 secondi e quando esci)'}. Questo browser ne tiene una copia per giocare anche senza rete, più ${BK_MAX} backup (il primo dopo un minuto, poi ogni 10 minuti). Se vuoi una copia tutta tua, esporta la partita in un file. ${S.room?'Il mondo di questa stanza lo salva online chi l’ha aperta: il tuo amico la ritrova con il codice anche quando tu non ci sei. La tua posizione, la sacca e gli attrezzi stanno nel tuo account.':''} ${prot}</p>${S.room?'':`<p class="note st">${soloLine()}</p>`}
     <div class="tp"><button class="btn" id="expSaveBtn">📤 Esporta la partita</button><button class="btn ghost" id="impSaveBtn">📥 Importa una partita</button></div>
     <p class="note no-touch" style="margin-top:4px">L’importazione apre la scelta del file: usa mouse, tastiera o touch.</p><div id="bkList" class="accRow"><span class="note">Cerco i backup…</span></div>`;
-  bkList(account).then(list=>{const el=$('#bkList');if(!el)return;
+  renderPair();bkList(account).then(list=>{const el=$('#bkList');if(!el)return;
     el.innerHTML=list.length?list.map(x=>`<button class="btn ghost small" data-bk="${x.id}">${bkArm===x.id?'Premi di nuovo per ripristinare':'↩️ '+fmtDate(x.t)+' · '+fmtPct(x.pct||0)+' · '+fmtM(x.money||0)}${x.why&&x.why!=='auto'?' ('+esc(x.why)+')':''}</button>`).join(''):'<span class="note">Ancora nessun backup: il primo arriva dopo un minuto di gioco.</span>';
   }).catch(()=>{const el=$('#bkList');if(el)el.innerHTML='<span class="note">Questo browser non permette i backup (navigazione privata?). Esporta la partita per sicurezza.</span>';});}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
@@ -4936,7 +5031,7 @@ function boot(){
 }
 // dopo l'accesso: elenco delle partite dell'account, partite da portare nell'account, ripresa automatica
 async function afterLogin(){
-  showAuth('in');
+  showAuth('in',AUTH_NOTE);
   let auto=null;try{auto=localStorage.getItem(AUTO_KEY);localStorage.removeItem(AUTO_KEY);}catch(e){}
   renderStartAcc();
   if(!auto){$('#nameErr').textContent='☁️ Leggo le partite del tuo account…';await syncList();$('#nameErr').textContent='';renderStartAcc();renderMigrate();}

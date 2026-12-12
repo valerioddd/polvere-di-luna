@@ -4,7 +4,10 @@ Si gioca dal sito del gioco, https://polverediluna.netlify.app, accedendo con il
 account Google. "Gioca (Mac).command" e "Gioca (Windows).bat" aprono il sito nel browser.
 Le partite stanno nell'account, non nel browser: accedi con lo stesso account da un
 altro computer, telefono o browser e le ritrovi tutte. L'accesso resta valido 60 giorni.
-La pagina di Google si usa con mouse, tastiera o touch (il controller lì non funziona).
+La pagina di Google si usa con mouse, tastiera o touch. Se giochi col controller premi
+"Accedi col telefono" (compare da solo appena il gioco vede il controller): inquadra il QR
+col telefono, oppure apri polverediluna.netlify.app/abbina e scrivi il codice, poi accedi
+con Google dal telefono. Lo schermo del gioco entra da solo.
 
 Partite giocate prima dell'accesso con Google: al primo accesso, dallo stesso browser,
 premi "Porta nel mio account". Anche il codice di una vecchia partita salvata online
